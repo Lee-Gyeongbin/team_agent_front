@@ -672,6 +672,10 @@
   color: #3c69db;
 }
 
+.icon-file-xlsx {
+  @include icon-file('xlsx_icon');
+}
+
 // 폴더 닫힘
 .icon-folder-close {
   @include icon-file-bg('folder-close');
