@@ -3,26 +3,15 @@
     <div class="notice-header flex justify-between items-center">
       <p class="notice-description">문의사항을 확인하고 답변·처리상태를 관리합니다.</p>
       <div class="right-grp flex items-center">
-        <UiDropdownMenu
-          :items="excelMenuItems"
-          align="start"
-          @select="onInqManageExcelSelect"
+        <UiButton
+          class="role-excel-button"
+          variant="outline"
+          size="md"
+          @click="onDownloadInqManageExcel"
         >
-          <template #trigger>
-            <UiButton
-              variant="ghost"
-              size="md"
-            >
-              엑셀
-              <template #icon-right>
-                <UiIcon
-                  name="chevron-down"
-                  size="14"
-                />
-              </template>
-            </UiButton>
-          </template>
-        </UiDropdownMenu>
+          <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
+          엑셀다운로드
+        </UiButton>
         <p class="total">
           총 <strong>{{ totalCount }}건</strong>
         </p>
@@ -183,6 +172,7 @@
 </template>
 
 <script setup lang="ts">
+import excelIcon from '~/assets/icons/svg/xlsx_icon.svg'
 import {
   UiInput,
   UiSelect,
@@ -192,7 +182,6 @@ import {
   UiTable,
   UiPagination,
   UiBadge,
-  UiDropdownMenu,
   UiEmpty,
 } from '@leechanyong/ispark-ui'
 import type { InqRow } from '~/types/inq'
@@ -212,7 +201,6 @@ const {
   emptyTitle,
   listCatOptions,
   listStatusOptions,
-  excelMenuItems,
   isDetailOpen,
   selectedInq,
   inqFiles,
@@ -227,7 +215,7 @@ const {
   getStatusFlag,
   pageSize,
   ansrMaxDepth,
-  onInqManageExcelSelect,
+  onDownloadInqManageExcel,
   onOpenInqManageDetail,
   onCloseInqManageDetail,
   onDeleteInqManage,

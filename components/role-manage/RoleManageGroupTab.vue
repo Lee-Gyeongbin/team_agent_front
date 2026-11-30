@@ -5,14 +5,6 @@
       <div class="codes-left-header flex flex-wrap justify-between items-center gap-2">
         <p class="com-setting-section-title is-inline">권한 그룹 목록</p>
         <div class="role-list-actions flex flex-wrap items-center">
-          <UiButton class="role-excel-button" variant="outline" size="sm" @click="handleDownloadExcel('role')">
-            <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
-            엑셀양식다운로드
-          </UiButton>
-          <UiButton v-if="hasFunc" class="role-excel-button" variant="outline" size="sm" @click="emit('open-excel-upload')">
-            <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
-            엑셀업로드
-          </UiButton>
           <UiButton
             v-if="hasFunc"
             variant="primary"
@@ -263,7 +255,6 @@
 </template>
 
 <script setup lang="ts">
-import excelIcon from '~/assets/icons/svg/xlsx_icon.svg'
 import {
   UiBadge,
   UiButton,
@@ -277,10 +268,6 @@ import {
 import type { RoleMenuRow } from '~/types/role-manage'
 import { roleColumns, roleMenuColumns, rolePermItems } from '~/types/role-manage'
 import { useYnOptions } from '~/composables/codes/useCodesStore'
-
-const emit = defineEmits<{
-  'open-excel-upload': []
-}>()
 
 const {
   roleList,
@@ -306,7 +293,6 @@ const {
   handleChangeRoleUseYn,
   handleSaveRole,
   handleDeleteRole,
-  handleDownloadExcel,
   hasFunc,
 } = useRoleManageStore()
 

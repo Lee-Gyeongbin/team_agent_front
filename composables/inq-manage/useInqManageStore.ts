@@ -25,8 +25,6 @@ const {
   fetchInqManageFilePreview,
 } = useInqManageApi()
 
-const excelMenuItems = [{ label: '다운로드', value: 'download', icon: 'icon-download' }]
-
 /** 문의하기 관리(/inq-manage) 스토어 */
 export const useInqManageStore = () => {
   const { canFunc } = usePermission()
@@ -118,9 +116,8 @@ export const useInqManageStore = () => {
     }
   }
 
-  /** 엑셀 메뉴 — 다운로드만 제공 (현재 조회 조건의 전체 목록, 문의 내용·답변·처리상태 포함) */
-  const onInqManageExcelSelect = async (value: string) => {
-    if (value !== 'download') return
+  /** 엑셀 다운로드 (현재 조회 조건의 전체 목록, 문의 내용·답변·처리상태 포함) */
+  const onDownloadInqManageExcel = async () => {
     try {
       await fetchDownloadInqManageExcel({
         searchKeyword: searchKeyword.value.trim() || undefined,
@@ -299,14 +296,13 @@ export const useInqManageStore = () => {
     emptyTitle,
     listCatOptions,
     listStatusOptions,
-    excelMenuItems,
     handleSelectInqManageOptions,
     handleSelectInqManageList,
     getInqManageOrderLabel,
     getStatusFlag,
     pageSize,
     ansrMaxDepth,
-    onInqManageExcelSelect,
+    onDownloadInqManageExcel,
     // 상세
     isDetailOpen,
     selectedInq,

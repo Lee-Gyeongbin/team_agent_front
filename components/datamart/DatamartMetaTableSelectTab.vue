@@ -41,7 +41,7 @@
         />
         <div class="datamart-meta-table-select-toolbar-actions">
           <UiButton
-            class="datamart-meta-table-select-excel-btn"
+            class="datamart-meta-table-select-excel-btn role-excel-button"
             variant="outline"
             size="sm"
             type="button"
@@ -51,12 +51,12 @@
             @click="onDownloadTableSelectExcel"
           >
             <template #icon-left>
-              <i class="icon-download size-16" />
+              <img :src="excelIcon" class="role-excel-icon" alt="" />
             </template>
-            엑셀 다운로드
+            엑셀다운로드
           </UiButton>
           <UiButton
-            class="datamart-meta-table-select-excel-btn"
+            class="datamart-meta-table-select-excel-btn role-excel-button"
             variant="outline"
             size="sm"
             type="button"
@@ -65,9 +65,9 @@
             @click="openExcelUploadModal"
           >
             <template #icon-left>
-              <i class="icon-document-search size-16" />
+              <img :src="excelIcon" class="role-excel-icon" alt="" />
             </template>
-            엑셀 업로드
+            엑셀업로드
           </UiButton>
           <UiButton
             variant="line-secondary"
@@ -170,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import excelIcon from '~/assets/icons/svg/xlsx_icon.svg'
 import { UiLoading, UiEmpty, UiToggle } from '@leechanyong/ispark-ui'
 import DatamartMetaExcelUpload from '~/components/datamart/DatamartMetaExcelUpload.vue'
 import { useDatamartApi } from '~/composables/datamart/useDatamartApi'

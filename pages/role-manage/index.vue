@@ -9,7 +9,6 @@
 
     <RoleManageGroupTab
       v-if="activeTab === 'group'"
-      @open-excel-upload="openExcelUploadModal"
     />
     <RoleManageUserTab
       v-else
@@ -18,7 +17,7 @@
 
     <RoleManageExcelUploadModal
       :is-open="isExcelUploadModalOpen"
-      :kind="activeTab === 'group' ? 'role' : 'user'"
+      kind="user"
       @close="isExcelUploadModalOpen = false"
     />
   </div>

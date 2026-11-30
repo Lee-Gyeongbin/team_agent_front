@@ -3,26 +3,24 @@
     <!-- 헤더 -->
     <div class="user-manage-header flex justify-between items-center">
       <div class="user-manage-header__right flex items-center">
-        <UiDropdownMenu
-          :items="excelMenuItems"
-          align="start"
-          @select="onExcelMenuSelect"
+        <UiButton
+          class="role-excel-button"
+          variant="outline"
+          size="md"
+          @click="handleDownloadUserExcel"
         >
-          <template #trigger>
-            <UiButton
-              variant="ghost"
-              size="md"
-            >
-              엑셀
-              <template #icon-right>
-                <UiIcon
-                  name="chevron-down"
-                  size="14"
-                />
-              </template>
-            </UiButton>
-          </template>
-        </UiDropdownMenu>
+          <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
+          엑셀다운로드
+        </UiButton>
+        <UiButton
+          class="role-excel-button"
+          variant="outline"
+          size="md"
+          @click="openExcelUploadModal"
+        >
+          <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
+          엑셀업로드
+        </UiButton>
         <p class="user-manage-header__total">
           총 <strong>{{ userManageFilteredList.length }}명</strong>
         </p>
@@ -166,7 +164,8 @@
 </template>
 
 <script setup lang="ts">
-import { UiBadge, UiButton, UiDropdownMenu, UiIcon, UiInput, UiLoading, UiTable } from '@leechanyong/ispark-ui'
+import excelIcon from '~/assets/icons/svg/xlsx_icon.svg'
+import { UiBadge, UiButton, UiIcon, UiInput, UiLoading, UiTable } from '@leechanyong/ispark-ui'
 import { userColumns, type UserItem } from '~/types/user-manage'
 import { useUserManageStore } from '~/composables/user-manage/useUserManageStore'
 import { useOrgManageStore } from '~/composables/org-manage/useOrgManageStore'
@@ -194,17 +193,6 @@ const isExcelUploadModalOpen = ref(false)
 
 const openExcelUploadModal = (): void => {
   isExcelUploadModalOpen.value = true
-}
-
-// 엑셀 드롭다운 (다운로드 / 업로드)
-const excelMenuItems = [
-  { label: '다운로드', value: 'download', icon: 'icon-download' },
-  { label: '업로드', value: 'upload', icon: 'icon-upload' },
-]
-
-const onExcelMenuSelect = (value: string): void => {
-  if (value === 'download') handleDownloadUserExcel()
-  else if (value === 'upload') openExcelUploadModal()
 }
 
 const closeExcelUploadModal = (): void => {

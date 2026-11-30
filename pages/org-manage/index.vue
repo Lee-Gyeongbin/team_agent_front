@@ -2,23 +2,24 @@
   <div class="org-manage-index wide-center">
     <div class="org-manage-header">
       <div class="org-manage-header-actions">
-        <UiDropdownMenu
-          :items="excelMenuItems"
-          align="start"
-          @select="onExcelMenuSelect"
+        <UiButton
+          class="role-excel-button"
+          variant="outline"
+          size="md"
+          @click="handleDownloadOrgExcel"
         >
-          <template #trigger>
-            <UiButton
-              variant="ghost"
-              size="md"
-            >
-              엑셀
-              <template #icon-right>
-                <UiIcon name="chevron-down" size="14" />
-              </template>
-            </UiButton>
-          </template>
-        </UiDropdownMenu>
+          <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
+          엑셀다운로드
+        </UiButton>
+        <UiButton
+          class="role-excel-button"
+          variant="outline"
+          size="md"
+          @click="openExcelUploadModal"
+        >
+          <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
+          엑셀업로드
+        </UiButton>
         <div class="org-manage-header-search">
           <UiInput
             v-model="searchKeyword"
@@ -57,7 +58,8 @@
 </template>
 
 <script setup lang="ts">
-import { UiButton, UiDropdownMenu, UiIcon, UiInput } from '@leechanyong/ispark-ui'
+import excelIcon from '~/assets/icons/svg/xlsx_icon.svg'
+import { UiButton, UiIcon, UiInput } from '@leechanyong/ispark-ui'
 import { computed, ref } from 'vue'
 import OrgManageExcelUploadModal from '~/components/org-manage/OrgManageExcelUploadModal.vue'
 import OrgManageMemberPanel from '~/components/org-manage/OrgManageMemberPanel.vue'
@@ -81,17 +83,6 @@ const isExcelUploadModalOpen = ref(false)
 
 const openExcelUploadModal = (): void => {
   isExcelUploadModalOpen.value = true
-}
-
-// 엑셀 드롭다운 (다운로드 / 업로드)
-const excelMenuItems = [
-  { label: '다운로드', value: 'download', icon: 'icon-download' },
-  { label: '업로드', value: 'upload', icon: 'icon-upload' },
-]
-
-const onExcelMenuSelect = (value: string): void => {
-  if (value === 'download') handleDownloadOrgExcel()
-  else if (value === 'upload') openExcelUploadModal()
 }
 
 const closeExcelUploadModal = (): void => {
