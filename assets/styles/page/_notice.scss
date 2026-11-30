@@ -43,6 +43,10 @@
     }
   }
 
+  &:is(.idea-index, .inq-index, .inq-manage-index) .right-grp > .notice-btn-grp {
+    gap: inherit;
+  }
+
   .notice-list-panel {
     display: flex;
     flex-direction: column;

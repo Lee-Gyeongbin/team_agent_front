@@ -265,6 +265,17 @@
   }
 }
 
+.inq-composer-text {
+  width: 100%;
+  padding: $spacing-sm;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-base;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
 .inq-rich-editor {
   flex: 1;
   min-height: 0;

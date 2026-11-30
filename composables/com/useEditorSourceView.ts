@@ -89,7 +89,7 @@ const prettyFormatHtml = (html: string): string => {
  * - 모드 복귀 시점에만 setContent(emitUpdate: true)로 외부 sync (자동 저장 / 부모 emit)
  * - textarea 편집 중에는 sourceHtml만 변경되고 에디터 본체는 손대지 않음
  */
-export const useEditorSourceView = (editor: Ref<Editor | undefined>) => {
+export const useEditorSourceView = (editor: Ref<Editor | undefined>, { formatHtml = true } = {}) => {
   const isSourceView = ref(false)
   const sourceHtml = ref('')
 
@@ -97,7 +97,8 @@ export const useEditorSourceView = (editor: Ref<Editor | undefined>) => {
     if (!editor.value) return
     if (!isSourceView.value) {
       // WYSIWYG → Source (pretty-print)
-      sourceHtml.value = prettyFormatHtml(editor.value.getHTML())
+      const html = editor.value.getHTML()
+      sourceHtml.value = formatHtml ? prettyFormatHtml(html) : html
       isSourceView.value = true
     } else {
       // Source → WYSIWYG (onUpdate 발화 → 자동 저장/부모 emit 자연스럽게 트리거)

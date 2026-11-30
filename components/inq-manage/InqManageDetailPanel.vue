@@ -64,6 +64,7 @@
           :text="composer.text"
           :save-disabled="!composer.text.trim()"
           is-new
+          plain-text
           hide-cancel
           @update:text="(value) => $emit('update:composerText', value)"
           @save="$emit('save-composer')"

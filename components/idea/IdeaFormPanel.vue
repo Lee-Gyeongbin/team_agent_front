@@ -57,6 +57,7 @@
         <InqRichEditor
           v-if="isOpen"
           ref="contentRef"
+          :max-length="8000"
           :model-value="formData.content"
           @update:model-value="(value) => onFieldChange('content', value)"
         />

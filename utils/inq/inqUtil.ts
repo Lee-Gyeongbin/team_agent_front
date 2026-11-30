@@ -72,6 +72,36 @@ export const orderInqAnswers = (answers: InqAnsr[]): InqAnsr[] => {
   return out
 }
 
+/**
+ * 글자를 입력하는 키인지 — 글자수 한도에서 keydown 단계에 막기 위함
+ * 한글 IME 첫 키는 key 'Process' / keyCode 229 로 들어온다. 단축키(Ctrl·Cmd·Alt 조합)·이동·삭제 키는 제외
+ */
+export const isTextInsertKey = (event: KeyboardEvent) =>
+  !event.ctrlKey &&
+  !event.metaKey &&
+  !event.altKey &&
+  (event.key.length === 1 || event.key === 'Enter' || event.key === 'Process' || event.keyCode === 229)
+
+/**
+ * 한도에 도달한 입력창에서 글자 입력 키를 막는다 (조합 중인 키는 건드리지 않음 — 조합 중 개입하면 IME가 마지막 글자를 덮어씀)
+ * IME 키는 preventDefault만으로는 조합이 시작될 수 있어, 해당 키를 누르는 동안 입력창을 잠깐 편집 불가로 만든다
+ * @returns 막았으면 true
+ */
+export const blockInsertKeyAtLimit = (event: KeyboardEvent, el: HTMLElement, lock: (locked: boolean) => void) => {
+  if (event.isComposing || !isTextInsertKey(event)) return false
+  event.preventDefault()
+  if (event.key === 'Process' || event.keyCode === 229) {
+    lock(true)
+    const unlock = () => {
+      lock(false)
+      el.removeEventListener('keyup', unlock)
+    }
+    el.addEventListener('keyup', unlock)
+    setTimeout(unlock, 300)
+  }
+  return true
+}
+
 /** 하위 답글 수 */
 export const countInqDescendants = (answers: InqAnsr[], ansrId: string): number =>
   answers

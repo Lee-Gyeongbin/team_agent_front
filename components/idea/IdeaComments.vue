@@ -9,6 +9,7 @@
         :save-disabled="!newCommentText.trim()"
         placeholder="댓글을 입력하세요"
         save-label="등록"
+        plain-text
         hide-cancel
         skip-auto-scroll
         @update:text="newCommentText = $event"
@@ -68,6 +69,7 @@
             :disabled="busy"
             :save-disabled="!text"
             :placeholder="composer.mode === 'reply' ? '답글을 입력하세요' : '댓글을 수정하세요'"
+            plain-text
             @update:text="text = $event"
             @save="submitComment(false)"
             @cancel="resetComposer"

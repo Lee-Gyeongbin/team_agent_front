@@ -74,6 +74,7 @@
         :save-disabled="!composer?.text.trim()"
         :title="composerTitle"
         :text="composer?.text ?? ''"
+        :plain-text="composer?.mode === 'reply' || a.depth > 1"
         class="inq-composer-inline"
         :style="indentStyle(a)"
         @update:text="(value) => $emit('update:composerText', value)"

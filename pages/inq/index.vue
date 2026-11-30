@@ -38,7 +38,7 @@
             />
           </div>
         </div>
-        <div class="notice-btn-grp flex items-center shrink-0 gap-2">
+        <div class="notice-btn-grp flex items-center shrink-0">
           <UiButton
             v-if="hasFunc"
             variant="primary"
