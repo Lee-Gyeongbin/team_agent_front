@@ -167,6 +167,7 @@
     <InqDetailPanel
       :is-open="isDetailOpen"
       :inq="selectedInq"
+      :target-comment-id="targetCommentId"
       :files="inqFiles"
       :answers="orderedAnswers"
       :composer="composer"
@@ -177,7 +178,7 @@
       :can-reply="canReply"
       :can-edit-ansr="canEditAnsr"
       :fetch-preview="fetchInqFilePreview"
-      @close="onCloseInqDetail"
+      @close="targetCommentId = undefined; onCloseInqDetail()"
       @edit="onEditInq"
       @delete="onDeleteInq"
       @download-file="onDownloadInqFile"
@@ -185,7 +186,7 @@
       @start-edit="onStartEditAnsr"
       @delete-ansr="onDeleteAnsr"
       @update:composer-text="onChangeComposerText"
-      @save-composer="onSaveComposer"
+      @save-composer="saveAndScrollToComment"
       @cancel-composer="onCancelComposer"
     />
   </div>
@@ -284,11 +285,20 @@ watch([searchCatCd, searchStatusCd], () => {
 // 알림에서 넘어온 refId(문의 ID)가 있으면 해당 문의 상세를 바로 연다
 const route = useRoute()
 const router = useRouter()
+const targetCommentId = ref<string>()
+const saveAndScrollToComment = async () => {
+  targetCommentId.value = undefined
+  const ansrId = await onSaveComposer()
+  if (ansrId) targetCommentId.value = ansrId
+}
 const openInqByRefId = async () => {
-  const refId = String(route.query.refId ?? '')
-  if (!refId) return
-  await router.replace({ query: {} })
+  const { refId, commentId, ...query } = route.query
+  if (typeof refId !== 'string' || !refId) return
+  await router.replace({ query })
   await onOpenInqDetail({ inqId: refId })
+  targetCommentId.value = selectedInq.value?.inqId === refId && typeof commentId === 'string'
+    ? commentId
+    : undefined
 }
 
 // 이미 이 화면에 있을 때 알림을 눌러도 상세가 열리도록 쿼리 변경을 감시

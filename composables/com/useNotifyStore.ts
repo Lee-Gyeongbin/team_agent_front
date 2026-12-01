@@ -98,6 +98,14 @@ export const useNotifyStore = () => {
 
   /** 알림에서 이동할 메뉴 경로 — 유형 코드의 ETC1, 참조 ID가 있고 해당 메뉴 조회 권한이 있을 때만 */
   const getNotifyMenuPath = (notify: Notify): string => {
+    if (!notify.refId) return ''
+    if (notify.notifyTyCd === 'BI' || (notify.notifyTyCd === 'BM' && notify.refId.startsWith('ID'))) {
+      return canRead('/idea') ? '/idea' : ''
+    }
+    if (notify.notifyTyCd === 'BQ' || notify.notifyTyCd === 'BM') {
+      if (canRead('/inq-manage')) return '/inq-manage'
+      return canRead('/inq') ? '/inq' : ''
+    }
     const path = notifyTypeList.value.find((t) => t.codeId === notify.notifyTyCd)?.etc1?.trim() ?? ''
     return path && notify.refId && canRead(path) ? path : ''
   }
@@ -108,7 +116,7 @@ export const useNotifyStore = () => {
     if (!path) return
     handleMarkRead(notify.notifyId)
     isNotificationOpen.value = false
-    await router.push({ path, query: { refId: notify.refId } })
+    await router.push({ path, query: { refId: notify.refId, commentId: notify.commentId || undefined } })
   }
 
   /** 알림 목록 조회 */

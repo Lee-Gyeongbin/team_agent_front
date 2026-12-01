@@ -212,7 +212,7 @@ const panelActionLabel = computed<'등록' | '수정'>(() => (ideaForm.value.ide
 /** 본인 글 여부 */
 const isMyIdea = (idea: Pick<IdeaListItem, 'createId'>) => !!idea.createId && idea.createId === getLoginUserId()
 
-const onOpenIdeaDetail = async (idea: IdeaListItem, jumpToComments = false) => {
+const onOpenIdeaDetail = async (idea: Pick<IdeaListItem, 'ideaId'>, jumpToComments = false) => {
   const detail = await handleSelectIdeaDetail(idea.ideaId)
   if (!detail) return
   selectedIdea.value = detail

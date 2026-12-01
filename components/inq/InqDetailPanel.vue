@@ -27,6 +27,8 @@
         class="inq-thread-wrap"
       >
         <InqAnswerList
+          :target-comment-id="isOpen ? targetCommentId : undefined"
+          :mention-path="`/inq/mention/users.do?inqId=${encodeURIComponent(inq.inqId)}`"
           :answers="answers"
           :composer="composer"
           :max-depth="maxDepth"
@@ -75,6 +77,7 @@ import InqDetailContent from '~/components/inq/InqDetailContent.vue'
 const props = defineProps<{
   isOpen: boolean
   inq: InqItem | null
+  targetCommentId?: string
   files: InqFile[]
   /** 부모 → 자식 순서로 정렬된 답변·댓글 */
   answers: InqAnsr[]

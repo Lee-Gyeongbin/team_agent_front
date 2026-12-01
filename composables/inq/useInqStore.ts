@@ -331,13 +331,16 @@ export const useInqStore = () => {
       return
     }
     try {
-      await fetchSaveInqAnsr({
+      const { ansrId } = await fetchSaveInqAnsr({
         inqId: item.inqId,
         ...(c.mode === 'edit' ? { ansrId: c.targetId } : { upAnsrId: c.targetId }),
         content: INQ_ANSWER_HTML_PREFIX + text,
       })
       openToast({ message: '저장되었습니다.' })
       await Promise.all([handleSelectInqList(), handleSelectInqDetail(item.inqId)])
+      if (c.mode !== 'edit' && inqAnswers.value.some((answer) => answer.ansrId === ansrId)) {
+        return ansrId
+      }
     } catch (error) {
       openToast({ message: getInqErrorMessage(error, '답글 저장 중 오류가 발생했습니다.'), type: 'error' })
       console.error(error)

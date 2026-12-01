@@ -119,12 +119,13 @@
       :is-open="isIdeaDetailPanelOpen"
       :idea="selectedIdea"
       :jump-to-comments="jumpToIdeaComments"
+      :target-comment-id="targetCommentId"
       :is-mine="selectedIdea ? isMyIdea(selectedIdea) : false"
       @like="toggleIdeaLike"
       @comment-count="updateIdeaCommentCount"
       @edit="onEditIdea"
       @delete="handleDeleteIdea"
-      @close="onCloseIdeaDetail"
+      @close="targetCommentId = undefined; onCloseIdeaDetail()"
     />
     <IdeaFormPanel
       :is-open="isIdeaFormPanelOpen"
@@ -182,9 +183,26 @@ const {
   updateIdeaCommentCount,
 } = useIdeaStore()
 
+const route = useRoute()
+const router = useRouter()
+const targetCommentId = ref<string>()
+
+const openIdeaByRefId = async () => {
+  const { refId, commentId, ...query } = route.query
+  if (typeof refId !== 'string' || !refId) return
+  await router.replace({ query })
+  await onOpenIdeaDetail({ ideaId: refId }, !commentId)
+  targetCommentId.value = selectedIdea.value?.ideaId === refId && typeof commentId === 'string'
+    ? commentId
+    : undefined
+}
+
+watch(() => route.query.refId, openIdeaByRefId)
+
 onMounted(async () => {
   await handleSelectIdeaCodeList()
   await handleSelectIdeaList()
+  await openIdeaByRefId()
 })
 
 // 페이지 이동

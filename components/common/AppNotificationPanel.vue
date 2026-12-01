@@ -199,6 +199,7 @@ const {
   getInitials,
   getAvatarColor,
   getNotifyMenuPath,
+  handleFetchNotifyList,
   handleOpenNotifyMenu,
   handleMarkRead,
   handleMarkAllRead,
@@ -245,6 +246,7 @@ const triggerUnreadHint = () => {
 
 const toggleNotification = () => {
   isNotificationOpen.value = !isNotificationOpen.value
+  if (isNotificationOpen.value && !notifyLoading.value) void handleFetchNotifyList()
 }
 
 const onClickOutside = (e: MouseEvent) => {

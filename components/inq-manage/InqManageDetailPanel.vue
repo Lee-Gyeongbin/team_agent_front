@@ -45,6 +45,8 @@
         </div>
 
         <InqAnswerList
+          :target-comment-id="isOpen ? targetCommentId : undefined"
+          :mention-path="mentionPath"
           :answers="answers"
           :composer="composer"
           :max-depth="maxDepth"
@@ -62,6 +64,7 @@
           v-if="composer?.mode === 'new'"
           title="관리자 답변 등록"
           :text="composer.text"
+          :mention-path="mentionPath"
           :save-disabled="!composer.text.trim()"
           is-new
           plain-text
@@ -99,6 +102,7 @@ import InqDetailContent from '~/components/inq/InqDetailContent.vue'
 const props = defineProps<{
   isOpen: boolean
   inq: InqItem | null
+  targetCommentId?: string
   files: InqFile[]
   /** 부모 → 자식 순서로 정렬된 답변·댓글 */
   answers: InqAnsr[]
@@ -114,6 +118,10 @@ const props = defineProps<{
   /** 첨부파일 미리보기 URL 발급 */
   fetchPreview: (inqFileId: string) => Promise<InqFilePreviewResponse>
 }>()
+
+const mentionPath = computed(() => props.inq
+  ? `/inq/manage/mention/users.do?inqId=${encodeURIComponent(props.inq.inqId)}`
+  : '')
 
 defineEmits<{
   close: []

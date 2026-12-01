@@ -233,7 +233,7 @@ export const useInqManageStore = () => {
       return
     }
     try {
-      await fetchSaveInqManageAnsr({
+      const { ansrId } = await fetchSaveInqManageAnsr({
         inqId: item.inqId,
         ...(c.mode === 'edit' ? { ansrId: c.targetId } : {}),
         ...(c.mode === 'reply' ? { upAnsrId: c.targetId } : {}),
@@ -241,6 +241,9 @@ export const useInqManageStore = () => {
       })
       openToast({ message: '저장되었습니다.' })
       await Promise.all([handleSelectInqManageList(), handleSelectInqManageDetail(item.inqId)])
+      if (c.mode !== 'edit' && inqAnswers.value.some((answer) => answer.ansrId === ansrId)) {
+        return ansrId
+      }
     } catch (error) {
       openToast({ message: getInqErrorMessage(error, '답변 저장 중 오류가 발생했습니다.'), type: 'error' })
       console.error(error)

@@ -10,6 +10,7 @@
         placeholder="댓글을 입력하세요"
         save-label="등록"
         plain-text
+        mention-path="/idea/mention/users.do"
         hide-cancel
         skip-auto-scroll
         @update:text="newCommentText = $event"
@@ -50,7 +51,7 @@
               → {{ writer(commentsById.get(comment.parentId)) }}님에게 답변
             </button>
             <!-- eslint-disable-next-line vue/no-v-html -- sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
-            <div class="inq-rich inq-comment-content" v-html="sanitizeMyDocPreviewHtml(comment.content)" />
+            <div class="inq-rich inq-comment-content" v-html="highlightInqMentions(sanitizeMyDocPreviewHtml(comment.content))" />
             <div v-if="canComment" class="inq-cmt-actions">
               <UiButton size="xs" variant="outline" :disabled="busy" @click="startComposer('reply', comment)">답글</UiButton>
               <template v-if="comment.createId === user?.userId">
@@ -70,6 +71,7 @@
             :save-disabled="!text"
             :placeholder="composer.mode === 'reply' ? '답글을 입력하세요' : '댓글을 수정하세요'"
             plain-text
+            mention-path="/idea/mention/users.do"
             @update:text="text = $event"
             @save="submitComment(false)"
             @cancel="resetComposer"
@@ -87,8 +89,9 @@ import { openConfirm } from '~/composables/useDialog'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import type { IdeaComment, IdeaResult } from '~/types/idea'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
+import { highlightInqMentions } from '~/utils/inq/inqUtil'
 
-const props = defineProps<{ ideaId: string; commentCount: number; jumpToComments: boolean }>()
+const props = defineProps<{ ideaId: string; commentCount: number; jumpToComments: boolean; targetCommentId?: string }>()
 const emit = defineEmits<{ 'comment-count': [ideaId: string, count: number] }>()
 const { user } = useAuth()
 const { canFunc } = usePermission()
@@ -147,13 +150,26 @@ const orderedComments = computed(() => {
 })
 
 const writer = (comment?: IdeaComment) => comment?.createNm || '사용자'
-const scrollToComment = (id: string) => {
+const scrollToComment = (id: string, blink = false) => {
   const target = document.getElementById(`idea-comment-${id}`)
   if (!target) return
   target.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  target.classList.add('is-flash')
-  setTimeout(() => target.classList.remove('is-flash'), 1200)
+  const highlightClass = blink ? 'is-blinking' : 'is-blinking-short'
+  target.classList.add(highlightClass)
+  setTimeout(() => target.classList.remove(highlightClass), blink ? 3000 : 2000)
 }
+
+watch(
+  () => initialCommentsLoaded.value ? props.targetCommentId : undefined,
+  (id, _oldId, onCleanup) => {
+    if (!id) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => scrollToComment(id, true))
+    })
+    onCleanup(() => cancelAnimationFrame(frame))
+  },
+  { flush: 'post' },
+)
 
 function checkResult<T>(result: IdeaResult<T>, fallback: string) {
   if (result.result !== 'SUCCESS') throw new Error(result.msg || fallback)
@@ -199,6 +215,10 @@ async function submitComment(isNew: boolean) {
     if (isNew) newCommentText.value = ''
     else resetComposer()
     await loadComments()
+    if (current?.mode !== 'edit' && comments.value.some((comment) => comment.commentId === result.commentId)) {
+      await nextTick()
+      scrollToComment(result.commentId, true)
+    }
   } catch (error) {
     openToast({ message: error instanceof Error ? error.message : '댓글을 저장하지 못했습니다.', type: 'error' })
   } finally {

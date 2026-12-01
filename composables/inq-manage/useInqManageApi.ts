@@ -45,7 +45,7 @@ export const useInqManageApi = () => {
 
   /** 답변·댓글 등록/수정 (ansrId 가 있으면 수정, upAnsrId 가 없으면 관리자 답변) */
   const fetchSaveInqManageAnsr = async (payload: InqAnsrSavePayload) =>
-    assertOk(await post<InqResponse>('/inq/manage/saveAnsr.do', payload))
+    assertOk(await post<InqResponse & { ansrId: string }>('/inq/manage/saveAnsr.do', payload))
 
   /** 답변·댓글 삭제 (하위 답글 포함) */
   const fetchDeleteInqManageAnsr = async (inqId: string, ansrId: string) =>

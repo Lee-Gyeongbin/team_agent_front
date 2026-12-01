@@ -217,9 +217,27 @@
   }
 
   // 스크롤 영역(overflow)이 바깥 테두리를 양옆에서 잘라내므로 안쪽으로 그린다
-  .inq-cmt.is-flash {
-    box-shadow: inset 0 0 0 2px var(--color-primary);
-    transition: box-shadow 0.3s;
+  // 알림으로 이동: 3초(3회) 깜빡임
+  .inq-cmt.is-blinking {
+    animation: inq-comment-border-blink 1s ease-in-out 3;
+  }
+
+  // "○○님에게 답변"으로 상위 댓글 이동: 2초(2회) 깜빡임
+  .inq-cmt.is-blinking-short {
+    animation: inq-comment-border-blink 1s ease-in-out 2;
+  }
+
+  @keyframes inq-comment-border-blink {
+    0%, 100% { box-shadow: inset 0 0 0 2px var(--color-primary); }
+    50% { box-shadow: inset 0 0 0 2px transparent; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .inq-cmt.is-blinking,
+    .inq-cmt.is-blinking-short {
+      animation: none;
+      box-shadow: inset 0 0 0 2px var(--color-primary);
+    }
   }
 
   .inq-cmt-to {
@@ -294,9 +312,19 @@
 }
 
 .inq-rich.inq-comment-content {
+  text-align: left;
   min-height: 0;
   padding: 0;
   overflow-x: auto;
+
+  // 댓글·답글 속 멘션(@이름(아이디)) — 입력창 하이라이트(InqAnsrComposer)와 같은 옅은 파란 배경
+  .inq-mention {
+    padding: 0 2px;
+    border-radius: 3px;
+    background: #dbe7ff;
+    color: var(--color-primary-dark);
+    font-weight: 700;
+  }
 }
 
 .inq-detail-panel,

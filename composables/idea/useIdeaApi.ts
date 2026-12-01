@@ -26,7 +26,7 @@ export const useIdeaApi = () => {
   const saveIdeaComment = (
     ideaId: string,
     comment: Pick<IdeaComment, 'content'> & Partial<Pick<IdeaComment, 'commentId' | 'parentId'>>,
-  ) => post<IdeaResult>('/idea/comment/save.do', { ideaId, ...comment, richText: true })
+  ) => post<IdeaResult & { commentId: string }>('/idea/comment/save.do', { ideaId, ...comment, richText: true })
 
   const deleteIdeaComment = (ideaId: string, commentId: string) =>
     post<IdeaResult>('/idea/comment/delete.do', { ideaId, commentId })

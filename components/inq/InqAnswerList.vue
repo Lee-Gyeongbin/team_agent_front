@@ -30,7 +30,7 @@
         <div
           v-if="isInqAnswerHtml(a.content)"
           class="inq-rich inq-comment-content"
-          v-html="toInqAnswerHtml(a.content)"
+          v-html="highlightInqMentions(toInqAnswerHtml(a.content))"
         />
         <!-- eslint-enable vue/no-v-html -->
         <UiMarkdownEditor
@@ -74,7 +74,8 @@
         :save-disabled="!composer?.text.trim()"
         :title="composerTitle"
         :text="composer?.text ?? ''"
-        :plain-text="composer?.mode === 'reply' || a.depth > 1"
+        plain-text
+        :mention-path="mentionPath"
         class="inq-composer-inline"
         :style="indentStyle(a)"
         @update:text="(value) => $emit('update:composerText', value)"
@@ -88,18 +89,20 @@
 <script setup lang="ts">
 import { UiButton, UiMarkdownEditor } from '@leechanyong/ispark-ui'
 import type { InqAnsr, InqComposer } from '~/types/inq'
-import { isInqAnswerHtml, toInqAnswerHtml, toInqDateOnly } from '~/utils/inq/inqUtil'
+import { highlightInqMentions, isInqAnswerHtml, toInqAnswerHtml, toInqDateOnly } from '~/utils/inq/inqUtil'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 
 /** 단계당 들여쓰기(px) */
 const INQ_ANSR_INDENT = 24
 
 const props = defineProps<{
+  targetCommentId?: string
   /** 부모 → 자식 순서로 정렬된 답변·댓글 */
   answers: InqAnsr[]
   composer: InqComposer | null
   /** 답변·댓글 최대 단계 — 들여쓰기 한도 */
   maxDepth: number
+  mentionPath?: string
   canReply: boolean
   canEditAnsr: (a: InqAnsr) => boolean
 }>()
@@ -133,11 +136,23 @@ const isEditing = (a: InqAnsr) => props.composer?.mode === 'edit' && props.compo
 const isComposerOn = (a: InqAnsr) =>
   !!props.composer && props.composer.mode !== 'new' && props.composer.targetId === a.ansrId
 
-const scrollToAnsr = (ansrId: string) => {
+const scrollToAnsr = (ansrId: string, blink = false) => {
   const el = document.getElementById(`inq-ansr-${ansrId}`)
   if (!el) return
   el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  el.classList.add('is-flash')
-  setTimeout(() => el.classList.remove('is-flash'), 1200)
+  const highlightClass = blink ? 'is-blinking' : 'is-blinking-short'
+  el.classList.add(highlightClass)
+  setTimeout(() => el.classList.remove(highlightClass), blink ? 3000 : 2000)
 }
+watch(
+  () => props.answers.find((answer) => answer.ansrId === props.targetCommentId),
+  (answer, _previous, onCleanup) => {
+    if (!answer) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => scrollToAnsr(answer.ansrId, true))
+    })
+    onCleanup(() => cancelAnimationFrame(frame))
+  },
+  { immediate: true, flush: 'post' },
+)
 </script>

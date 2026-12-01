@@ -38,7 +38,7 @@ export const useInqApi = () => {
 
   /** 답글 등록/수정 (ansrId 가 있으면 수정, 없으면 upAnsrId 에 대한 답글 등록) */
   const fetchSaveInqAnsr = async (payload: InqAnsrSavePayload) =>
-    assertOk(await post<InqResponse>('/inq/saveAnsr.do', payload))
+    assertOk(await post<InqResponse & { ansrId: string }>('/inq/saveAnsr.do', payload))
 
   /** 답글 삭제 (하위 답글 포함) */
   const fetchDeleteInqAnsr = async (inqId: string, ansrId: string) =>

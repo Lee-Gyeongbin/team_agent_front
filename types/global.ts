@@ -22,6 +22,7 @@ export interface Notify {
   content: string
 
   refId?: string
+  commentId?: string
 
   readYn: 'Y' | 'N'
 

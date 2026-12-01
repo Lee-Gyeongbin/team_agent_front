@@ -24,6 +24,7 @@
         :idea-id="idea.ideaId"
         :comment-count="idea.commentCnt"
         :jump-to-comments="jumpToComments"
+        :target-comment-id="targetCommentId"
         @comment-count="(ideaId, count) => $emit('comment-count', ideaId, count)"
       />
     </div>
@@ -61,6 +62,7 @@ interface Props {
   isOpen: boolean
   idea: IdeaDetail | null
   jumpToComments: boolean
+  targetCommentId?: string
   isMine: boolean
 }
 

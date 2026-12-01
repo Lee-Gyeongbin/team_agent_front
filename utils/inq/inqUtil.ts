@@ -102,6 +102,125 @@ export const blockInsertKeyAtLimit = (event: KeyboardEvent, el: HTMLElement, loc
   return true
 }
 
+/**
+ * 멘션 텍스트 — 멘션 상자에서 고르면 `@이름(아이디)` 형태로, 전체 멘션은 `@all`로 들어간다
+ * 줄 처음이나 공백 뒤의 @만 멘션으로 본다 (이메일 주소 등 제외), @all은 뒤가 공백·줄 끝일 때만 (@allen 등 제외)
+ */
+const INQ_MENTION_PATTERN = /(?<=^|\s)(?:@[^@()\n]{1,40}?\([\w.-]+\)|@all(?=\s|$))/g
+
+// Preserve an inactive @ in stored text without changing its visible spelling.
+const INACTIVE_MENTION_PREFIX = '\u2060@'
+
+export const preserveInactiveInqMentions = (text: string, activeStarts: ReadonlySet<number>) =>
+  text.replace(INQ_MENTION_PATTERN, (mention: string, start: number) =>
+    activeStarts.has(start) ? mention : `\u2060${mention}`,
+  )
+
+/** 글자를 멘션/일반 구간으로 나눈다 — 입력창 하이라이트용 */
+export const splitInqMentions = (text: string) => {
+  const parts: { text: string; isMention: boolean }[] = []
+  let last = 0
+  for (const match of text.matchAll(INQ_MENTION_PATTERN)) {
+    const index = match.index ?? 0
+    if (index > last) parts.push({ text: text.slice(last, index).replaceAll(INACTIVE_MENTION_PREFIX, '@'), isMention: false })
+    parts.push({ text: match[0], isMention: true })
+    last = index + match[0].length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last).replaceAll(INACTIVE_MENTION_PREFIX, '@'), isMention: false })
+  return parts
+}
+
+/** 화면 표시용 HTML 안의 멘션 텍스트를 <span class="inq-mention">으로 감싼다 (sanitize 이후 호출 — 글자 노드만 바꿈) */
+export const highlightInqMentions = (html: string) => {
+  if (!import.meta.client || !html.includes('@')) return html
+  const body = new DOMParser().parseFromString(html, 'text/html').body
+  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
+  const textNodes: Text[] = []
+  while (walker.nextNode()) textNodes.push(walker.currentNode as Text)
+  textNodes.forEach((node) => {
+    const parts = splitInqMentions(node.data)
+    if (!parts.some((part) => part.isMention) && !node.data.includes(INACTIVE_MENTION_PREFIX)) return
+    node.replaceWith(
+      ...parts.map((part) => {
+        if (!part.isMention) return document.createTextNode(part.text)
+        const mention = document.createElement('span')
+        mention.className = 'inq-mention'
+        mention.textContent = part.text
+        return mention
+      }),
+    )
+  })
+  return body.innerHTML
+}
+
+/** textarea 글자 배치에 영향을 주는 스타일 — 캐럿 위치 계산용 복제 요소에 그대로 옮긴다 */
+const TEXTAREA_MIRROR_STYLES = [
+  'boxSizing',
+  'width',
+  'borderTopWidth',
+  'borderRightWidth',
+  'borderBottomWidth',
+  'borderLeftWidth',
+  'borderStyle',
+  'paddingTop',
+  'paddingRight',
+  'paddingBottom',
+  'paddingLeft',
+  'fontStyle',
+  'fontVariant',
+  'fontWeight',
+  'fontStretch',
+  'fontSize',
+  'fontFamily',
+  'lineHeight',
+  'letterSpacing',
+  'wordSpacing',
+  'textIndent',
+  'textTransform',
+  'tabSize',
+] as const
+
+/**
+ * textarea 안 특정 글자의 화면 위치 (textarea 테두리 바깥 좌상단 기준, 스크롤 반영)
+ * textarea는 캐럿 좌표를 주지 않으므로 같은 스타일의 div에 글자를 그대로 배치해 측정한다
+ */
+/** textarea와 같은 글자 배치가 되도록 스타일을 옮긴다 (캐럿 측정용 복제 요소, 멘션 하이라이트 배경 레이어) */
+export const copyTextareaTextStyles = (textarea: HTMLTextAreaElement, target: HTMLElement) => {
+  const style = getComputedStyle(textarea)
+  TEXTAREA_MIRROR_STYLES.forEach((name) => {
+    target.style[name] = style[name]
+  })
+  return style
+}
+
+export const getTextareaCaretRect = (textarea: HTMLTextAreaElement, index: number) => {
+  const mirror = document.createElement('div')
+  const style = copyTextareaTextStyles(textarea, mirror)
+  Object.assign(mirror.style, {
+    position: 'absolute',
+    top: '0',
+    left: '-9999px',
+    visibility: 'hidden',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'break-word',
+    // 세로 스크롤바가 있으면 글자 줄바꿈 폭이 줄어드므로 같은 조건으로 맞춘다
+    overflowY: textarea.scrollHeight > textarea.clientHeight ? 'scroll' : 'hidden',
+  })
+  mirror.textContent = textarea.value.slice(0, index)
+  const marker = document.createElement('span')
+  marker.textContent = textarea.value.slice(index, index + 1) || '.'
+  mirror.appendChild(marker)
+  document.body.appendChild(mirror)
+  const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2
+  const rect = {
+    top: marker.offsetTop + parseFloat(style.borderTopWidth) - textarea.scrollTop,
+    left: marker.offsetLeft + parseFloat(style.borderLeftWidth) - textarea.scrollLeft,
+    height: lineHeight,
+  }
+  mirror.remove()
+  return rect
+}
+
 /** 하위 답글 수 */
 export const countInqDescendants = (answers: InqAnsr[], ansrId: string): number =>
   answers
