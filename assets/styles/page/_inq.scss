@@ -182,6 +182,20 @@
     }
   }
 
+  // 500자 넘는 댓글·답글의 '자세히 보기 / 접기' (아이디어 댓글도 함께 사용)
+  .inq-cmt-more {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    @include typo($body-small, var(--color-primary));
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .inq-thread-wrap {
     display: flex;
     flex-direction: column;
@@ -316,6 +330,19 @@
   min-height: 0;
   padding: 0;
   overflow-x: auto;
+  // 댓글·답글 글자 13px (아이디어 댓글도 같은 클래스) — 13px 타이포 프리셋이 없어 굵기·줄간격은 $body-small을 쓰고 크기만 덮어쓴다
+  @include typo($body-small);
+  font-size: 13px;
+
+  // 서식 있는 댓글의 문단·목록·표·인용도 14px 대신 위 크기를 따른다
+  p,
+  li,
+  blockquote,
+  td,
+  th {
+    font-size: inherit;
+    line-height: inherit;
+  }
 
   // 댓글·답글 속 멘션(@이름(아이디)) — 입력창 하이라이트(InqAnsrComposer)와 같은 옅은 파란 배경
   .inq-mention {
@@ -329,12 +356,21 @@
 
 .inq-detail-panel,
 .inq-manage-detail-panel {
+  // 상세보기 본문은 최대 높이로 고정하고, 넘치면 내부 스크롤
   .notice-detail-body .inq-rich {
     min-height: 120px;
-    overflow-x: auto;
+    max-height: 360px;
+    overflow: auto;
+    // 본문 끝에서 패널로 휠이 넘어가지 않게 하는 처리는 containDetailBodyWheel (InqDetailContent)
+    @include custom-scrollbar;
     border: 1px solid $color-border;
     border-radius: $border-radius-base;
     background: #fff;
+  }
+
+  // 답변·댓글이 2개 이하면 본문 전체 표시
+  &.is-body-full .notice-detail-body .inq-rich {
+    max-height: none;
   }
 }
 

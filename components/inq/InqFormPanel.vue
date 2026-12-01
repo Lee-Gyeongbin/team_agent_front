@@ -56,6 +56,7 @@
       <div class="url-reg-field inq-content-field">
         <label class="url-reg-label">내용 <span class="required">*</span></label>
         <InqRichEditor
+          class="inq-post-editor"
           :max-length="8000"
           :model-value="formData.content"
           @update:model-value="(value) => onFieldChange('content', value)"

@@ -10,9 +10,11 @@
     :confirm-before-close="false"
     @update:open="(v) => !v && $emit('close')"
   >
+    <!-- 댓글+답글이 2개 이하면 본문 높이 제한 없이 전체 표시 -->
     <div
       v-if="idea"
       class="notice-detail-panel idea-detail-panel"
+      :class="{ 'is-body-full': idea.commentCnt <= 2 }"
     >
       <IdeaDetailContent
         :idea="idea"

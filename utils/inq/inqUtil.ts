@@ -102,6 +102,59 @@ export const blockInsertKeyAtLimit = (event: KeyboardEvent, el: HTMLElement, loc
   return true
 }
 
+/** 댓글·답글 미리보기 글자수 — 이보다 길면 앞부분만 보여 주고 '자세히 보기'로 전체 표시 */
+export const INQ_COMMENT_PREVIEW_LENGTH = 500
+
+export type InqCommentPreview = { full: string; preview: string; isLong: boolean }
+
+/** 글자 단위로 limit까지 자른다 (이모지 등 서로게이트 쌍을 쪼개지 않음) */
+export const toTextPreview = (text: string, limit = INQ_COMMENT_PREVIEW_LENGTH): InqCommentPreview => {
+  const chars = Array.from(text)
+  const isLong = chars.length > limit
+  return { full: text, preview: isLong ? `${chars.slice(0, limit).join('')}…` : text, isLong }
+}
+
+/**
+ * HTML의 글자(태그 제외)를 limit까지만 남긴다 — 태그 구조는 유지하고, 잘린 지점 뒤의 노드(문단·표·이미지 등)는 버린다
+ * 멘션 하이라이트(highlightInqMentions)는 자른 뒤에 적용한다
+ */
+export const toHtmlPreview = (html: string, limit = INQ_COMMENT_PREVIEW_LENGTH): InqCommentPreview => {
+  if (!import.meta.client) return { full: html, preview: html, isLong: false }
+  const body = new DOMParser().parseFromString(html, 'text/html').body
+  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
+  let remaining = limit
+  let cutNode: Node | null = null
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    const chars = Array.from(node.data)
+    if (chars.length <= remaining) {
+      remaining -= chars.length
+      continue
+    }
+    node.data = `${chars.slice(0, remaining).join('')}…`
+    cutNode = node
+    break
+  }
+  if (!cutNode) return { full: html, preview: html, isLong: false }
+  // 잘린 글자 노드부터 위로 올라가며, 각 단계의 뒤쪽 형제 노드를 모두 지운다
+  for (let node: Node | null = cutNode; node && node !== body; node = node.parentNode) {
+    while (node.nextSibling) node.nextSibling.remove()
+  }
+  return { full: html, preview: body.innerHTML, isLong: true }
+}
+
+/**
+ * 상세보기 본문 휠 — 본문에 스크롤이 있을 때만, 끝에 닿은 방향의 휠이 바깥 패널로 넘어가지 않게 막는다
+ * (CSS overscroll-behavior는 스크롤할 내용이 없는 본문에서도 휠을 막아 패널이 안 움직이므로 쓰지 않음)
+ */
+export const containDetailBodyWheel = (event: WheelEvent) => {
+  const el = event.currentTarget as HTMLElement
+  if (el.scrollHeight <= el.clientHeight + 1) return
+  const atTop = el.scrollTop <= 0
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+  if ((event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) event.preventDefault()
+}
+
 /**
  * 멘션 텍스트 — 멘션 상자에서 고르면 `@이름(아이디)` 형태로, 전체 멘션은 `@all`로 들어간다
  * 줄 처음이나 공백 뒤의 @만 멘션으로 본다 (이메일 주소 등 제외), @all은 뒤가 공백·줄 끝일 때만 (@allen 등 제외)

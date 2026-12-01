@@ -30,14 +30,24 @@
         <div
           v-if="isInqAnswerHtml(a.content)"
           class="inq-rich inq-comment-content"
-          v-html="highlightInqMentions(toInqAnswerHtml(a.content))"
+          v-html="highlightInqMentions(answerContent(a))"
         />
         <!-- eslint-enable vue/no-v-html -->
         <UiMarkdownEditor
           v-else
-          :model-value="a.content"
+          :key="`${a.ansrId}-${expandedIds.has(a.ansrId)}`"
+          :model-value="answerContent(a)"
           :editable="false"
         />
+        <button
+          v-if="answerPreviews.get(a.ansrId)?.isLong"
+          type="button"
+          class="inq-cmt-more"
+          :aria-expanded="expandedIds.has(a.ansrId)"
+          @click="toggleExpanded(a.ansrId)"
+        >
+          {{ expandedIds.has(a.ansrId) ? '접기' : '자세히 보기' }}
+        </button>
         <div
           v-if="canReply || canEditAnsr(a)"
           class="inq-cmt-actions"
@@ -89,7 +99,14 @@
 <script setup lang="ts">
 import { UiButton, UiMarkdownEditor } from '@leechanyong/ispark-ui'
 import type { InqAnsr, InqComposer } from '~/types/inq'
-import { highlightInqMentions, isInqAnswerHtml, toInqAnswerHtml, toInqDateOnly } from '~/utils/inq/inqUtil'
+import {
+  highlightInqMentions,
+  isInqAnswerHtml,
+  toHtmlPreview,
+  toInqAnswerHtml,
+  toInqDateOnly,
+  toTextPreview,
+} from '~/utils/inq/inqUtil'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 
 /** 단계당 들여쓰기(px) */
@@ -115,6 +132,26 @@ defineEmits<{
   'save-composer': []
   'cancel-composer': []
 }>()
+
+// ── 500자 넘는 답변·댓글은 앞부분만 보여 주고 '자세히 보기'로 전체 표시 ──
+const answerPreviews = computed(
+  () =>
+    new Map(
+      props.answers.map((a) => [
+        a.ansrId,
+        isInqAnswerHtml(a.content) ? toHtmlPreview(toInqAnswerHtml(a.content)) : toTextPreview(a.content),
+      ]),
+    ),
+)
+const expandedIds = ref(new Set<string>())
+const answerContent = (a: InqAnsr) => {
+  const view = answerPreviews.value.get(a.ansrId)
+  if (!view) return ''
+  return expandedIds.value.has(a.ansrId) ? view.full : view.preview
+}
+const toggleExpanded = (ansrId: string) => {
+  if (!expandedIds.value.delete(ansrId)) expandedIds.value.add(ansrId)
+}
 
 const writerOf = (a: InqAnsr) => (a.depth === 1 ? '관리자' : a.ansrUserNm || a.ansrUserId)
 

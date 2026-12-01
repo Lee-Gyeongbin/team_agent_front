@@ -51,7 +51,16 @@
               → {{ writer(commentsById.get(comment.parentId)) }}님에게 답변
             </button>
             <!-- eslint-disable-next-line vue/no-v-html -- sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
-            <div class="inq-rich inq-comment-content" v-html="highlightInqMentions(sanitizeMyDocPreviewHtml(comment.content))" />
+            <div class="inq-rich inq-comment-content" v-html="highlightInqMentions(commentHtml(comment))" />
+            <button
+              v-if="commentPreviews.get(comment.commentId)?.isLong"
+              type="button"
+              class="inq-cmt-more"
+              :aria-expanded="expandedIds.has(comment.commentId)"
+              @click="toggleExpanded(comment.commentId)"
+            >
+              {{ expandedIds.has(comment.commentId) ? '접기' : '자세히 보기' }}
+            </button>
             <div v-if="canComment" class="inq-cmt-actions">
               <UiButton size="xs" variant="outline" :disabled="busy" @click="startComposer('reply', comment)">답글</UiButton>
               <template v-if="comment.createId === user?.userId">
@@ -89,7 +98,7 @@ import { openConfirm } from '~/composables/useDialog'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import type { IdeaComment, IdeaResult } from '~/types/idea'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
-import { highlightInqMentions } from '~/utils/inq/inqUtil'
+import { highlightInqMentions, toHtmlPreview } from '~/utils/inq/inqUtil'
 
 const props = defineProps<{ ideaId: string; commentCount: number; jumpToComments: boolean; targetCommentId?: string }>()
 const emit = defineEmits<{ 'comment-count': [ideaId: string, count: number] }>()
@@ -127,6 +136,20 @@ const text = ref('')
 const composer = ref<{ mode: 'reply' | 'edit'; target: IdeaComment } | null>(null)
 
 const commentsById = computed(() => new Map(comments.value.map((comment) => [comment.commentId, comment])))
+
+// ── 500자 넘는 댓글·답글은 앞부분만 보여 주고 '자세히 보기'로 전체 표시 ──
+const commentPreviews = computed(
+  () => new Map(comments.value.map((c) => [c.commentId, toHtmlPreview(sanitizeMyDocPreviewHtml(c.content))])),
+)
+const expandedIds = ref(new Set<string>())
+const commentHtml = (comment: IdeaComment) => {
+  const view = commentPreviews.value.get(comment.commentId)
+  if (!view) return ''
+  return expandedIds.value.has(comment.commentId) ? view.full : view.preview
+}
+const toggleExpanded = (commentId: string) => {
+  if (!expandedIds.value.delete(commentId)) expandedIds.value.add(commentId)
+}
 const orderedComments = computed(() => {
   const children = new Map<string | null, IdeaComment[]>()
   for (const comment of comments.value) {

@@ -55,6 +55,7 @@
         <label class="url-reg-label">아이디어 내용 <span class="required">*</span></label>
         <!-- 드로어를 열 때마다 새로 만들어 입력값으로 초기화 -->
         <InqRichEditor
+          class="inq-post-editor"
           v-if="isOpen"
           ref="contentRef"
           :max-length="8000"

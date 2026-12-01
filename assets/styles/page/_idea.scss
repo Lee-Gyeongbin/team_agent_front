@@ -117,7 +117,7 @@
     border-top: 1px solid $color-border;
   }
 
-  // 본문 박스가 남는 높이를 채우고 내부 스크롤
+  // 상세보기 본문은 최대 높이로 고정하고, 넘치면 내부 스크롤
   > .notice-detail-body {
     flex: 0 0 auto;
   }
@@ -126,9 +126,17 @@
     width: 100%;
     height: auto;
     min-height: 120px;
+    max-height: 360px;
     box-sizing: border-box;
     background: #fff;
-    overflow: visible;
+    overflow: auto;
+    // 본문 끝에서 패널로 휠이 넘어가지 않게 하는 처리는 containDetailBodyWheel (IdeaDetailContent)
+    @include custom-scrollbar;
+  }
+
+  // 댓글+답글이 2개 이하면 본문 전체 표시
+  &.is-body-full > .notice-detail-body > .notice-content-box {
+    max-height: none;
   }
 
   .idea-detail-agent {

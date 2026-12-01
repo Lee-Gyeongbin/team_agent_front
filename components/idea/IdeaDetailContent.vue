@@ -27,6 +27,7 @@
     <!-- eslint-disable vue/no-v-html — sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
     <div
       class="notice-content-box inq-rich"
+      @wheel="containDetailBodyWheel"
       v-html="contentHtml"
     />
     <!-- eslint-enable vue/no-v-html -->
@@ -69,6 +70,7 @@
 import { UiBadge, UiButton, UiIcon } from '@leechanyong/ispark-ui'
 import { useIdeaApi } from '~/composables/idea/useIdeaApi'
 import type { IdeaDetail, IdeaFile } from '~/types/idea'
+import { containDetailBodyWheel } from '~/utils/inq/inqUtil'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
 
 interface Props {

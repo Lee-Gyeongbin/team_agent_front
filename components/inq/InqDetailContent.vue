@@ -48,6 +48,7 @@
         <!-- eslint-disable vue/no-v-html — sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
         <div
           class="inq-rich"
+          @wheel="containDetailBodyWheel"
           v-html="contentHtml"
         />
         <!-- eslint-enable vue/no-v-html -->
@@ -100,7 +101,7 @@ import { UiBadge, UiIcon } from '@leechanyong/ispark-ui'
 import ChatAttachmentPreviewModal from '~/components/chat/ChatAttachmentPreviewModal.vue'
 import type { InqFile, InqFilePreviewResponse, InqItem } from '~/types/inq'
 import { formatFileSize } from '~/utils/global/byteUtil'
-import { getInqStatusVariant, toInqDateOnly } from '~/utils/inq/inqUtil'
+import { containDetailBodyWheel, getInqStatusVariant, toInqDateOnly } from '~/utils/inq/inqUtil'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
 
 const props = defineProps<{
