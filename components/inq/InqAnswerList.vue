@@ -8,7 +8,11 @@
       v-for="(a, index) in answers"
       :key="a.ansrId"
     >
-      <hr v-if="index > firstCommentIndex && a.upAnsrId && rootAnswerIds.has(a.upAnsrId)" class="inq-comment-divider" />
+      <!-- 구분선은 1depth(→ OO님에게 답변 표시가 없는 최초 글) 사이에만 — 아이디어 댓글과 같은 규칙 -->
+      <hr
+        v-if="index > 0 && !a.upAnsrId"
+        class="inq-comment-divider"
+      />
       <div
         v-if="!isEditing(a)"
         :id="`inq-ansr-${a.ansrId}`"
@@ -156,11 +160,6 @@ const answerContent = (a: InqAnsr) => {
 const toggleExpanded = (ansrId: string) => {
   if (!expandedIds.value.delete(ansrId)) expandedIds.value.add(ansrId)
 }
-
-const rootAnswerIds = computed(() => new Set(props.answers.filter((answer) => !answer.upAnsrId).map((answer) => answer.ansrId)))
-const firstCommentIndex = computed(() =>
-  props.answers.findIndex((answer) => answer.upAnsrId && rootAnswerIds.value.has(answer.upAnsrId)),
-)
 
 const writerOf = (a: InqAnsr) => (a.depth === 1 ? '관리자' : a.ansrUserNm || a.ansrUserId)
 
