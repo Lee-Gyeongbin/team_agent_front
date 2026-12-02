@@ -346,9 +346,8 @@
   min-height: 0;
   padding: 0;
   overflow-x: auto;
-  // 댓글·답글 글자 13px (아이디어 댓글도 같은 클래스) — 13px 타이포 프리셋이 없어 굵기·줄간격은 $body-small을 쓰고 크기만 덮어쓴다
+  // 댓글·답글 글자 12px (아이디어 댓글도 같은 클래스) — $body-small 프리셋 그대로 사용
   @include typo($body-small);
-  font-size: 13px;
 
   // 서식 있는 댓글의 문단·목록·표·인용도 14px 대신 위 크기를 따른다
   p,
