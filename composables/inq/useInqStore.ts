@@ -167,13 +167,20 @@ export const useInqStore = () => {
   // ==============================
   // 상세
   // ==============================
+  const newCommentDraft = ref('')
+  const defaultComposer = (): InqComposer | null => {
+    const answer = inqAnswers.value.find((entry) => !entry.upAnsrId)
+    if (!canReply.value || !answer) return null
+    return { mode: 'new', targetId: answer.ansrId, text: newCommentDraft.value }
+  }
+
   const handleSelectInqDetail = async (inqId: string) => {
     try {
       const res = await fetchSelectInqDetail(inqId)
       selectedInq.value = res.data
       inqFiles.value = res.files ?? []
       inqAnswers.value = res.answers ?? []
-      composer.value = null
+      composer.value = defaultComposer()
       isDetailOpen.value = true
     } catch (error) {
       openToast({ message: getInqErrorMessage(error, '문의사항 상세 조회 중 오류가 발생했습니다.'), type: 'error' })
@@ -182,6 +189,7 @@ export const useInqStore = () => {
   }
 
   const onOpenInqDetail = async (row: Pick<InqRow, 'inqId'>) => {
+    newCommentDraft.value = ''
     await handleSelectInqDetail(row.inqId)
   }
 
@@ -306,7 +314,9 @@ export const useInqStore = () => {
   // 답글
   // ==============================
   const onStartReply = (a: InqAnsr) => {
-    composer.value = { mode: 'reply', targetId: a.ansrId, text: '' }
+    composer.value = composer.value?.mode === 'reply' && composer.value.targetId === a.ansrId
+      ? defaultComposer()
+      : { mode: 'reply', targetId: a.ansrId, text: '' }
   }
 
   const onStartEditAnsr = (a: InqAnsr) => {
@@ -314,11 +324,12 @@ export const useInqStore = () => {
   }
 
   const onChangeComposerText = (text: string) => {
+    if (composer.value?.mode === 'new') newCommentDraft.value = text
     if (composer.value) composer.value = { ...composer.value, text }
   }
 
   const onCancelComposer = () => {
-    composer.value = null
+    composer.value = defaultComposer()
   }
 
   const onSaveComposer = async () => {
@@ -336,6 +347,7 @@ export const useInqStore = () => {
         ...(c.mode === 'edit' ? { ansrId: c.targetId } : { upAnsrId: c.targetId }),
         content: INQ_ANSWER_HTML_PREFIX + text,
       })
+      if (c.mode === 'new') newCommentDraft.value = ''
       openToast({ message: '저장되었습니다.' })
       await Promise.all([handleSelectInqList(), handleSelectInqDetail(item.inqId)])
       if (c.mode !== 'edit' && inqAnswers.value.some((answer) => answer.ansrId === ansrId)) {

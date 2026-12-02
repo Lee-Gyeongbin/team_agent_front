@@ -5,13 +5,15 @@
   >
     <h4 class="inq-sub-title">관리자 답변 · 댓글</h4>
     <template
-      v-for="a in answers"
+      v-for="(a, index) in answers"
       :key="a.ansrId"
     >
+      <hr v-if="index > firstCommentIndex && a.upAnsrId && rootAnswerIds.has(a.upAnsrId)" class="inq-comment-divider" />
       <div
         v-if="!isEditing(a)"
         :id="`inq-ansr-${a.ansrId}`"
         class="inq-cmt"
+        :class="{ 'is-reply-target': replyTargetId === a.ansrId }"
         :style="indentStyle(a)"
       >
         <div class="inq-cmt-head">
@@ -56,6 +58,7 @@
             v-if="canReply"
             variant="outline"
             size="xs"
+            :aria-pressed="replyTargetId === undefined ? undefined : replyTargetId === a.ansrId"
             @click="$emit('start-reply', a)"
           >
             답글
@@ -114,6 +117,7 @@ const INQ_ANSR_INDENT = 24
 
 const props = defineProps<{
   targetCommentId?: string
+  replyTargetId?: string
   /** 부모 → 자식 순서로 정렬된 답변·댓글 */
   answers: InqAnsr[]
   composer: InqComposer | null
@@ -152,6 +156,11 @@ const answerContent = (a: InqAnsr) => {
 const toggleExpanded = (ansrId: string) => {
   if (!expandedIds.value.delete(ansrId)) expandedIds.value.add(ansrId)
 }
+
+const rootAnswerIds = computed(() => new Set(props.answers.filter((answer) => !answer.upAnsrId).map((answer) => answer.ansrId)))
+const firstCommentIndex = computed(() =>
+  props.answers.findIndex((answer) => answer.upAnsrId && rootAnswerIds.value.has(answer.upAnsrId)),
+)
 
 const writerOf = (a: InqAnsr) => (a.depth === 1 ? '관리자' : a.ansrUserNm || a.ansrUserId)
 

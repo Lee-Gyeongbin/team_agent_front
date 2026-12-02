@@ -30,9 +30,10 @@
       >
         <InqAnswerList
           :target-comment-id="isOpen ? targetCommentId : undefined"
-          :mention-path="`/inq/mention/users.do?inqId=${encodeURIComponent(inq.inqId)}`"
+          :mention-path="mentionPath"
           :answers="answers"
-          :composer="composer"
+          :composer="composer?.mode === 'edit' ? composer : null"
+          :reply-target-id="replyTarget?.ansrId ?? ''"
           :max-depth="maxDepth"
           :can-reply="canReply"
           :can-edit-ansr="canEditAnsr"
@@ -47,10 +48,29 @@
     </div>
 
     <template
-      v-if="inq && canEdit"
+      v-if="inq && (canEdit || (canReply && composer && composer.mode !== 'edit'))"
       #footer
     >
-      <div class="modal-side-footer">
+      <div v-if="canReply && composer && composer.mode !== 'edit'" class="board-comment-dock">
+        <InqAnsrComposer
+          :key="`${inq.inqId}-${composer.mode}-${composer.targetId}`"
+          class="board-comment-dock-composer"
+          :class="{ 'is-reply': replyTarget }"
+          :title="replyTarget ? `↳ ${replyWriter}님에게 답글` : '댓글 작성'"
+          :placeholder="replyTarget ? `${replyWriter}님에게 답글을 입력하세요` : '댓글을 입력하세요'"
+          :text="composer.text"
+          :mention-path="mentionPath"
+          :save-disabled="!composer.text.trim()"
+          :hide-cancel="composer.mode === 'new'"
+          save-label="등록"
+          plain-text
+          skip-auto-scroll
+          @update:text="(value) => $emit('update:composerText', value)"
+          @save="$emit('save-composer')"
+          @cancel="$emit('cancel-composer')"
+        />
+      </div>
+      <div v-if="canEdit" class="modal-side-footer">
         <UiButton
           variant="line-secondary"
           size="md"
@@ -74,6 +94,7 @@
 import { UiButton, UiDrawer } from '@leechanyong/ispark-ui'
 import type { InqAnsr, InqComposer, InqFile, InqFilePreviewResponse, InqItem } from '~/types/inq'
 import InqAnswerList from '~/components/inq/InqAnswerList.vue'
+import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import InqDetailContent from '~/components/inq/InqDetailContent.vue'
 
 const props = defineProps<{
@@ -97,6 +118,25 @@ const props = defineProps<{
   /** 첨부파일 미리보기 URL 발급 */
   fetchPreview: (inqFileId: string) => Promise<InqFilePreviewResponse>
 }>()
+
+const mentionPath = computed(() => props.inq
+  ? `/inq/mention/users.do?inqId=${encodeURIComponent(props.inq.inqId)}`
+  : '')
+const replyTarget = computed(() => props.composer?.mode === 'reply'
+  ? props.answers.find((answer) => answer.ansrId === props.composer?.targetId)
+  : undefined)
+const replyWriter = computed(() => replyTarget.value?.depth === 1
+  ? '관리자'
+  : replyTarget.value?.ansrUserNm || replyTarget.value?.ansrUserId || '작성자')
+
+// 답글을 누르면 하단 입력창으로 바로 커서를 옮긴다 (아이디어 댓글과 동일)
+watch(
+  () => replyTarget.value?.ansrId,
+  (ansrId) => {
+    if (ansrId) document.querySelector<HTMLTextAreaElement>('.board-comment-dock textarea')?.focus()
+  },
+  { flush: 'post' },
+)
 
 defineEmits<{
   close: []

@@ -50,7 +50,8 @@
           :target-comment-id="isOpen ? targetCommentId : undefined"
           :mention-path="mentionPath"
           :answers="answers"
-          :composer="composer"
+          :composer="composer?.mode === 'edit' ? composer : null"
+          :reply-target-id="replyTarget?.ansrId ?? ''"
           :max-depth="maxDepth"
           :can-reply="hasFunc"
           :can-edit-ansr="canEditAnsr"
@@ -61,19 +62,6 @@
           @save-composer="$emit('save-composer')"
           @cancel-composer="$emit('cancel-composer')"
         />
-
-        <InqAnsrComposer
-          v-if="composer?.mode === 'new'"
-          title="관리자 답변 등록"
-          :text="composer.text"
-          :mention-path="mentionPath"
-          :save-disabled="!composer.text.trim()"
-          is-new
-          plain-text
-          hide-cancel
-          @update:text="(value) => $emit('update:composerText', value)"
-          @save="$emit('save-composer')"
-        />
       </div>
     </div>
 
@@ -81,6 +69,26 @@
       v-if="inq && hasFunc"
       #footer
     >
+      <div class="board-comment-dock">
+        <InqAnsrComposer
+          v-if="composer && composer.mode !== 'edit'"
+          :key="`${inq.inqId}-${composer.mode}-${composer.targetId}`"
+          class="board-comment-dock-composer"
+          :class="{ 'is-reply': replyTarget }"
+          :title="replyTarget ? `↳ ${replyWriter}님에게 답글` : composer.targetId ? '댓글 작성' : '관리자 답변 등록'"
+          :placeholder="replyTarget ? `${replyWriter}님에게 답글을 입력하세요` : composer.targetId ? '댓글을 입력하세요' : '답변을 입력하세요'"
+          :text="composer.text"
+          :mention-path="mentionPath"
+          :save-disabled="!composer.text.trim()"
+          :hide-cancel="composer.mode === 'new'"
+          save-label="등록"
+          plain-text
+          skip-auto-scroll
+          @update:text="(value) => $emit('update:composerText', value)"
+          @save="$emit('save-composer')"
+          @cancel="$emit('cancel-composer')"
+        />
+      </div>
       <div class="modal-side-footer">
         <UiButton
           variant="danger-line"
@@ -124,6 +132,22 @@ const props = defineProps<{
 const mentionPath = computed(() => props.inq
   ? `/inq/manage/mention/users.do?inqId=${encodeURIComponent(props.inq.inqId)}`
   : '')
+
+const replyTarget = computed(() => props.composer?.mode === 'reply'
+  ? props.answers.find((answer) => answer.ansrId === props.composer?.targetId)
+  : undefined)
+const replyWriter = computed(() => replyTarget.value?.depth === 1
+  ? '관리자'
+  : replyTarget.value?.ansrUserNm || replyTarget.value?.ansrUserId || '작성자')
+
+// 답글을 누르면 하단 입력창으로 바로 커서를 옮긴다 (아이디어 댓글과 동일)
+watch(
+  () => replyTarget.value?.ansrId,
+  (ansrId) => {
+    if (ansrId) document.querySelector<HTMLTextAreaElement>('.board-comment-dock textarea')?.focus()
+  },
+  { flush: 'post' },
+)
 
 defineEmits<{
   close: []

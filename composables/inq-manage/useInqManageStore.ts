@@ -140,6 +140,14 @@ export const useInqManageStore = () => {
   // 상세
   // ==============================
   /** keepComposer: 처리상태 변경처럼 작성 중인 답변을 유지해야 할 때 true */
+  const newCommentDraft = ref('')
+  const defaultComposer = (): InqComposer | null => {
+    if (!hasFunc.value || !selectedInq.value) return null
+    const answer = inqAnswers.value.find((entry) => !entry.upAnsrId)
+    if (selectedInq.value.answerYn === 'Y' && !answer) return null
+    return { mode: 'new', targetId: answer?.ansrId ?? '', text: newCommentDraft.value }
+  }
+
   const handleSelectInqManageDetail = async (inqId: string, keepComposer = false) => {
     try {
       const res = await fetchSelectInqManageDetail(inqId)
@@ -149,7 +157,7 @@ export const useInqManageStore = () => {
       statusDraft.value = ''
       // 관리자 답변이 아직 없으면 새 답변 입력창을 기본으로 연다
       if (!keepComposer) {
-        composer.value = hasFunc.value && res.data.answerYn !== 'Y' ? { mode: 'new', targetId: '', text: '' } : null
+        composer.value = defaultComposer()
       }
       isDetailOpen.value = true
     } catch (error) {
@@ -159,6 +167,7 @@ export const useInqManageStore = () => {
   }
 
   const onOpenInqManageDetail = async (row: Pick<InqRow, 'inqId'>) => {
+    newCommentDraft.value = ''
     await handleSelectInqManageDetail(row.inqId)
   }
 
@@ -208,7 +217,9 @@ export const useInqManageStore = () => {
   // 답변·댓글
   // ==============================
   const onStartReply = (a: InqAnsr) => {
-    composer.value = { mode: 'reply', targetId: a.ansrId, text: '' }
+    composer.value = composer.value?.mode === 'reply' && composer.value.targetId === a.ansrId
+      ? defaultComposer()
+      : { mode: 'reply', targetId: a.ansrId, text: '' }
   }
 
   const onStartEditAnsr = (a: InqAnsr) => {
@@ -216,11 +227,12 @@ export const useInqManageStore = () => {
   }
 
   const onChangeComposerText = (text: string) => {
+    if (composer.value?.mode === 'new') newCommentDraft.value = text
     if (composer.value) composer.value = { ...composer.value, text }
   }
 
   const onCancelComposer = () => {
-    composer.value = null
+    composer.value = defaultComposer()
   }
 
   const onSaveComposer = async () => {
@@ -236,9 +248,10 @@ export const useInqManageStore = () => {
       const { ansrId } = await fetchSaveInqManageAnsr({
         inqId: item.inqId,
         ...(c.mode === 'edit' ? { ansrId: c.targetId } : {}),
-        ...(c.mode === 'reply' ? { upAnsrId: c.targetId } : {}),
+        ...(c.mode !== 'edit' && c.targetId ? { upAnsrId: c.targetId } : {}),
         content: INQ_ANSWER_HTML_PREFIX + text,
       })
+      if (c.mode === 'new') newCommentDraft.value = ''
       openToast({ message: '저장되었습니다.' })
       await Promise.all([handleSelectInqManageList(), handleSelectInqManageDetail(item.inqId)])
       if (c.mode !== 'edit' && inqAnswers.value.some((answer) => answer.ansrId === ansrId)) {

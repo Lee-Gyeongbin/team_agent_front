@@ -1,26 +1,36 @@
 <template>
   <section class="idea-comment-thread">
     <div class="inq-thread-wrap">
-      <h4 v-if="canComment" class="inq-sub-title">댓글 등록</h4>
-      <InqAnsrComposer
-        v-if="canComment"
-        :text="newCommentText"
-        :disabled="busy"
-        :save-disabled="!newCommentText.trim()"
-        placeholder="댓글을 입력하세요"
-        save-label="등록"
-        plain-text
-        mention-path="/idea/mention/users.do"
-        hide-cancel
-        skip-auto-scroll
-        @update:text="newCommentText = $event"
-        @save="submitComment(true)"
-      />
+      <!-- 댓글·답글 입력창은 드로어 하단(IdeaDetailPanel footer)에 고정 — 스크롤과 관계없이 항상 보인다 -->
+      <!-- 답글 버튼을 누르면 같은 자리가 '답글 작성'으로 바뀌고, 취소·등록하면 '댓글 작성'으로 돌아온다 (작성 중이던 댓글은 유지) -->
+      <Teleport
+        defer
+        to="#idea-comment-dock"
+      >
+        <InqAnsrComposer
+          v-if="canComment"
+          :key="replyTarget?.commentId ?? 'new'"
+          class="board-comment-dock-composer"
+          :class="{ 'is-reply': replyTarget }"
+          :title="replyTarget ? `↳ ${writer(replyTarget)}님에게 답글` : '댓글 작성'"
+          :text="replyTarget ? text : newCommentText"
+          :disabled="busy"
+          :save-disabled="!(replyTarget ? text : newCommentText).trim()"
+          :placeholder="replyTarget ? `${writer(replyTarget)}님에게 답글을 입력하세요` : '댓글을 입력하세요'"
+          save-label="등록"
+          plain-text
+          mention-path="/idea/mention/users.do"
+          :hide-cancel="!replyTarget"
+          skip-auto-scroll
+          @update:text="replyTarget ? (text = $event) : (newCommentText = $event)"
+          @save="submitComment(!replyTarget)"
+          @cancel="resetComposer"
+        />
+      </Teleport>
 
       <div
         ref="commentsList"
         class="inq-answer-list"
-        :class="{ 'idea-comment-list-separated': canComment }"
       >
         <h4 ref="commentsHeading" class="inq-sub-title" tabindex="-1">
           댓글<span v-if="commentCount > 0" class="idea-comment-count"> [{{ commentCount }}]</span>
@@ -31,11 +41,13 @@
         </p>
         <p v-else-if="loading && !comments.length" role="status">댓글을 불러오는 중입니다.</p>
         <p v-else-if="!comments.length">등록된 댓글이 없습니다.</p>
-        <template v-for="{ comment, depth } in orderedComments" :key="comment.commentId">
+        <template v-for="({ comment, depth }, index) in orderedComments" :key="comment.commentId">
+          <hr v-if="depth === 0 && index > 0" class="inq-comment-divider" />
           <article
             v-if="composer?.mode !== 'edit' || composer.target.commentId !== comment.commentId"
             :id="`idea-comment-${comment.commentId}`"
             class="inq-cmt"
+            :class="{ 'is-reply-target': replyTarget?.commentId === comment.commentId }"
             :style="{ marginInlineStart: `${depth * 24}px` }"
           >
             <div class="inq-cmt-head">
@@ -69,16 +81,16 @@
               </template>
             </div>
           </article>
+          <!-- 댓글 수정 입력창만 원래 자리에 연다 (답글은 하단 입력창에서 작성) -->
           <InqAnsrComposer
-            v-if="canComment && composer?.target.commentId === comment.commentId"
-            :key="composer.mode"
+            v-if="canComment && composer?.mode === 'edit' && composer.target.commentId === comment.commentId"
             class="inq-composer-inline"
             :style="{ marginInlineStart: `${depth * 24}px` }"
-            :title="composer.mode === 'reply' ? `${writer(comment)}님에게 답글` : '댓글 수정'"
+            title="댓글 수정"
             :text="text"
             :disabled="busy"
             :save-disabled="!text"
-            :placeholder="composer.mode === 'reply' ? '답글을 입력하세요' : '댓글을 수정하세요'"
+            placeholder="댓글을 수정하세요"
             plain-text
             mention-path="/idea/mention/users.do"
             @update:text="text = $event"
@@ -213,7 +225,15 @@ async function loadComments() {
   }
 }
 
+/** 답글 대상 댓글 — 하단 입력창이 '답글 작성'으로 바뀌고, 대상 댓글은 테두리로 표시된다 */
+const replyTarget = computed(() => (composer.value?.mode === 'reply' ? composer.value.target : null))
+
 function startComposer(mode: 'reply' | 'edit', target: IdeaComment) {
+  // 같은 댓글의 답글 버튼을 다시 누르면 답글 작성을 취소한다
+  if (mode === 'reply' && replyTarget.value?.commentId === target.commentId) {
+    resetComposer()
+    return
+  }
   composer.value = { mode, target }
   text.value = mode === 'edit' ? target.content : ''
 }

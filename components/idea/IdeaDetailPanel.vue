@@ -32,10 +32,18 @@
     </div>
 
     <template
-      v-if="isMine && idea"
+      v-if="idea"
       #footer
     >
-      <div class="modal-side-footer">
+      <!-- 새 댓글 입력창 자리 — IdeaComments가 Teleport로 넣는다 (드로어 하단 고정) -->
+      <div
+        id="idea-comment-dock"
+        class="board-comment-dock"
+      />
+      <div
+        v-if="isMine"
+        class="modal-side-footer"
+      >
         <UiButton
           variant="line-secondary"
           size="md"
