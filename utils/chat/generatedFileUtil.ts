@@ -1,4 +1,5 @@
 import type { ChatGeneratedFile } from '~/types/chat'
+import { formatDateTimeDisplay } from '~/utils/global/dateUtil'
 import { downloadBlobAsFile } from '~/utils/global/fileDownloadUtil'
 
 const GENERATED_FILE_DOWNLOAD_FAIL_MSG = '파일을 다운로드할 수 없습니다.'
@@ -45,48 +46,20 @@ export const isGeneratedFileExpired = (file: ChatGeneratedFile): boolean => {
   return Number.isNaN(expiresMs) ? false : Date.now() >= expiresMs
 }
 
-/** 확장자 표시용 — 확장자가 없으면 FILE */
-export const getGeneratedFileExt = (fileName: string): string => {
-  const dotIdx = fileName.lastIndexOf('.')
-  return dotIdx > -1 && dotIdx < fileName.length - 1 ? fileName.slice(dotIdx + 1).toUpperCase() : 'FILE'
-}
-
 /** 확장자를 뗀 파일명 — 확장자가 없거나 점으로 시작하는 이름은 그대로 */
 export const getGeneratedFileBaseName = (fileName: string): string => {
   const dotIdx = fileName.lastIndexOf('.')
   return dotIdx > 0 && dotIdx < fileName.length - 1 ? fileName.slice(0, dotIdx) : fileName
 }
 
-/** 파일 종류별 아이콘 색상 변형 클래스 — 엑셀 green, pdf/ppt red, docx/txt blue, 그 외 기본색 */
-export const getGeneratedFileColorClass = (fileName: string): string => {
-  const ext = getGeneratedFileExt(fileName).toLowerCase()
-  if (ext === 'xls' || ext === 'xlsx' || ext === 'csv') return 'type-green'
-  if (ext === 'pdf' || ext === 'ppt' || ext === 'pptx') return 'type-red'
-  if (ext === 'doc' || ext === 'docx' || ext === 'txt') return 'type-blue'
-  return ''
-}
+/** 파일명 뒤 확장자(점 포함, 없으면 빈 문자열) — 긴 이름을 줄여도 확장자는 남기기 위해 따로 그린다 */
+export const getGeneratedFileExtSuffix = (fileName: string): string =>
+  fileName.slice(getGeneratedFileBaseName(fileName).length)
 
-/** 파일 종류별 UiIcon 이름 (lucide) */
-export const getGeneratedFileIconName = (fileName: string): string => {
-  const ext = getGeneratedFileExt(fileName).toLowerCase()
-  if (ext === 'xls' || ext === 'xlsx' || ext === 'csv') return 'file-spreadsheet'
-  if (ext === 'ppt' || ext === 'pptx') return 'presentation'
-  if (ext === 'doc' || ext === 'docx') return 'file-type'
-  if (ext === 'pdf' || ext === 'txt' || ext === 'md') return 'file-text'
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'].includes(ext)) return 'file-image'
-  if (ext === 'zip') return 'file-archive'
-  return 'file'
-}
-
-/** 행 보조 문구 — 만료 전 "HH:mm까지 다운로드 가능", 만료 후 "다운로드 시간이 지났습니다" */
+/** 행 보조 문구 — "YYYY.MM.DD HH:mm까지 다운로드 가능" (만료 여부는 행의 "만료됨" 배지로 구분) */
 export const getGeneratedFileMeta = (file: ChatGeneratedFile): string => {
-  if (isGeneratedFileExpired(file)) return '다운로드 시간이 지났습니다'
-  const expiresMs = Date.parse(file.expiresAt ?? '')
-  if (Number.isNaN(expiresMs)) return ''
-  const expiresDate = new Date(expiresMs)
-  const hh = String(expiresDate.getHours()).padStart(2, '0')
-  const mm = String(expiresDate.getMinutes()).padStart(2, '0')
-  return `${hh}:${mm}까지 다운로드 가능`
+  const expiresText = formatDateTimeDisplay(file.expiresAt ?? '')
+  return expiresText ? `${expiresText}까지 다운로드 가능` : ''
 }
 
 /**

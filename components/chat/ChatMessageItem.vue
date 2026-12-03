@@ -102,25 +102,31 @@
                 v-for="(file, idx) in message.generatedFiles"
                 :key="`${getGeneratedFileKey(file)}-${idx}`"
                 class="chat-attachment-item generated-file-item"
-                :class="{ 'is-expired': !isShare && isGeneratedFileExpired(file) }"
+                :class="{
+                  'is-expired': !isShare && isGeneratedFileExpired(file),
+                  'is-clickable': isGeneratedFileDownloadable(file),
+                  'is-loading': downloadingGeneratedFileKey === getGeneratedFileKey(file),
+                }"
+                :role="isGeneratedFileDownloadable(file) ? 'button' : undefined"
+                :tabindex="isGeneratedFileDownloadable(file) ? 0 : undefined"
+                :title="isGeneratedFileDownloadable(file) ? '클릭하면 다운로드됩니다' : undefined"
+                @click="isGeneratedFileDownloadable(file) && onDownloadGeneratedFile(file)"
+                @keydown.enter="isGeneratedFileDownloadable(file) && onDownloadGeneratedFile(file)"
               >
-                <UiIcon
-                  :class="['generated-file-icon', getGeneratedFileColorClass(file.fileName)]"
-                  :name="getGeneratedFileIconName(file.fileName)"
-                  size="24"
-                />
-                <div class="generated-file-info">
-                  <p
-                    class="chat-attachment-name"
-                    :title="file.fileName"
-                  >
-                    {{ getGeneratedFileBaseName(file.fileName) }}
-                  </p>
-                  <p class="generated-file-meta">
-                    <span class="generated-file-ext">{{ getGeneratedFileExt(file.fileName) }}</span>
-                    <span v-if="getGeneratedFileMetaText(file)">{{ getGeneratedFileMetaText(file) }}</span>
-                  </p>
-                </div>
+                <i :class="['icon', 'size-24', 'generated-file-icon', getChatFileIconClass(file.fileName)]" />
+                <p
+                  class="generated-file-name"
+                  :title="file.fileName"
+                >
+                  <span class="generated-file-name-base">{{ getGeneratedFileBaseName(file.fileName) }}</span>
+                  <span class="generated-file-name-ext">{{ getGeneratedFileExtSuffix(file.fileName) }}</span>
+                </p>
+                <span
+                  v-if="getGeneratedFileMetaText(file)"
+                  class="generated-file-meta"
+                >
+                  {{ getGeneratedFileMetaText(file) }}
+                </span>
                 <UiBadge
                   v-if="isShare || isGeneratedFileExpired(file)"
                   variant="default"
@@ -128,21 +134,6 @@
                 >
                   {{ isShare ? '공유되지 않음' : '만료됨' }}
                 </UiBadge>
-                <UiButton
-                  v-else
-                  variant="outline"
-                  size="sm"
-                  :loading="downloadingGeneratedFileKey === getGeneratedFileKey(file)"
-                  @click="onDownloadGeneratedFile(file)"
-                >
-                  <template #icon-left>
-                    <UiIcon
-                      name="download"
-                      size="14"
-                    />
-                  </template>
-                  다운로드
-                </UiButton>
               </li>
             </ul>
           </div>
@@ -421,7 +412,6 @@
 </template>
 
 <script setup lang="ts">
-import { UiIcon } from '@leechanyong/ispark-ui'
 import type {
   ChatGeneratedFile,
   ChatGroundingSourceItem,
@@ -478,13 +468,11 @@ import {
   downloadTranslationResult,
 } from '~/utils/chat/translateAgentUtil'
 import { findLinkedNewsCuratorAnswer, resolveNewsCuratorItemsForCard } from '~/utils/chat/newsCuratorUtil'
-import { attachmentsRequireSummaryIndicator } from '~/utils/chat/chatAttachmentDisplayUtil'
+import { attachmentsRequireSummaryIndicator, getChatFileIconClass } from '~/utils/chat/chatAttachmentDisplayUtil'
 import {
   downloadGeneratedFile,
   getGeneratedFileBaseName,
-  getGeneratedFileColorClass,
-  getGeneratedFileExt,
-  getGeneratedFileIconName,
+  getGeneratedFileExtSuffix,
   getGeneratedFileMeta,
   isGeneratedFileExpired,
 } from '~/utils/chat/generatedFileUtil'
@@ -1257,6 +1245,9 @@ const onDownloadTranslationResult = () => {
 const downloadingGeneratedFileKey = ref('')
 
 const getGeneratedFileKey = (file: ChatGeneratedFile) => file.downloadUrl ?? file.fileName
+
+/** 공유 화면이 아니고 만료 전인 파일만 행 클릭으로 다운로드 */
+const isGeneratedFileDownloadable = (file: ChatGeneratedFile) => !props.isShare && !isGeneratedFileExpired(file)
 
 /** 공유 화면 — 생성 파일은 공유 옵션과 무관하게 목록만 보이고 다운로드는 불가 */
 const getGeneratedFileMetaText = (file: ChatGeneratedFile) =>
