@@ -49,11 +49,14 @@ const selectedMdNotify = ref<Notify | null>(null)
 const mdDocDetail = ref<MyDoc | null>(null)
 
 /**
- * 발신자 표시 — 문의하기 알림(작성자에게)은 실제 답변자 대신 '관리자'로 보여준다
+ * 발신자 표시 — 문의하기 알림(작성자에게: 답변·답글·상태변경)은 실제 답변자 대신 '관리자'로 보여준다.
+ * 같은 II 유형이라도 댓글 멘션 알림(commentId 있음)은 멘션한 사람을 그대로 보여준다.
  * 🔽 추후 알림 유형 공통코드(ETC2)로 옮겨 DB에서 관리
  */
 const getSenderLabel = (notify: Notify): string =>
-  notify.notifyTyCd === NOTIFY_TY_INQ_USER ? '관리자' : (notify.sendUserNm ?? notify.sendUserId ?? '')
+  notify.notifyTyCd === NOTIFY_TY_INQ_USER && !notify.commentId
+    ? '관리자'
+    : (notify.sendUserNm ?? notify.sendUserId ?? '')
 
 /** sendUserId / sendUserNm 에서 성(첫 글자) 추출 */
 const getInitials = (notify: Notify): string => {
@@ -99,13 +102,6 @@ export const useNotifyStore = () => {
   /** 알림에서 이동할 메뉴 경로 — 유형 코드의 ETC1, 참조 ID가 있고 해당 메뉴 조회 권한이 있을 때만 */
   const getNotifyMenuPath = (notify: Notify): string => {
     if (!notify.refId) return ''
-    if (notify.notifyTyCd === 'BI' || (notify.notifyTyCd === 'BM' && notify.refId.startsWith('ID'))) {
-      return canRead('/idea') ? '/idea' : ''
-    }
-    if (notify.notifyTyCd === 'BQ' || notify.notifyTyCd === 'BM') {
-      if (canRead('/inq-manage')) return '/inq-manage'
-      return canRead('/inq') ? '/inq' : ''
-    }
     const path = notifyTypeList.value.find((t) => t.codeId === notify.notifyTyCd)?.etc1?.trim() ?? ''
     return path && notify.refId && canRead(path) ? path : ''
   }

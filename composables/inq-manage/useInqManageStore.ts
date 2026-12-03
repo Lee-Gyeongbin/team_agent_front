@@ -57,6 +57,7 @@ export const useInqManageStore = () => {
   const inqAnswers = ref<InqAnsr[]>([])
   const composer = ref<InqComposer | null>(null)
   const statusDraft = ref('')
+  const isSavingStatus = ref(false)
 
   // ==============================
   // 계산값
@@ -72,7 +73,9 @@ export const useInqManageStore = () => {
 
   /** 메뉴 기능 권한(답변·상태 변경·삭제) */
   const hasFunc = computed(() => canFunc(INQ_MANAGE_MENU_PATH))
-  /** 관리자 답변(1단계)은 한 건만 둘 수 있다 */
+  const canSaveStatus = computed(() =>
+    hasFunc.value && !!waitingStatusCd.value && selectedInq.value?.statusCd === waitingStatusCd.value
+  )
 
   // ==============================
   // 옵션 조회
@@ -202,14 +205,22 @@ export const useInqManageStore = () => {
   // ==============================
   const onSaveInqManageStatus = async () => {
     const item = selectedInq.value
-    if (!item || !statusDraft.value) return
+    const status = adminStatusOptions.value.find((option) => option.value === statusDraft.value)
+    if (!item || !status || !canSaveStatus.value || isSavingStatus.value) return
+    isSavingStatus.value = true
     try {
-      await fetchSaveInqManageStatus(item.inqId, statusDraft.value)
+      await fetchSaveInqManageStatus(item.inqId, status.value)
+      if (selectedInq.value?.inqId === item.inqId) {
+        selectedInq.value = { ...selectedInq.value, statusCd: status.value, statusNm: status.label }
+        statusDraft.value = ''
+      }
       openToast({ message: '처리상태가 변경되었습니다.' })
       await Promise.all([handleSelectInqManageList(), handleSelectInqManageDetail(item.inqId, true)])
     } catch (error) {
       openToast({ message: getInqErrorMessage(error, '처리상태 변경 중 오류가 발생했습니다.'), type: 'error' })
       console.error(error)
+    } finally {
+      isSavingStatus.value = false
     }
   }
 
@@ -327,6 +338,8 @@ export const useInqManageStore = () => {
     composer,
     statusDraft,
     adminStatusOptions,
+    canSaveStatus,
+    isSavingStatus,
     hasFunc,
     onOpenInqManageDetail,
     onCloseInqManageDetail,

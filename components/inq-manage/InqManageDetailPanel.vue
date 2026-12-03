@@ -25,13 +25,14 @@
       <!-- 처리상태 · 관리자 답변 · 댓글 (구분선 아래) -->
       <div class="inq-thread-wrap">
         <div
-          v-if="hasFunc"
+          v-if="canSaveStatus"
           class="inq-status-row"
         >
           <label class="url-reg-label">처리상태</label>
           <UiSelect
             :model-value="statusDraft"
             :options="statusOptions"
+            :disabled="isSavingStatus"
             :placeholder="`${inq.statusNm} (현재)`"
             size="md"
             @update:model-value="(v) => $emit('update:statusDraft', String(v ?? ''))"
@@ -39,7 +40,7 @@
           <UiButton
             variant="outline"
             size="md"
-            :disabled="!statusDraft"
+            :disabled="!statusDraft || isSavingStatus"
             @click="$emit('save-status')"
           >
             상태 저장
@@ -122,6 +123,8 @@ const props = defineProps<{
   /** 답변·댓글 최대 단계 — 들여쓰기 한도 */
   maxDepth: number
   statusDraft: string
+  canSaveStatus: boolean
+  isSavingStatus: boolean
   statusOptions: { label: string; value: string }[]
   /** 메뉴 기능 권한 — 상태 변경·답변·삭제 */
   hasFunc: boolean
