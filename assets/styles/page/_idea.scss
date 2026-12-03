@@ -39,7 +39,7 @@
 // 드로어 공통 — 본문이 남는 높이를 채우도록 세로 flex (목업 .mock-drawer-body)
 // UiDrawer는 class를 받지 못하므로 내부 루트 클래스로 body를 찾는다
 // ===================================
-.ui-drawer-body:has(> .idea-detail-panel) {
+.ui-drawer-body:has(> :is(.idea-detail-panel, .inq-detail-panel, .inq-manage-detail-panel)) {
   display: flex;
   flex-direction: column;
   padding: $spacing-md 20px;
@@ -94,10 +94,31 @@
 // ===================================
 // 상세 드로어(IdeaDetailPanel)
 // ===================================
+.idea-detail-panel,
+.inq-detail-panel,
+.inq-manage-detail-panel {
+  gap: 12px;
+
+  .notice-detail-body > .notice-content-box {
+    width: 100%;
+    height: auto;
+    min-height: 120px;
+    max-height: 510px;
+    box-sizing: border-box;
+    padding: $spacing-sm;
+    background: #fff;
+    overflow: auto;
+    @include custom-scrollbar;
+  }
+
+  &.is-body-full .notice-detail-body > .notice-content-box {
+    max-height: none;
+  }
+}
+
 .idea-detail-panel {
   flex: 1;
   min-height: 0;
-  gap: 12px;
 
   > * {
     flex-shrink: 0;
@@ -119,23 +140,6 @@
   // 상세보기 본문은 최대 높이로 고정하고, 넘치면 내부 스크롤
   > .notice-detail-body {
     flex: 0 0 auto;
-  }
-
-  > .notice-detail-body > .notice-content-box {
-    width: 100%;
-    height: auto;
-    min-height: 120px;
-    max-height: 360px;
-    box-sizing: border-box;
-    background: #fff;
-    overflow: auto;
-    // 본문 끝에서 패널로 휠이 넘어가지 않게 하는 처리는 containDetailBodyWheel (IdeaDetailContent)
-    @include custom-scrollbar;
-  }
-
-  // 댓글+답글이 2개 이하면 본문 전체 표시
-  &.is-body-full > .notice-detail-body > .notice-content-box {
-    max-height: none;
   }
 
   .idea-detail-agent {
@@ -302,9 +306,6 @@
   // block — inline이면 글자 기준선 아래 여백이 생겨 흰 배경이 입력칸 아래로 삐져나온다
   .inq-composer-text {
     display: block;
-    height: 60px;
-    min-height: 60px;
-    max-height: 200px;
   }
 
   .board-comment-dock-composer.is-reply .inq-composer-text:focus {

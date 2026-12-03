@@ -8,6 +8,13 @@
       </div>
     </div>
 
+    <p
+      v-if="!isMasked && inq.agentNm"
+      class="inq-agent-note"
+    >
+      에이전트: {{ inq.agentNm }}
+    </p>
+
     <div class="notice-detail-flag-group flex items-center">
       <UiBadge
         variant="default"
@@ -37,17 +44,10 @@
       비밀글입니다. 작성자와 관리자 권한자만 열람할 수 있습니다.
     </p>
     <template v-else>
-      <p
-        v-if="inq.agentNm"
-        class="inq-agent-note"
-      >
-        에이전트: {{ inq.agentNm }}
-      </p>
-
       <div class="notice-detail-body">
         <!-- eslint-disable vue/no-v-html — sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
         <div
-          class="inq-rich"
+          class="notice-content-box inq-rich"
           @wheel="containDetailBodyWheel"
           v-html="contentHtml"
         />

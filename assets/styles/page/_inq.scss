@@ -123,16 +123,17 @@
 
 // 문의 상세 — 본문·첨부·답변
 .inq-detail-panel,
-.inq-manage-detail-panel,
-.idea-comment-thread {
-  gap: $spacing-md;
-
+.inq-manage-detail-panel {
   .inq-pane-top {
     display: flex;
     flex-direction: column;
-    gap: $spacing-md;
+    gap: inherit;
   }
+}
 
+.inq-detail-panel,
+.inq-manage-detail-panel,
+.idea-comment-thread {
   .inq-masked-note,
   .inq-agent-note {
     @include typo($body-medium, $color-text-secondary);
@@ -316,7 +317,8 @@
   background: #fff;
   color: inherit;
   font: inherit;
-  resize: vertical;
+  height: 80px;
+  resize: none;
 
   &:focus {
     outline: 1px solid var(--color-primary);
@@ -366,26 +368,6 @@
     background: #dbe7ff;
     color: var(--color-primary-dark);
     font-weight: 700;
-  }
-}
-
-.inq-detail-panel,
-.inq-manage-detail-panel {
-  // 상세보기 본문은 최대 높이로 고정하고, 넘치면 내부 스크롤
-  .notice-detail-body .inq-rich {
-    min-height: 120px;
-    max-height: 360px;
-    overflow: auto;
-    // 본문 끝에서 패널로 휠이 넘어가지 않게 하는 처리는 containDetailBodyWheel (InqDetailContent)
-    @include custom-scrollbar;
-    border: 1px solid $color-border;
-    border-radius: $border-radius-base;
-    background: #fff;
-  }
-
-  // 답변·댓글이 2개 이하면 본문 전체 표시
-  &.is-body-full .notice-detail-body .inq-rich {
-    max-height: none;
   }
 }
 
