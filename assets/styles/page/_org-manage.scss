@@ -222,6 +222,11 @@
   }
 }
 
+// 인사조직 트리 행만 촘촘하게 — 직원목록 행(.ur-user-item 등)은 기본 높이 유지
+.org-manage-tree-root .org-manage-tree-row {
+  min-height: 32px;
+}
+
 .org-manage-tree-drag-handle,
 .org-manage-tree-icon {
   flex-shrink: 0;

@@ -370,7 +370,7 @@ export const useRoleManageStore = () => {
 
   const handleSearchUser = async () => {
     const keyword = nameKeyword.value.trim()
-    await loadEmployees(keyword ? '' : selectedOrgId.value ?? '', keyword)
+    await loadEmployees(keyword ? '' : (selectedOrgId.value ?? ''), keyword)
   }
 
   const isUserSelected = (userId: string) => selectedUserList.value.some((user) => user.userId === userId)
@@ -396,13 +396,31 @@ export const useRoleManageStore = () => {
     highlightRightIds.value = []
   }
 
-  const highlightAllVisibleUsers = () => {
-    highlightLeftIds.value = visibleOrgUserList.value
-      .filter((user) => !isUserSelected(user.userId))
-      .map((user) => user.userId)
+  /** 직원목록에서 하이라이트할 수 있는 직원(이미 선택직원에 있는 직원 제외) */
+  const selectableUserIds = computed(() =>
+    visibleOrgUserList.value.filter((user) => !isUserSelected(user.userId)).map((user) => user.userId),
+  )
+  const selectedUserIds = computed(() => selectedUserList.value.map((user) => user.userId))
+
+  const isAllVisibleHighlighted = computed(
+    () =>
+      selectableUserIds.value.length > 0 &&
+      selectableUserIds.value.every((userId) => highlightLeftIds.value.includes(userId)),
+  )
+  const isAllSelectedHighlighted = computed(
+    () =>
+      selectedUserIds.value.length > 0 &&
+      selectedUserIds.value.every((userId) => highlightRightIds.value.includes(userId)),
+  )
+
+  /** 전체 선택 ↔ 전체 해제 (이미 모두 선택돼 있으면 해제) */
+  const toggleAllVisibleUsers = () => {
+    highlightLeftIds.value = isAllVisibleHighlighted.value ? [] : selectableUserIds.value
   }
 
-  const clearSelectedUsers = () => removeSelectedUsers(selectedUserList.value.map((user) => user.userId))
+  const toggleAllSelectedUsers = () => {
+    highlightRightIds.value = isAllSelectedHighlighted.value ? [] : selectedUserIds.value
+  }
 
   const handleSaveRoleUser = async () => {
     if (!userRoleId.value) {
@@ -503,8 +521,10 @@ export const useRoleManageStore = () => {
     toggleHighlight,
     addSelectedUsers,
     removeSelectedUsers,
-    highlightAllVisibleUsers,
-    clearSelectedUsers,
+    isAllVisibleHighlighted,
+    isAllSelectedHighlighted,
+    toggleAllVisibleUsers,
+    toggleAllSelectedUsers,
     handleSaveRoleUser,
     handleDownloadExcel,
     handleUploadExcel,
