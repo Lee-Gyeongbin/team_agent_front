@@ -56,6 +56,8 @@ export const useInqStore = () => {
   const agentCatCd = ref('')
   const pageSize = ref(0)
   const ansrMaxDepth = ref(0)
+  /** 답변전 처리상태 코드 — 이 상태일 때만 작성자가 수정·삭제할 수 있다 */
+  const waitingStatusCd = ref('')
   const agentOptions = ref<{ label: string; value: string }[]>([])
 
   const isDetailOpen = ref(false)
@@ -107,8 +109,15 @@ export const useInqStore = () => {
   const isOwner = computed(() => !!selectedInq.value && selectedInq.value.crtrId === userId.value)
   /** 비밀글이라 본문을 볼 수 없는 상태 */
   const isMasked = computed(() => selectedInq.value?.maskedYn === 'Y')
-  /** 본인 글 + 관리자 답변 전에만 수정·삭제 */
-  const canEditInq = computed(() => hasFunc.value && isOwner.value && selectedInq.value?.answerYn !== 'Y')
+  /** 본인 글 + 관리자 답변 전 + 처리상태가 답변전일 때만 수정·삭제 */
+  const canEditInq = computed(
+    () =>
+      hasFunc.value &&
+      isOwner.value &&
+      selectedInq.value?.answerYn !== 'Y' &&
+      !!waitingStatusCd.value &&
+      selectedInq.value?.statusCd === waitingStatusCd.value,
+  )
   const canReply = computed(() => hasFunc.value && !isMasked.value && isOwner.value)
   /** 본인이 쓴 답글만 수정·삭제 (관리자 답변은 제외) */
   const canEditAnsr = (a: InqAnsr) => hasFunc.value && !isMasked.value && a.depth > 1 && a.ansrUserId === userId.value
@@ -123,6 +132,7 @@ export const useInqStore = () => {
       statusOptions.value = toInqOptions(info.statusList)
       statusFlagMap.value = Object.fromEntries(info.statusList.map((c) => [c.codeId, c.flag]))
       agentCatCd.value = info.agentCatCd ?? ''
+      waitingStatusCd.value = info.waitingStatusCd ?? ''
       pageSize.value = info.pageSize
       ansrMaxDepth.value = info.ansrMaxDepth
       agentOptions.value = (agents.dataList ?? [])

@@ -155,6 +155,8 @@
       :max-depth="ansrMaxDepth"
       :status-draft="statusDraft"
       :status-options="adminStatusOptions"
+      :can-save-status="canSaveStatus"
+      :is-saving-status="isSavingStatus"
       :has-func="hasFunc"
       :fetch-preview="fetchInqManageFilePreview"
       @close="targetCommentId = undefined; onCloseInqManageDetail()"
@@ -209,6 +211,8 @@ const {
   composer,
   statusDraft,
   adminStatusOptions,
+  canSaveStatus,
+  isSavingStatus,
   hasFunc,
   handleSelectInqManageOptions,
   handleSelectInqManageList,
