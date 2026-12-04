@@ -134,6 +134,12 @@
                 >
                   {{ isShare ? '공유되지 않음' : '만료됨' }}
                 </UiBadge>
+                <UiIcon
+                  v-else
+                  class="generated-file-download"
+                  name="download"
+                  size="18"
+                />
               </li>
             </ul>
           </div>
@@ -412,6 +418,7 @@
 </template>
 
 <script setup lang="ts">
+import { UiIcon } from '@leechanyong/ispark-ui'
 import type {
   ChatGeneratedFile,
   ChatGroundingSourceItem,

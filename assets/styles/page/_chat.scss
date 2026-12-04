@@ -582,6 +582,7 @@
       .generated-file-item {
         flex: none;
         width: 100%;
+        gap: $spacing-md;
 
         // 만료 전 파일 — 행 전체 클릭으로 다운로드
         &.is-clickable {
@@ -640,6 +641,12 @@
         @include typo($body-small, $color-text-secondary);
         flex-shrink: 0;
         white-space: nowrap;
+      }
+
+      // 다운로드 가능 표시 — 행 맨 오른쪽 (만료·공유 화면에서는 배지로 대체)
+      .generated-file-download {
+        flex-shrink: 0;
+        color: $color-text-secondary;
       }
     }
 
