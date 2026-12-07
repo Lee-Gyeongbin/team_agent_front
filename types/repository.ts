@@ -1,3 +1,5 @@
+import type { ChunkProfCd } from '~/types/chunk-profile'
+
 /** 카테고리 한 행 (selectCategoryList WITH RECURSIVE 결과 — 평면 리스트, SORT_PATH 순) */
 export interface CategoryItem {
   categoryId: string
@@ -51,6 +53,15 @@ export interface FileLibraryItem {
   createDt?: string
   useYn?: string
   dsNm?: string
+  /** 청킹 프로파일 배정 — 백엔드가 null 을 "" 로 보내므로 "" = 아직 판정 안 됨(미배정) */
+  chunkProfId?: string
+  /** 프로파일 문자 (T/F/D/S/N) */
+  profCd?: ChunkProfCd | ''
+  profNm?: string
+  /** 배정 방식 AUTO / MANUAL */
+  profAssignTp?: 'AUTO' | 'MANUAL' | ''
+  /** 측정 실패·미지원 형식 사유 */
+  profMeasureErr?: string
 }
 
 /** saveFileLibrary (Presigned 후 메타 저장) */

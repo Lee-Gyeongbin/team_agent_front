@@ -1,5 +1,7 @@
 import { useDocDatasetApi } from '~/composables/doc-dataset/useDocDatasetApi'
+import { useChunkProfileApi } from '~/composables/chunk-profile/useChunkProfileApi'
 import { openToast } from '~/composables/useToast'
+import type { ChunkProfileDist } from '~/types/chunk-profile'
 import type { CodeItem } from '~/types/codes'
 import type {
   DocDataset,
@@ -26,6 +28,7 @@ const {
   fetchDeleteDocDatasetHistory,
   fetchSearchDocDataset,
 } = useDocDatasetApi()
+const { fetchDocChunkProfileDist } = useChunkProfileApi()
 
 // ===== 상태 변수 =====
 // 로딩
@@ -67,19 +70,7 @@ const getDefaultForm = (): DocDatasetForm => ({
   selectedDocFileIds: [],
   useUrl: true,
   selectedUrlIds: [],
-  chunkAlgorithm: '',
-  chunkSize: 0,
-  chunkOverlap: 0,
-  minChunkSize: 0,
-  chunkOptSeparatorsText: '',
-  chunkOptSeparator: '',
-  chunkOptParagraphSeparator: '',
-  chunkOptSentenceSep: '',
-  chunkOptBufferSize: 1,
-  chunkOptBreakpointPercentileThreshold: 95,
-  chunkOptHtmlTagsText: '',
-  chunkOptHeaderPathSeparator: '/',
-  chunkOptMinTokens: 300,
+  forceRebuild: false,
   useLowercasing: false,
   useWhitespaceNorm: false,
   useSpecialCharRemoval: false,
@@ -91,7 +82,7 @@ const getDefaultForm = (): DocDatasetForm => ({
 })
 
 // 코드 옵션 목록
-// 청킹 알고리즘 옵션
+// 청킹 알고리즘 옵션 — 전환 전 데이터셋의 기존 청킹 설정 표시용 (선택 UI 없음)
 const chunkAlgorithmOptions = ref<{ label: string; value: string }[]>([])
 // 임베딩 모델 옵션
 const embeddingModelOptions = ref<{ label: string; value: string }[]>([])
@@ -108,6 +99,8 @@ const selectedDatasetDocList = ref<DocDatasetSourceListResponse['docList']>([])
 const selectedDatasetUrlList = ref<DocDatasetSourceListResponse['urlList']>([])
 // 폼 데이터
 const formData = reactive<DocDatasetForm>(getDefaultForm())
+// 선택 문서의 청킹 프로파일 분포 — null = 아직 조회 안 함, [] = 선택 문서 0건
+const docProfDist = ref<ChunkProfileDist[] | null>(null)
 
 // 수정 데이터셋 ID
 const editingDatasetId = ref('')
@@ -279,20 +272,8 @@ const buildStartQueryString = (datasetId: string, params?: BuildStreamStartParam
 }
 
 const buildPreprocessSignature = (form: DocDatasetForm): string => {
+  // 청킹은 화면에서 고르지 않으므로(문서별 청킹 프로파일) 텍스트 전처리 옵션만 비교한다
   return JSON.stringify({
-    chunkAlgorithm: form.chunkAlgorithm ?? '',
-    chunkSize: form.chunkSize ?? null,
-    chunkOverlap: form.chunkOverlap ?? null,
-    minChunkSize: form.minChunkSize ?? null,
-    chunkOptSeparatorsText: form.chunkOptSeparatorsText ?? '',
-    chunkOptSeparator: form.chunkOptSeparator ?? '',
-    chunkOptParagraphSeparator: form.chunkOptParagraphSeparator ?? '',
-    chunkOptSentenceSep: form.chunkOptSentenceSep ?? '',
-    chunkOptBufferSize: form.chunkOptBufferSize ?? null,
-    chunkOptBreakpointPercentileThreshold: form.chunkOptBreakpointPercentileThreshold ?? null,
-    chunkOptHtmlTagsText: form.chunkOptHtmlTagsText ?? '',
-    chunkOptHeaderPathSeparator: form.chunkOptHeaderPathSeparator ?? '',
-    chunkOptMinTokens: form.chunkOptMinTokens ?? null,
     useLowercasing: form.useLowercasing,
     useWhitespaceNorm: form.useWhitespaceNorm,
     useSpecialCharRemoval: form.useSpecialCharRemoval,
@@ -339,7 +320,12 @@ const hasEmbeddingChanged = (form: DocDatasetForm): boolean => {
 const hasBuildConfigChanges = (form: DocDatasetForm): boolean => {
   const urlDocFileIds = getUrlDocFileIds(form.selectedUrlIds ?? [])
   const allCurrentDocFileIds = [...(form.selectedDocFileIds ?? []), ...urlDocFileIds]
-  return hasDocSourceChanged(allCurrentDocFileIds) || hasPreprocessChanged(form) || hasEmbeddingChanged(form)
+  return (
+    form.forceRebuild ||
+    hasDocSourceChanged(allCurrentDocFileIds) ||
+    hasPreprocessChanged(form) ||
+    hasEmbeddingChanged(form)
+  )
 }
 
 // 데이터셋 구축 진행 스트림 시작 파라미터 생성
@@ -355,7 +341,8 @@ const createBuildStreamStartParams = (form: DocDatasetForm): BuildStreamStartPar
   const vectorDiffYn: 'Y' | 'N' =
     modalMode.value === 'edit' && initialVectorDbCd.value !== String(form.vectorDb ?? '') ? 'Y' : 'N'
 
-  if (isPreprocessChanged || prevSet.size === 0) {
+  // 전체 재구축 선택 시에도 init — 서버가 전환 전('N') 데이터셋을 청킹 프로파일 방식으로 바꾼다
+  if (form.forceRebuild || isPreprocessChanged || prevSet.size === 0) {
     // init 타입에도 현재 전체 파일 ID를 전달 — Python 빌드 API가 DB 경로(TB_DS_URL→TB_DOC_FILE)를
     // 직접 조회하지 않을 때도 URL 연결 파일을 올바르게 구축할 수 있도록 함
     return {
@@ -481,6 +468,7 @@ const openCreateModal = async () => {
   initialEmbeddingModelCd.value = ''
   initialVectorDbCd.value = ''
   editFormData.value = undefined
+  docProfDist.value = null
   // 데이터소스 목록(전체 문서/URL + 카테고리) 조회
   await handleSelectDatasetSrcList()
   isCreateModalOpen.value = true
@@ -576,118 +564,6 @@ const mapCodeOptions = (codes: CodeItem[]) => [
   })),
 ]
 
-const CHUNK_ALGO_CODE = {
-  recursive: '001',
-  semantic: '002',
-  fixed: '003',
-  sentence: '004',
-  html: '005',
-  markdown: '006',
-  paging: '007',
-} as const
-
-// 청킹 알고리즘별로 비활성/숨김되는 항목 값은 `null`로 정리
-// (생성/수정 모드 진입 시에도 이전 값이 남아 혼동되는 것을 방지)
-const normalizeChunkAlgorithmForm = (form: DocDatasetForm): DocDatasetForm => {
-  const chunkSizeEnabledCodes: string[] = [CHUNK_ALGO_CODE.recursive, CHUNK_ALGO_CODE.fixed, CHUNK_ALGO_CODE.sentence]
-  const algo = form.chunkAlgorithm
-  const hasChunkSize = chunkSizeEnabledCodes.includes(algo)
-  const isPagingAlgo = algo === CHUNK_ALGO_CODE.paging
-  const isRecursiveAlgo = algo === CHUNK_ALGO_CODE.recursive
-  const isSemanticAlgo = algo === CHUNK_ALGO_CODE.semantic
-  const isSentenceAlgo = algo === CHUNK_ALGO_CODE.sentence
-  const isHtmlAlgo = algo === CHUNK_ALGO_CODE.html
-  const isMarkdownAlgo = algo === CHUNK_ALGO_CODE.markdown
-
-  return {
-    ...form,
-    chunkSize: hasChunkSize ? form.chunkSize : null,
-    chunkOverlap: hasChunkSize ? form.chunkOverlap : null,
-    minChunkSize: isPagingAlgo ? form.minChunkSize : null,
-    chunkOptSeparatorsText: isRecursiveAlgo ? form.chunkOptSeparatorsText : null,
-    chunkOptSentenceSep: isSemanticAlgo ? form.chunkOptSentenceSep : null,
-    chunkOptBufferSize: isSemanticAlgo ? form.chunkOptBufferSize : null,
-    chunkOptBreakpointPercentileThreshold: isSemanticAlgo ? form.chunkOptBreakpointPercentileThreshold : null,
-    chunkOptSeparator: isSentenceAlgo ? form.chunkOptSeparator : null,
-    chunkOptParagraphSeparator: isSentenceAlgo ? form.chunkOptParagraphSeparator : null,
-    chunkOptHtmlTagsText: isHtmlAlgo ? form.chunkOptHtmlTagsText : null,
-    chunkOptHeaderPathSeparator: isMarkdownAlgo ? form.chunkOptHeaderPathSeparator : null,
-    chunkOptMinTokens: isPagingAlgo ? form.chunkOptMinTokens : null,
-  }
-}
-
-const decodeChunkEscapedText = (value: string | null | undefined) => {
-  return String(value ?? '')
-    .replace(/\\n/g, '\n')
-    .replace(/\\t/g, '\t')
-}
-const encodeChunkEscapedText = (value: string) => value.replace(/\n/g, '\\n').replace(/\t/g, '\\t')
-
-const parseCommaSeparatedText = (value: string | null | undefined) =>
-  String(value ?? '')
-    .split(',')
-    .map((item) => decodeChunkEscapedText(item.trim()))
-    .filter((item) => item !== '')
-
-const stringifyCommaSeparatedText = (values: unknown) => {
-  if (!Array.isArray(values)) return ''
-  return values
-    .map((value) => encodeChunkEscapedText(String(value ?? '')))
-    .filter((value) => value !== '')
-    .join(',')
-}
-
-const parseChunkOptJson = (value: unknown): Record<string, unknown> => {
-  if (!value) return {}
-  if (typeof value === 'string') {
-    try {
-      const parsed = JSON.parse(value)
-      return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {}
-    } catch {
-      return {}
-    }
-  }
-  if (typeof value === 'object' && !Array.isArray(value)) {
-    return value as Record<string, unknown>
-  }
-  return {}
-}
-
-const toNumberOr = (value: unknown, fallback: number) => {
-  const num = Number(value)
-  return Number.isFinite(num) ? num : fallback
-}
-
-const buildChunkOptJson = (data: DocDatasetForm): Record<string, unknown> | undefined => {
-  if (data.chunkAlgorithm === CHUNK_ALGO_CODE.recursive) {
-    return { separators: parseCommaSeparatedText(data.chunkOptSeparatorsText) }
-  }
-  if (data.chunkAlgorithm === CHUNK_ALGO_CODE.semantic) {
-    return {
-      sentence_sep: (data.chunkOptSentenceSep ?? '').trim() || 'nltk',
-      buffer_size: data.chunkOptBufferSize ?? 1,
-      breakpoint_percentile_threshold: data.chunkOptBreakpointPercentileThreshold ?? 95,
-    }
-  }
-  if (data.chunkAlgorithm === CHUNK_ALGO_CODE.sentence) {
-    return {
-      separator: decodeChunkEscapedText(data.chunkOptSeparator),
-      paragraph_separator: decodeChunkEscapedText(data.chunkOptParagraphSeparator),
-    }
-  }
-  if (data.chunkAlgorithm === CHUNK_ALGO_CODE.html) {
-    return { tag: parseCommaSeparatedText(data.chunkOptHtmlTagsText) }
-  }
-  if (data.chunkAlgorithm === CHUNK_ALGO_CODE.markdown) {
-    return { header_path_separator: data.chunkOptHeaderPathSeparator ?? '/' }
-  }
-  if (data.chunkAlgorithm === CHUNK_ALGO_CODE.paging) {
-    // MIN_CHUNK_SZ — 컬럼 대신 CHUNK_OPT_JSON에만 담아 전송 (VO String → DB JSON)
-    return { min_chunk_sz: data.chunkOptMinTokens ?? data.minChunkSize ?? 0 }
-  }
-  return undefined
-}
-
 /** 저장 시 데이터셋 생성 */
 const onSaveCreate = (data: DocDatasetForm, startBuild: boolean) => {
   const datasetName = data.name?.trim()
@@ -700,21 +576,13 @@ const onSaveCreate = (data: DocDatasetForm, startBuild: boolean) => {
       ? `${targetName}을(를) 저장하고 구축을 시작하시겠습니까?`
       : `${targetName}을(를) 저장하시겠습니까?`,
     onConfirm: async () => {
-      const chunkOptObj = buildChunkOptJson(data)
-      const chunkOptJson = chunkOptObj !== undefined ? JSON.stringify(chunkOptObj) : undefined
-      // 007(PAGING): 최소 청크는 chunkOptJson.min_chunk_sz 만 사용 — 상위 MIN_CHUNK_SZ 컬럼은 0
-      const minChunkSz = data.chunkAlgorithm === CHUNK_ALGO_CODE.paging ? 0 : (data.minChunkSize ?? 0)
+      // 청킹 값은 보내지 않는다 — 서버가 정한다(새 데이터셋 = 기본 청킹 프로파일, 전환 전 = 기존 값 유지)
       // 저장 요청 데이터 생성
       const payload: DocDatasetSavePayload = {
         datasetId: editingDatasetId.value || undefined,
         dsNm: data.name,
         description: data.description,
         version: data.version,
-        chunkAlgoCd: data.chunkAlgorithm,
-        chunkSize: data.chunkSize ?? 0,
-        chunkOverlap: data.chunkOverlap ?? 0,
-        minChunkSz,
-        ...(chunkOptJson !== undefined ? { chunkOptJson } : {}),
         datasetBuildStatusCd: startBuild ? '002' : '001',
         promptId: data.promptId,
         llmCd: data.llmCd,
@@ -753,15 +621,7 @@ const mapDetailToForm = (
   selectedDocFileIds: string[],
   selectedUrlIds: string[],
 ): DocDatasetForm => {
-  const chunkOptJson = parseChunkOptJson(detail?.chunkOptJson)
-  const semanticSentenceSep = String(chunkOptJson.sentence_sep ?? '')
-  const sentenceSeparator = String(chunkOptJson.separator ?? '')
-  const paragraphSeparator = String(chunkOptJson.paragraph_separator ?? '')
-  const headerPathSeparator = String(chunkOptJson.header_path_separator ?? '')
-  const isPagingAlgo = detail?.chunkAlgoCd === CHUNK_ALGO_CODE.paging
-  const pagingMinFromJson = toNumberOr(chunkOptJson.min_chunk_sz ?? chunkOptJson.min_tokens, detail?.minChunkSz ?? 300)
-
-  return normalizeChunkAlgorithmForm({
+  return {
     name: detail?.dsNm ?? '',
     description: detail?.description ?? '',
     version: detail?.version ?? '',
@@ -769,21 +629,7 @@ const mapDetailToForm = (
     selectedDocFileIds,
     useUrl: detail ? selectedUrlIds.length > 0 : true,
     selectedUrlIds,
-    chunkAlgorithm: detail?.chunkAlgoCd ?? '',
-    chunkSize: detail?.chunkSize ?? 0,
-    chunkOverlap: detail?.chunkOverlap ?? 0,
-    minChunkSize: isPagingAlgo ? pagingMinFromJson : (detail?.minChunkSz ?? 0),
-    chunkOptSeparatorsText: stringifyCommaSeparatedText(chunkOptJson.separators),
-    chunkOptSeparator: sentenceSeparator ? encodeChunkEscapedText(sentenceSeparator) : '',
-    chunkOptParagraphSeparator: paragraphSeparator ? encodeChunkEscapedText(paragraphSeparator) : '',
-    chunkOptSentenceSep: semanticSentenceSep || 'nltk',
-    chunkOptBufferSize: toNumberOr(chunkOptJson.buffer_size, 1),
-    chunkOptBreakpointPercentileThreshold: toNumberOr(chunkOptJson.breakpoint_percentile_threshold, 95),
-    chunkOptHtmlTagsText: stringifyCommaSeparatedText(chunkOptJson.tag),
-    chunkOptHeaderPathSeparator: headerPathSeparator || '/',
-    chunkOptMinTokens: isPagingAlgo
-      ? pagingMinFromJson
-      : toNumberOr(chunkOptJson.min_chunk_sz ?? chunkOptJson.min_tokens, 300),
+    forceRebuild: false,
     useLowercasing: detail?.lowercaseYn === 'Y',
     useWhitespaceNorm: detail?.wspNormYn === 'Y',
     useSpecialCharRemoval: detail?.specChrRmYn === 'Y',
@@ -792,7 +638,7 @@ const mapDetailToForm = (
     llmCd: detail?.llmCd ?? '',
     embeddingModel: detail?.embedModelCd ?? '',
     vectorDb: detail?.vectorDbCd ?? '',
-  })
+  }
 }
 
 /** 데이터셋 수정 */
@@ -816,6 +662,7 @@ const onEdit = async (dataset: DocDataset) => {
   const manualDocFileIdSet = new Set((selectedDatasetDocList.value ?? []).map((d) => String(d.docFileId ?? '')))
   const manualDocFileIds = dsAllDocFileIds.filter((id) => manualDocFileIdSet.has(id))
   const mappedForm = mapDetailToForm(data, manualDocFileIds, dsUrlIds)
+  docProfDist.value = null
   initialPreprocessSignature.value = buildPreprocessSignature(mappedForm)
   initialEmbeddingModelCd.value = mappedForm.embeddingModel ?? ''
   initialVectorDbCd.value = mappedForm.vectorDb ?? ''
@@ -1029,6 +876,46 @@ const handleDeleteDocDatasetHistory = async (id: string, datasetId: string) => {
   await handleSelectDocDatasetHistoryList(datasetId, historyPage.value)
 }
 
+// ===== 청킹 프로파일 안내 =====
+/**
+ * 모달의 청킹 방식 — 새 데이터셋은 항상 'Y'(문서별 청킹 프로파일),
+ * 수정은 상세의 CHUNK_PROF_USE_YN ('N' = 전환 전, 기존 청킹 설정 유지)
+ */
+const modalChunkProfUseYn = computed<'Y' | 'N'>(() => {
+  if (modalMode.value !== 'edit') return 'Y'
+  return selectedDatasetDetail.value?.chunkProfUseYn === 'N' ? 'N' : 'Y'
+})
+
+/** 전환 전 데이터셋의 기존 청킹 설정 문구 (읽기 전용 표시) */
+const legacyChunkText = computed(() => {
+  const detail = selectedDatasetDetail.value
+  if (!detail) return ''
+  const algoNm =
+    chunkAlgorithmOptions.value.find((option) => option.value && option.value === detail.chunkAlgoCd)?.label ||
+    detail.chunkAlgoCd ||
+    '-'
+  const size = detail.chunkSize ? `${detail.chunkSize} / ${detail.chunkOverlap || 0}` : '크기 설정 없음'
+  return `${algoNm} · ${size}`
+})
+
+/** 선택 문서(수동 + URL 연결 파일)의 청킹 프로파일 분포 조회 */
+const handleSelectDocProfDist = async (form: DocDatasetForm) => {
+  const docFileIds = [
+    ...new Set([...(form.selectedDocFileIds ?? []), ...getUrlDocFileIds(form.selectedUrlIds ?? [])].map(String)),
+  ]
+  if (docFileIds.length === 0) {
+    docProfDist.value = []
+    return
+  }
+  try {
+    const res = await fetchDocChunkProfileDist(docFileIds)
+    docProfDist.value = res.dataList || []
+  } catch {
+    // 안내용 정보라 실패해도 저장·구축은 막지 않는다
+    docProfDist.value = null
+  }
+}
+
 // ===== 유효성 검사 =====
 const validate = (): boolean => {
   if (!formData.name.trim()) {
@@ -1197,5 +1084,10 @@ export const useDocDatasetStore = () => {
     onStopBuild,
     promptList,
     hasBuildConfigChanges,
+    // 청킹 프로파일 안내
+    docProfDist,
+    modalChunkProfUseYn,
+    legacyChunkText,
+    handleSelectDocProfDist,
   }
 }

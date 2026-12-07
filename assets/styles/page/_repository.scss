@@ -641,3 +641,191 @@
     flex: 1;
   }
 }
+
+// ===================================
+// 청킹 프로파일 — 파일 탭 필터 칩·열, 배정 모달
+// (배지 .chunk-prof-badge 는 _chunk-profile.scss)
+// ===================================
+
+.repo-prof-chip-grp {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.repo-prof-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 1px solid $color-border;
+  border-radius: 16px;
+  background: #fff;
+  color: $color-text-primary;
+  cursor: pointer;
+  transition: border-color $transition-fast, background $transition-fast;
+  @include typo($body-small);
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-bg);
+    color: var(--color-primary);
+  }
+
+  .repo-prof-chip-count {
+    color: $color-text-muted;
+    @include typo($body-small-bold);
+  }
+
+  &.is-active .repo-prof-chip-count {
+    color: var(--color-primary);
+  }
+}
+
+.repo-prof-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 4px;
+  border-radius: $border-radius-base;
+
+  &.is-editable {
+    cursor: pointer;
+
+    &:hover {
+      background: $color-border-light;
+    }
+  }
+
+  .repo-prof-cell-name {
+    min-width: 0;
+    @include ellipsis(1);
+  }
+}
+
+.repo-prof-tag {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0 6px;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-sm;
+  color: $color-text-secondary;
+  @include typo($body-xsmall);
+
+  &.is-warn {
+    border-color: transparent;
+    background: rgba($color-warning, 0.15);
+    color: darken($color-warning, 25%);
+  }
+}
+
+// 배정 모달
+.repo-prof-assign {
+  display: flex;
+  flex-direction: column;
+
+  .repo-prof-assign-file {
+    word-break: break-all;
+    @include typo($body-medium-bold, $color-text-heading);
+  }
+
+  .repo-prof-assign-section-title {
+    margin: $spacing-md 0 $spacing-sm;
+    @include typo($body-small-bold, $color-text-heading);
+
+    .required {
+      color: $color-error;
+    }
+  }
+
+  .repo-prof-assign-desc {
+    margin-top: 6px;
+    @include typo($body-small, $color-text-muted);
+
+    &.is-warn {
+      color: darken($color-warning, 25%);
+    }
+  }
+
+  .repo-prof-assign-notice {
+    margin-top: $spacing-md;
+    padding: 10px 14px;
+    border: 1px solid rgba($color-warning, 0.4);
+    border-radius: $border-radius-lg;
+    background: rgba($color-warning, 0.08);
+    @include typo($body-small, darken($color-warning, 25%));
+  }
+}
+
+.repo-prof-metric-grp {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+
+  .repo-prof-metric {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 8px;
+    border-radius: $border-radius-base;
+    background: $color-border-light;
+    @include typo($body-small);
+
+    &.is-hit {
+      background: var(--color-primary-bg);
+      color: var(--color-primary);
+    }
+  }
+
+  .repo-prof-metric-label,
+  .repo-prof-metric-rule {
+    @include typo($body-xsmall, $color-text-muted);
+  }
+
+  .repo-prof-metric-value {
+    @include typo($body-medium-bold);
+  }
+}
+
+.repo-prof-radio-grp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .repo-prof-radio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid $color-border;
+    border-radius: $border-radius-lg;
+    cursor: pointer;
+    @include typo($body-medium);
+
+    &.is-active {
+      border-color: var(--color-primary);
+      background: var(--color-primary-bg);
+    }
+
+    input {
+      accent-color: var(--color-primary);
+    }
+  }
+
+  .repo-prof-radio-size {
+    margin-left: auto;
+    @include typo($body-xsmall, $color-text-muted);
+  }
+}
+
+// 모달 푸터 — 되돌리기 버튼은 왼쪽으로
+.repo-prof-assign-reset {
+  margin-right: auto;
+}
