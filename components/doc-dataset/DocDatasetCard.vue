@@ -90,14 +90,37 @@
           벡터DB <strong>{{ dataset.vectorDbNm }}</strong>
         </span>
       </div>
-      <div class="card-grid-card-meta-row">
-        <span class="card-grid-card-meta-item">
-          청킹 <strong>{{ dataset.chunkSize }} 토큰 / {{ dataset.chunkOverlap }} 오버랩</strong>
-        </span>
-        <span class="card-grid-card-meta-item">
-          <strong>{{ dataset.chunkAlgoNm }}</strong>
-        </span>
+      <!-- 청킹 — 프로파일 방식('Y') / 전환 전(기존 청킹 설정) -->
+      <div
+        v-if="dataset.chunkProfUseYn === 'Y'"
+        class="card-grid-card-meta-row"
+      >
+        <span class="card-grid-card-meta-item"> 청킹 <strong>문서 구조별 프로파일</strong> </span>
+        <NuxtLink
+          v-if="canReadChunkProfile"
+          :to="CHUNK_PROFILE_MENU_PATH"
+          class="doc-dataset-card-chunk-link"
+        >
+          정책 보기
+        </NuxtLink>
       </div>
+      <template v-else>
+        <div class="card-grid-card-meta-row">
+          <span class="card-grid-card-meta-item">
+            청킹 <strong>{{ dataset.chunkSize }} 토큰 / {{ dataset.chunkOverlap }} 오버랩</strong>
+          </span>
+          <span class="card-grid-card-meta-item">
+            <strong>{{ dataset.chunkAlgoNm }}</strong>
+          </span>
+          <UiBadge
+            variant="warning"
+            size="sm"
+          >
+            전환 전
+          </UiBadge>
+        </div>
+        <span class="doc-dataset-card-chunk-hint">전체 재구축 시 프로파일로 전환</span>
+      </template>
     </div>
 
     <!-- 하단 버튼 -->
@@ -159,8 +182,10 @@
 </template>
 
 <script setup lang="ts">
-import { UiToggle } from '@leechanyong/ispark-ui'
+import { UiBadge, UiToggle } from '@leechanyong/ispark-ui'
 import { computed } from 'vue'
+import { usePermission } from '~/composables/com/usePermission'
+import { CHUNK_PROFILE_MENU_PATH } from '~/types/chunk-profile'
 import type { DocDataset } from '~/types/doc-dataset'
 
 const props = defineProps<{
@@ -177,6 +202,10 @@ const emit = defineEmits<{
   delete: [id: string]
   'stop-build': [id: string]
 }>()
+
+const { canRead } = usePermission()
+// 청킹 프로파일 메뉴 조회 권한이 있을 때만 정책 링크 노출
+const canReadChunkProfile = computed(() => canRead(CHUNK_PROFILE_MENU_PATH))
 
 const menuItems = [
   { value: 'edit', label: '수정', icon: 'icon-edit' },

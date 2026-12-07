@@ -1,0 +1,395 @@
+@use '../utils/variables' as *;
+@use '../utils/mixins' as *;
+
+// ============================================
+// 청킹 프로파일 — pages/chunk-profile + components/chunk-profile/*
+// (ChunkProfileBadge 는 문서 저장소·문서데이터셋 화면에서도 쓴다)
+// ============================================
+
+// 경고 톤 (재색인 필요·전환 전 안내)
+$chunk-prof-warn-text: #92400e;
+$chunk-prof-warn-border: #fde68a;
+$chunk-prof-warn-bg: #fffbeb;
+
+// 프로파일별 색 (글자, 배경) — 프로파일 문자와 1:1
+$chunk-prof-colors: (
+  T: (#c2410c, #ffedd5),
+  F: (#15803d, #dcfce7),
+  D: (#a16207, #fef9c3),
+  S: (#4338ca, #e0e7ff),
+  N: (#475569, #f1f5f9),
+  none: ($color-text-muted, $color-border-light),
+);
+
+.chunk-prof-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: $border-radius-sm;
+  @include typo($body-small-bold);
+
+  &.size-sm {
+    width: 18px;
+    height: 18px;
+    @include typo($body-xsmall-bold);
+  }
+
+  @each $cd, $pair in $chunk-prof-colors {
+    &.type-#{$cd} {
+      color: nth($pair, 1);
+      background: nth($pair, 2);
+    }
+  }
+}
+
+// ── 페이지 ──
+.chunk-profile-page {
+  .card-grid-page-header {
+    align-items: flex-start;
+  }
+}
+
+.chunk-profile-lead {
+  margin-top: $spacing-xs;
+  @include typo($body-medium, $color-text-secondary);
+}
+
+.chunk-profile-foot {
+  @include typo($body-small, $color-text-muted);
+
+  a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+// ── 공통 텍스트 ──
+.chunk-profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin: $spacing-md 0 $spacing-sm;
+  @include typo($body-medium-bold, $color-text-heading);
+
+  &.is-primary {
+    color: var(--color-primary);
+  }
+}
+
+.chunk-profile-desc {
+  @include typo($body-small, $color-text-muted);
+}
+
+.chunk-profile-label {
+  @include typo($body-small, $color-text-secondary);
+}
+
+.chunk-profile-error {
+  margin-top: $spacing-xs;
+  @include typo($body-small, $color-error);
+}
+
+// ── 판정 규칙 표 ──
+.chunk-profile-panel {
+  border: 1px solid $color-border;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.chunk-profile-panel-head {
+  padding: $spacing-sm $spacing-md;
+
+  .chunk-profile-section-title {
+    margin: $spacing-sm 0;
+  }
+
+  .chunk-profile-desc {
+    font-weight: 400;
+  }
+}
+
+.chunk-profile-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th {
+    padding: 10px $spacing-sm;
+    border-top: 1px solid $color-border;
+    border-bottom: 1px solid $color-border;
+    background: $color-bg-secondary;
+    text-align: center;
+    white-space: nowrap;
+    @include typo($body-small-bold, $color-text-muted);
+
+    &.is-left {
+      text-align: left;
+    }
+  }
+
+  td {
+    padding: 10px $spacing-sm;
+    border-bottom: 1px solid $color-border-light;
+    vertical-align: middle;
+    @include typo($body-medium, $color-text-primary);
+
+    &.is-center {
+      text-align: center;
+    }
+
+    &.is-num {
+      padding-right: $spacing-md;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+.chunk-profile-row {
+  &.is-default {
+    background: $color-bg-secondary;
+  }
+
+  &.is-off td:not(:nth-last-child(-n + 2)) {
+    opacity: 0.45;
+  }
+
+  &.sortable-ghost {
+    opacity: 0.4;
+  }
+}
+
+.chunk-profile-drag-cell {
+  text-align: center;
+}
+
+.chunk-profile-drag {
+  display: inline-flex;
+  color: $color-text-placeholder;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.chunk-profile-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: $color-border-light;
+  @include typo($body-small);
+}
+
+.chunk-profile-name {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  @include typo($body-medium-medium, $color-text-heading);
+}
+
+.chunk-profile-rule-title {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  @include typo($body-small-bold, $color-text-heading);
+}
+
+.chunk-profile-rule-desc {
+  @include typo($body-small, $color-text-muted);
+}
+
+.chunk-profile-algo {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-sm;
+  background: #fff;
+  @include typo($body-xsmall-bold, $color-text-secondary);
+}
+
+.chunk-profile-doc-link {
+  color: $color-text-primary;
+  text-decoration: underline;
+
+  small {
+    margin-left: 2px;
+    @include typo($body-xsmall, $color-text-muted);
+  }
+}
+
+.chunk-profile-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-xs;
+  padding: 10px $spacing-md;
+  background: $color-bg-secondary;
+  @include typo($body-small, $color-text-secondary);
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+.chunk-profile-panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  border-top: 1px solid $color-border;
+}
+
+.chunk-profile-changed {
+  @include typo($body-small, $chunk-prof-warn-text);
+}
+
+// ── 편집 모달 ──
+.chunk-profile-edit {
+  .chunk-profile-section-title:first-child {
+    margin-top: 0;
+  }
+}
+
+.chunk-profile-lock-field {
+  display: flex;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding: 7px 10px;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-base;
+  background: $color-bg-secondary;
+  @include typo($body-medium);
+
+  em {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    font-style: normal;
+    @include typo($body-small, $color-text-muted);
+  }
+
+  & + .chunk-profile-desc {
+    margin-top: $spacing-xs;
+  }
+}
+
+.chunk-profile-info-box {
+  padding: $spacing-sm 10px;
+  border: 1px dashed $color-border;
+  border-radius: $border-radius-base;
+  background: $color-bg-secondary;
+  @include typo($body-small, $color-text-secondary);
+}
+
+.chunk-profile-slider-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 96px 28px;
+  align-items: center;
+  column-gap: 10px;
+  margin-bottom: $spacing-sm;
+
+  .chunk-profile-slider-desc {
+    grid-column: 2 / -1;
+    margin-top: 2px;
+  }
+}
+
+.chunk-profile-range {
+  width: 100%;
+  accent-color: var(--color-primary);
+}
+
+.chunk-profile-unit {
+  @include typo($body-small, $color-text-muted);
+}
+
+.chunk-profile-basis {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+  margin-top: $spacing-md;
+  padding: 12px 14px;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-lg;
+  background: $color-bg-secondary;
+  @include typo($body-small, $color-text-primary);
+
+  strong {
+    color: $color-text-heading;
+  }
+
+  small {
+    @include typo($body-xsmall, $color-text-muted);
+  }
+}
+
+.chunk-profile-warn-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid $chunk-prof-warn-border;
+  border-radius: $border-radius-lg;
+  background: $chunk-prof-warn-bg;
+  @include typo($body-small, $chunk-prof-warn-text);
+}
+
+.chunk-profile-modal-footer {
+  .chunk-profile-footer-left {
+    margin-right: auto;
+  }
+}
+
+// ── 재색인 모달 ──
+.chunk-profile-reindex {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .chunk-profile-table {
+    border: 1px solid $color-border;
+    border-radius: $border-radius-lg;
+  }
+}
+
+.chunk-profile-reindex-lead {
+  @include typo($body-medium, $color-text-primary);
+}
+
+// ── 판정 실행 모달 ──
+.chunk-profile-judge-type {
+  width: 72px;
+}
+
+.chunk-profile-judge-name {
+  @include ellipsis(1);
+}
+
+// 요약 카드 안 텍스트 링크 (판정 실행)
+.chunk-profile-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+@include mobile {
+  .chunk-profile-panel {
+    overflow-x: auto;
+  }
+
+  .chunk-profile-table {
+    min-width: 960px;
+  }
+}

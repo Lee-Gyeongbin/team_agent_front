@@ -29,8 +29,11 @@
       <!-- 전처리 옵션 설정 -->
       <DocDatasetPreprocess
         :model-value="formData"
-        :chunk-algorithm-options="chunkAlgorithmOptions"
         :collapsed="sectionCollapsed[2]"
+        :mode="mode"
+        :chunk-prof-use-yn="modalChunkProfUseYn"
+        :legacy-chunk-text="legacyChunkText"
+        :prof-dist="docProfDist"
         @update:model-value="Object.assign(formData, $event)"
         @update:collapsed="sectionCollapsed[2] = $event"
       />
@@ -89,13 +92,16 @@ const {
   selectedDatasetUrlList,
   formData,
   getDefaultForm,
-  chunkAlgorithmOptions,
   embeddingModelOptions,
   vectorDbOptions,
   handleSelectCodeOptions,
   sectionCollapsed,
   validate,
   hasBuildConfigChanges,
+  docProfDist,
+  modalChunkProfUseYn,
+  legacyChunkText,
+  handleSelectDocProfDist,
 } = useDocDatasetStore()
 
 const props = defineProps<{
@@ -120,6 +126,19 @@ watch(
       }
       Object.assign(sectionCollapsed, [false, true, true, true, true, true])
     }
+  },
+)
+
+// 선택 문서(수동 + URL)가 바뀌면 청킹 프로파일 분포 다시 조회 — 모달이 열린 동안만
+watch(
+  () => [
+    props.isOpen,
+    [...(formData.selectedDocFileIds ?? [])].join(','),
+    [...(formData.selectedUrlIds ?? [])].join(','),
+  ],
+  () => {
+    if (!props.isOpen) return
+    handleSelectDocProfDist(formData)
   },
 )
 

@@ -186,7 +186,7 @@
 }
 
 // ===================================
-// 서브섹션 (청킹 옵션, 텍스트 전처리)
+// 서브섹션 (청킹, 텍스트 전처리)
 // ===================================
 .doc-dataset-subsection {
   display: flex;
@@ -217,6 +217,101 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px 24px;
   flex: 1;
+}
+
+// ===================================
+// 청킹 안내 (전처리 옵션 > • 청킹)
+// ===================================
+.doc-dataset-chunk-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-sm 12px;
+}
+
+// 선택 문서의 프로파일 분포 태그
+.doc-dataset-chunk-dist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.doc-dataset-chunk-dist-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 4px;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-base;
+  @include typo($body-small);
+  color: $color-text-primary;
+  white-space: nowrap;
+
+  &.is-unassigned {
+    padding-left: 10px;
+    border-style: dashed;
+    color: $color-text-muted;
+  }
+}
+
+.doc-dataset-chunk-dist-empty {
+  @include typo($body-small);
+  color: $color-text-muted;
+}
+
+.doc-dataset-chunk-link,
+.doc-dataset-card-chunk-link {
+  @include typo($body-small-bold);
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// 전환 전 데이터셋 — 기존 청킹 설정 (읽기 전용, 경고 톤)
+.doc-dataset-chunk-legacy {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-sm;
+  padding: 10px 12px;
+  border: 1px solid rgba($color-warning, 0.4);
+  border-radius: $border-radius-lg;
+  background: rgba($color-warning, 0.08);
+  color: $color-warning;
+
+  .doc-dataset-chunk-legacy-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: $color-text-primary;
+
+    strong {
+      @include typo($body-small-bold);
+      color: $color-text-heading;
+    }
+
+    span {
+      @include typo($body-small);
+    }
+  }
+}
+
+// 수정 시 저장 후 전체 재구축
+.doc-dataset-chunk-rebuild {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+// 카드 — 전환 전 보조 문구
+.doc-dataset-card-chunk-hint {
+  @include typo($body-small);
+  color: $color-text-muted;
 }
 
 // ===================================

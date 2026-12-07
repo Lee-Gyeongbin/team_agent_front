@@ -114,6 +114,38 @@
 
         <template v-else>
           <div class="file-filter-bar flex items-center justify-end">
+            <!-- 청킹 프로파일 필터 칩 (/chunk-profile 조회 권한자만, 삭제된 파일 보기에서는 숨김) -->
+            <div
+              v-if="isChunkProfileVisible && !isShowDeletedFiles"
+              class="repo-prof-chip-grp"
+            >
+              <button
+                v-for="chip in chunkProfChips"
+                :key="chip.value || 'ALL'"
+                type="button"
+                class="repo-prof-chip"
+                :class="{ 'is-active': fileChunkProfFilter === chip.value }"
+                @click="onChangeChunkProfFilter(chip.value)"
+              >
+                <ChunkProfileBadge
+                  v-if="chip.profCd"
+                  :prof-cd="chip.profCd"
+                  size="sm"
+                />
+                <UiIcon
+                  v-else-if="chip.value === CHUNK_PROFILE_FILTER.MANUAL"
+                  name="pencil-line"
+                  size="12"
+                />
+                <span>{{ chip.label }}</span>
+                <span
+                  v-if="chip.count !== null"
+                  class="repo-prof-chip-count"
+                >
+                  {{ chip.count }}
+                </span>
+              </button>
+            </div>
             <label class="batch-deleted-toggle flex items-center gap-1">
               <UiCheckbox
                 :model-value="isShowDeletedFiles"
@@ -213,6 +245,37 @@
                 <template #cell-categoryName="{ value }">
                   <span class="repository-file-type">{{ String(value ?? '-').trim() || '-' }}</span>
                 </template>
+                <template #cell-chunkProf="{ row }">
+                  <div
+                    class="repo-prof-cell"
+                    :class="{ 'is-editable': canEditChunkProfile }"
+                    @click.stop="onChunkProfCellClick(row)"
+                  >
+                    <template v-if="row.chunkProfId">
+                      <ChunkProfileBadge :prof-cd="toProfCd(row.profCd)" />
+                      <span class="repo-prof-cell-name">{{ row.profNm }}</span>
+                    </template>
+                    <span
+                      v-else
+                      class="repo-prof-tag is-warn"
+                    >
+                      미배정
+                    </span>
+                    <span
+                      v-if="row.profAssignTp === 'MANUAL'"
+                      class="repo-prof-tag"
+                    >
+                      수동
+                    </span>
+                    <span
+                      v-if="row.profMeasureErr"
+                      class="repo-prof-tag"
+                      :title="String(row.profMeasureErr)"
+                    >
+                      미지원 형식
+                    </span>
+                  </div>
+                </template>
                 <template #cell-ragUse="{ row }">
                   <UiTooltip
                     v-if="String(row.dsNm ?? '').trim()"
@@ -276,6 +339,15 @@
       @submit="onSubmitForm"
     />
 
+    <RepositoryChunkProfileModal
+      v-if="isChunkProfModalOpen"
+      :is-open="isChunkProfModalOpen"
+      :doc-file-id="chunkProfModalDocFileId"
+      :profile-list="chunkProfileList"
+      @close="isChunkProfModalOpen = false"
+      @saved="onChunkProfSaved"
+    />
+
     <FilePreviewModal
       v-model:is-open="isFilePreviewOpen"
       v-model:doc-file-id="filePreviewDocFileId"
@@ -287,7 +359,12 @@
 </template>
 
 <script setup lang="ts">
-import { UiLoading, UiEmpty, UiCheckbox, UiPagination } from '@leechanyong/ispark-ui'
+import { UiLoading, UiEmpty, UiCheckbox, UiPagination, UiIcon } from '@leechanyong/ispark-ui'
+import ChunkProfileBadge from '~/components/chunk-profile/ChunkProfileBadge.vue'
+import RepositoryChunkProfileModal from '~/components/repository/RepositoryChunkProfileModal.vue'
+import { usePermission } from '~/composables/com/usePermission'
+import { CHUNK_PROFILE_FILTER, CHUNK_PROFILE_MENU_PATH } from '~/types/chunk-profile'
+import type { ChunkProfCd } from '~/types/chunk-profile'
 import FilePreviewModal from '~/components/file/FilePreviewModal.vue'
 import CategoryTreeNode from '~/components/repository/CategoryTreeNode.vue'
 import RepositoryFileFormModal from '~/components/repository/RepositoryFileFormModal.vue'
@@ -319,6 +396,11 @@ const {
   filePreviewTitle,
   filePreviewDocFileOptions,
   onCloseFilePreview,
+  fileChunkProfFilter,
+  chunkProfileList,
+  chunkProfileSummary,
+  handleSelectChunkProfileFilterInfo,
+  onChangeChunkProfFilter,
 } = useRepositoryStore()
 
 const {
@@ -397,7 +479,7 @@ const FILE_UPLOAD_MAX = 30
 const FILE_UPLOAD_MAX_SIZE = 100 * 1024 * 1024
 const fileAccept = '.txt,.pptx,.pdf,.docx,.hwp,.doc,.ppt,.xls,.hwpx,.xlsx'
 
-const fileTableColumns: TableColumn[] = [
+const baseFileTableColumns: TableColumn[] = [
   { key: 'select', label: '', width: '48px', align: 'center', headerAlign: 'center' },
   { key: 'fileName', label: '파일명', width: 'auto', align: 'left', headerAlign: 'center' },
   { key: 'fileSize', label: '크기', width: '100px', align: 'center', headerAlign: 'center' },
@@ -406,6 +488,85 @@ const fileTableColumns: TableColumn[] = [
   { key: 'createDt', label: '등록일', width: '120px', align: 'center', headerAlign: 'center' },
   { key: 'ragUse', label: 'RAG사용', width: '90px', align: 'center', headerAlign: 'center' },
 ]
+
+// ===== 청킹 프로파일 =====
+const { canRead, canFunc } = usePermission()
+/** 프로파일 열·칩 표시 — /chunk-profile 조회 권한자만 (권한 없으면 프로파일 API가 403) */
+const isChunkProfileVisible = computed(() => canRead(CHUNK_PROFILE_MENU_PATH))
+/** 배정 변경 — /chunk-profile 기능 권한자만 */
+const canEditChunkProfile = computed(() => canFunc(CHUNK_PROFILE_MENU_PATH))
+
+const PROF_CDS: ChunkProfCd[] = ['T', 'F', 'D', 'S', 'N']
+/** 표 셀 값(unknown) → 프로파일 문자. 알 수 없는 값이면 "" (미배정 배지) */
+const toProfCd = (value: unknown): ChunkProfCd | '' => {
+  const cd = String(value ?? '') as ChunkProfCd
+  return PROF_CDS.includes(cd) ? cd : ''
+}
+
+const fileTableColumns = computed<TableColumn[]>(() => {
+  if (!isChunkProfileVisible.value) return baseFileTableColumns
+  const columns = [...baseFileTableColumns]
+  const ragUseIndex = columns.findIndex((c) => c.key === 'ragUse')
+  columns.splice(ragUseIndex, 0, {
+    key: 'chunkProf',
+    label: '청킹 프로파일',
+    width: '200px',
+    align: 'left',
+    headerAlign: 'center',
+  })
+  return columns
+})
+
+interface ChunkProfChip {
+  value: string
+  label: string
+  profCd: ChunkProfCd | ''
+  /** null = 건수 모름 (요약 조회 실패) */
+  count: number | null
+}
+
+/** 필터 칩 — 전체 / 프로파일별(판정 순서) / 미배정 / 수동 배정 */
+const chunkProfChips = computed<ChunkProfChip[]>(() => {
+  const summary = chunkProfileSummary.value
+  const total = summary ? Number(summary.assignedDocCnt || 0) + Number(summary.unassignedDocCnt || 0) : null
+  return [
+    { value: CHUNK_PROFILE_FILTER.ALL, label: '전체', profCd: '', count: total },
+    ...chunkProfileList.value.map((p) => ({
+      value: p.profId,
+      label: p.profNm,
+      profCd: p.profCd,
+      count: Number(p.docCnt || 0),
+    })),
+    {
+      value: CHUNK_PROFILE_FILTER.UNASSIGNED,
+      label: '미배정',
+      profCd: '',
+      count: summary ? Number(summary.unassignedDocCnt || 0) : null,
+    },
+    {
+      value: CHUNK_PROFILE_FILTER.MANUAL,
+      label: '수동 배정',
+      profCd: '',
+      count: summary ? Number(summary.manualDocCnt || 0) : null,
+    },
+  ]
+})
+
+const isChunkProfModalOpen = ref(false)
+const chunkProfModalDocFileId = ref('')
+
+/** 프로파일 셀 클릭 — 수정 권한자만 배정 모달. 행 클릭(파일 수정)으로 번지지 않게 stop 처리 */
+const onChunkProfCellClick = (row: Record<string, unknown>) => {
+  const docFileId = String((row as unknown as FileLibraryItem).docFileId ?? '').trim()
+  if (!docFileId) return
+  if (!canEditChunkProfile.value || isShowDeletedFiles.value) return
+  chunkProfModalDocFileId.value = docFileId
+  isChunkProfModalOpen.value = true
+}
+
+const onChunkProfSaved = async () => {
+  await Promise.all([handleSelectFileLibraryList(), handleSelectChunkProfileFilterInfo()])
+}
 
 const categoryOptions = computed(() => {
   const options: { label: string; value: string }[] = [{ label: '선택', value: '' }]
@@ -432,6 +593,8 @@ const isShowDeletedFiles = computed(() => fileUseYn.value === 'N')
 
 const onToggleDeletedFiles = (checked: boolean) => {
   fileUseYn.value = checked ? 'N' : 'Y'
+  // 삭제된 파일 보기에서는 프로파일 칩을 숨기므로 필터도 푼다
+  fileChunkProfFilter.value = CHUNK_PROFILE_FILTER.ALL
   fileCurrentPage.value = 1
   selectedFileIds.value = []
   void handleSelectFileLibraryList()
@@ -611,7 +774,11 @@ const onBatchDelete = async () => {
 }
 
 onMounted(async () => {
-  await Promise.all([handleSelectCategoryList(), loadSecLvlOptions()])
+  await Promise.all([
+    handleSelectCategoryList(),
+    loadSecLvlOptions(),
+    isChunkProfileVisible.value ? handleSelectChunkProfileFilterInfo() : Promise.resolve(),
+  ])
 })
 </script>
 

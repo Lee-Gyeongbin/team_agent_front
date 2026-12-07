@@ -582,7 +582,7 @@
   background: #fff;
   border-radius: $border-radius-lg;
   box-shadow: $shadow-lg;
-  width: 960px;
+  width: 1200px;
   max-width: calc(100vw - $spacing-lg * 2);
   max-height: calc(100vh - $spacing-lg * 2);
 }
@@ -864,9 +864,13 @@
   }
 }
 
-// 참석자 선택 (공통 OrgUserPicker) — 높이는 사용처에서 지정
-.meeting-attendee-picker {
-  height: 400px;
+// 참석자 선택 (공통 OrgUserPicker) — 높이는 사용처에서 지정.
+// 컴포넌트 scoped `.org-user-picker[data-v] { height: 100% }` 보다 특이도가 높아야 지정 높이가 먹는다
+// (안 먹으면 패널이 직원 수만큼 늘어나 이동 버튼 ›‹ 이 모달 밖으로 밀려난다)
+// 작은 화면에서는 모달(100vh - 48px) 안에 제목·설명·버튼이 같이 들어가도록 줄어든다
+.meeting-start-modal .meeting-attendee-picker.org-user-picker {
+  height: min(560px, calc(100vh - 420px));
+  min-height: 320px;
 }
 
 .meeting-attendee-hint {
@@ -917,7 +921,7 @@
 }
 
 @include mobile {
-  .meeting-attendee-picker {
+  .meeting-start-modal .meeting-attendee-picker.org-user-picker {
     height: auto;
   }
 

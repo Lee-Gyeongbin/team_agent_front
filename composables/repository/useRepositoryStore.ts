@@ -1,4 +1,6 @@
 import { useRepositoryApi } from '~/composables/repository/useRepositoryApi'
+import { useChunkProfileApi } from '~/composables/chunk-profile/useChunkProfileApi'
+import type { ChunkProfile, ChunkProfileSummary } from '~/types/chunk-profile'
 import type { CodeItem } from '~/types/codes'
 import type { FileLibraryItem, FileLibrarySavePayload, UrlItem } from '~/types/repository'
 const { handleUploadByPresignedUrl, onDownloadFile } = useFileStore()
@@ -17,6 +19,7 @@ const {
   fetchSaveUseYnN,
   fetchDeleteFileLibrary,
 } = useRepositoryApi()
+const { fetchChunkProfileList, fetchChunkProfileSummary } = useChunkProfileApi()
 const isLoading = ref(false)
 
 /** 저장소 페이지 활성 탭 — useCategoryStore와 공유 */
@@ -34,6 +37,14 @@ const filePageSize = ref(10)
 const fileUseYn = ref<'Y' | 'N'>('Y')
 const fileLibraryLoading = ref(false)
 const fileLibraryError = ref('')
+
+// ===== 청킹 프로파일 (파일 관리 탭 필터 칩·열) =====
+/** 필터 — '' 전체 / 프로파일 ID / 'UNASSIGNED' / 'MANUAL' (CHUNK_PROFILE_FILTER) */
+const fileChunkProfFilter = ref('')
+/** 칩용 프로파일 목록 (docCnt 포함) */
+const chunkProfileList = ref<ChunkProfile[]>([])
+/** 칩용 미배정·수동 배정 건수 */
+const chunkProfileSummary = ref<ChunkProfileSummary | null>(null)
 
 // ===== URL 상태 =====
 const urlList = ref<UrlItem[]>([])
@@ -56,6 +67,8 @@ const handleSelectFileLibraryList = async () => {
       page: fileCurrentPage.value,
       pageSize: filePageSize.value,
       urlIdNotNull: activeRepositoryTab.value === 'url' ? true : undefined,
+      // 프로파일 필터는 파일 탭에서만 쓴다 (URL 수집 문서는 판정 대상 아님)
+      searchChunkProfId: activeRepositoryTab.value === 'file' ? fileChunkProfFilter.value || undefined : undefined,
     })
     fileLibraryList.value = res.dataList ?? []
     fileTotalCount.value = res.totalCnt ?? 0
@@ -66,6 +79,29 @@ const handleSelectFileLibraryList = async () => {
   } finally {
     fileLibraryLoading.value = false
   }
+}
+
+/**
+ * 필터 칩에 쓸 프로파일 목록·건수 조회.
+ * 호출 전에 화면에서 '/chunk-profile' 조회 권한을 확인한다 (권한이 없으면 API가 403).
+ */
+const handleSelectChunkProfileFilterInfo = async () => {
+  try {
+    const [listRes, summaryRes] = await Promise.all([fetchChunkProfileList(), fetchChunkProfileSummary()])
+    chunkProfileList.value = Array.isArray(listRes.dataList) ? listRes.dataList : []
+    chunkProfileSummary.value = summaryRes.data || null
+  } catch {
+    chunkProfileList.value = []
+    chunkProfileSummary.value = null
+  }
+}
+
+/** 프로파일 필터 칩 선택 */
+const onChangeChunkProfFilter = (value: string) => {
+  if (fileChunkProfFilter.value === value) return
+  fileChunkProfFilter.value = value
+  fileCurrentPage.value = 1
+  void handleSelectFileLibraryList()
 }
 
 const onFileSearch = () => {
@@ -533,6 +569,12 @@ export const useRepositoryStore = () => {
     fileLibraryError,
     handleSelectFileLibraryList,
     onFileSearch,
+    // 청킹 프로파일
+    fileChunkProfFilter,
+    chunkProfileList,
+    chunkProfileSummary,
+    handleSelectChunkProfileFilterInfo,
+    onChangeChunkProfFilter,
     handleSaveFileLibraryBatch,
     handleDeleteFileLibraryBatch,
     handleDeleteFileLibraryPermanentBatch,

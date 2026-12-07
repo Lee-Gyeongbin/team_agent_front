@@ -58,14 +58,20 @@
           <p class="com-setting-section-title is-inline">
             직원목록 <span class="ur-count">{{ highlightLeftIds.length }}</span>
           </p>
-          <button
-            v-if="visibleOrgUserList.length > 0"
-            type="button"
-            class="ur-link-btn"
-            @click="highlightAllVisibleUsers"
-          >
-            전체 선택
-          </button>
+          <div class="codes-left-grp flex items-center">
+            <span class="total"
+              >총 <strong>{{ visibleOrgUserList.length }}</strong
+              >명</span
+            >
+            <button
+              v-if="visibleOrgUserList.length > 0"
+              type="button"
+              class="ur-link-btn"
+              @click="toggleAllVisibleUsers"
+            >
+              {{ isAllVisibleHighlighted ? '전체 해제' : '전체 선택' }}
+            </button>
+          </div>
         </div>
         <div
           v-if="isUserLoading"
@@ -158,14 +164,20 @@
           <p class="com-setting-section-title is-inline">
             선택직원 <span class="ur-count">{{ highlightRightIds.length }}</span>
           </p>
-          <button
-            v-if="hasFunc && selectedUserList.length > 0"
-            type="button"
-            class="ur-link-btn is-danger"
-            @click="clearSelectedUsers"
-          >
-            전체 해제
-          </button>
+          <div class="codes-left-grp flex items-center">
+            <span class="total"
+              >총 <strong>{{ selectedUserList.length }}</strong
+              >명</span
+            >
+            <button
+              v-if="selectedUserList.length > 0"
+              type="button"
+              class="ur-link-btn"
+              @click="toggleAllSelectedUsers"
+            >
+              {{ isAllSelectedHighlighted ? '전체 해제' : '전체 선택' }}
+            </button>
+          </div>
         </div>
         <ul
           v-if="selectedUserList.length > 0"
@@ -255,8 +267,10 @@ const {
   toggleHighlight,
   addSelectedUsers,
   removeSelectedUsers,
-  highlightAllVisibleUsers,
-  clearSelectedUsers,
+  isAllVisibleHighlighted,
+  isAllSelectedHighlighted,
+  toggleAllVisibleUsers,
+  toggleAllSelectedUsers,
   handleSaveRoleUser,
   handleDownloadExcel,
   hasFunc,

@@ -17,5 +17,14 @@ export const useUserSelectApi = () => {
     return res.list ?? []
   }
 
-  return { fetchOrgList, fetchOrgUserList }
+  /**
+   * 조직(하위 조직 포함) 사용자 목록 — 사용 중인 사용자만, 이름순.
+   * nameKeyword 가 있으면 조직과 무관하게 전체 사용자에서 이름·아이디로 검색한다.
+   */
+  const fetchOrgUserTreeList = async (orgId: string, nameKeyword = ''): Promise<OrgUserItem[]> => {
+    const res = await post<{ list?: OrgUserItem[] }>('/orgmanage/selectOrgUserList.do', { orgId, nameKeyword })
+    return res.list ?? []
+  }
+
+  return { fetchOrgList, fetchOrgUserList, fetchOrgUserTreeList }
 }

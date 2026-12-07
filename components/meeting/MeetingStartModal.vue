@@ -58,7 +58,7 @@
               include-sub-org
               selected-title="선택된 참석자"
               selected-empty-title="직원목록에서 참석자를 선택하세요."
-              search-placeholder="사용자명으로 검색 (Enter)"
+              search-placeholder="이름 또는 아이디로 검색 (Enter)"
             />
             <p class="meeting-attendee-hint">참석자를 지정하면 회의 시작 전 음성 등록 단계로 이동합니다.</p>
           </div>
@@ -85,20 +85,20 @@
         </div>
 
         <div class="meeting-start-modal-footer">
-          <button
-            type="button"
-            class="btn btn-ghost"
+          <UiButton
+            variant="line-secondary"
+            size="md"
             @click="emit('close')"
           >
             취소
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary"
+          </UiButton>
+          <UiButton
+            variant="primary"
+            size="md"
             @click="onConfirm"
           >
             회의 시작
-          </button>
+          </UiButton>
         </div>
       </div>
     </div>
@@ -107,7 +107,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { UiIcon, UiInput } from '@leechanyong/ispark-ui'
+import { UiButton, UiIcon, UiInput } from '@leechanyong/ispark-ui'
 import { openToast } from '~/composables/useToast'
 import OrgUserPicker from '~/components/common/OrgUserPicker.vue'
 import type { OrgUserPickerUser } from '~/types/org-manage'

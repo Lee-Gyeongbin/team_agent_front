@@ -30,6 +30,8 @@ export interface OrgUserItem {
   phone: string
   acctStatusDesc: string
   profileImgUrl: string | null
+  /** 소속 조직 id (selectUserList.do 의 ORG_ID) — 화면에서 만든 값에는 없을 수 있다 */
+  orgId?: string
 }
 
 /**

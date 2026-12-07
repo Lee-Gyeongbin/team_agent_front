@@ -573,7 +573,7 @@
         display: flex;
         flex-direction: column;
         gap: $spacing-sm;
-        max-width: 420px;
+        max-width: 500px;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -582,6 +582,23 @@
       .generated-file-item {
         flex: none;
         width: 100%;
+        gap: $spacing-md;
+
+        // 만료 전 파일 — 행 전체 클릭으로 다운로드
+        &.is-clickable {
+          cursor: pointer;
+          transition: background $transition-fast;
+
+          &:hover {
+            background: $color-background;
+          }
+        }
+
+        // 다운로드 중 — 재클릭 방지 표시
+        &.is-loading {
+          opacity: 0.6;
+          cursor: progress;
+        }
 
         // 만료된 파일 — 이름 흐리게, 클릭 대상 없음(만료됨 배지)
         &.is-expired {
@@ -589,52 +606,47 @@
             opacity: 0.6;
           }
 
-          .chat-attachment-name {
+          .generated-file-name {
             color: $color-text-placeholder;
             text-decoration: line-through;
           }
         }
       }
 
-      .chat-attachment-name {
-        @include typo($body-medium);
-        padding-right: 0;
-      }
-
-      .generated-file-info {
+      // 파일명 — 긴 이름은 앞부분(파일명)만 말줄임, 확장자는 항상 보이게 유지
+      .generated-file-name {
+        @include typo($body-medium, $color-text-primary);
+        display: flex;
         flex: 1;
         min-width: 0;
-      }
-
-      // 파일 종류별 색 — pdf·doc은 파일 아이콘(_icons.custom.scss .icon-file-pdf/-doc)의 기존 색, 엑셀은 성공 토큰
-      .generated-file-icon {
-        flex-shrink: 0;
-        color: $color-text-secondary;
-
-        &.type-green {
-          color: $color-success;
-        }
-
-        &.type-red {
-          color: #db3b76;
-        }
-
-        &.type-blue {
-          color: #3c69db;
-        }
-      }
-
-      // 확장자 + 다운로드 시간을 한 줄에 나란히 표시
-      .generated-file-meta {
-        @include typo($body-small, $color-text-secondary);
-        display: flex;
-        align-items: center;
-        gap: $spacing-sm;
         margin: 0;
       }
 
-      .generated-file-ext {
-        @include typo($body-small-bold, $color-text-secondary);
+      .generated-file-name-base {
+        @include ellipsis(1);
+        min-width: 0;
+      }
+
+      .generated-file-name-ext {
+        flex-shrink: 0;
+      }
+
+      // 파일 종류별 색은 파일 아이콘(_icons.custom.scss .icon-file-pdf/-txt/-doc)의 고유 색, 그 외는 기본 문서 아이콘
+      .generated-file-icon {
+        flex-shrink: 0;
+      }
+
+      // 다운로드 가능 기한 — 파일명 오른쪽에 같은 줄로 표시
+      .generated-file-meta {
+        @include typo($body-small, $color-text-secondary);
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      // 다운로드 가능 표시 — 행 맨 오른쪽 (만료·공유 화면에서는 배지로 대체)
+      .generated-file-download {
+        flex-shrink: 0;
+        color: $color-text-secondary;
       }
     }
 
