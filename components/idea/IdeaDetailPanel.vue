@@ -52,7 +52,7 @@
           수정
         </UiButton>
         <UiButton
-          variant="line-secondary"
+          variant="danger-line"
           size="md"
           @click="$emit('delete')"
         >

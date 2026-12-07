@@ -1,18 +1,17 @@
 <template>
   <UiDrawer
     :open="isOpen"
-    :title="inq?.title ?? ''"
+    title="문의 상세"
     position="right"
     width="65vw"
     persist-key="inq-manage-detail"
     :confirm-before-close="false"
     @update:open="(v) => !v && $emit('close')"
   >
-    <!-- 답변·댓글이 2개 이하면 본문 높이 제한 없이 전체 표시 -->
     <div
       v-if="inq"
+      ref="panelBody"
       class="notice-detail-panel inq-manage-detail-panel"
-      :class="{ 'is-body-full': answers.length <= 2 }"
     >
       <InqDetailContent
         :inq="inq"
@@ -22,75 +21,78 @@
         @download-file="(file) => $emit('download-file', file)"
       />
 
-      <!-- 처리상태 · 관리자 답변 · 댓글 (구분선 아래) -->
-      <div class="inq-thread-wrap">
-        <div
-          v-if="canSaveStatus"
-          class="inq-status-row"
-        >
-          <label class="url-reg-label">처리상태</label>
-          <UiSelect
-            :model-value="statusDraft"
-            :options="statusOptions"
-            :disabled="isSavingStatus"
-            :placeholder="`${inq.statusNm} (현재)`"
-            size="md"
-            @update:model-value="(v) => $emit('update:statusDraft', String(v ?? ''))"
-          />
-          <UiButton
-            variant="outline"
-            size="md"
-            :disabled="!statusDraft || isSavingStatus"
-            @click="$emit('save-status')"
-          >
-            상태 저장
-          </UiButton>
-        </div>
-
-        <InqAnswerList
-          :target-comment-id="isOpen ? targetCommentId : undefined"
-          :mention-path="mentionPath"
-          :answers="answers"
-          :composer="composer?.mode === 'edit' ? composer : null"
-          :reply-target-id="replyTarget?.ansrId ?? ''"
-          :max-depth="maxDepth"
-          :can-reply="hasFunc"
-          :can-edit-ansr="canEditAnsr"
-          @start-reply="(a) => $emit('start-reply', a)"
-          @start-edit="(a) => $emit('start-edit', a)"
-          @delete-ansr="(a) => $emit('delete-ansr', a)"
-          @update:composer-text="(value) => $emit('update:composerText', value)"
-          @save-composer="$emit('save-composer')"
-          @cancel-composer="$emit('cancel-composer')"
+      <div
+        v-if="hasFunc"
+        class="inq-status-row"
+      >
+        <label class="url-reg-label">처리상태</label>
+        <!-- 고른 처리상태는 하단 저장 버튼으로 저장한다 -->
+        <UiSelect
+          :model-value="statusDraft"
+          :options="statusOptions"
+          :disabled="isSaving || !canSaveStatus"
+          :placeholder="inq.statusNm"
+          size="md"
+          @update:model-value="(v) => $emit('update:statusDraft', String(v ?? ''))"
         />
       </div>
+
+      <InqAnswerList
+        :answers="answers"
+        :composer="composer"
+        :answer-draft="isDraftHidden ? null : answerDraft"
+        :can-manage="hasFunc"
+        :saving="isSaving"
+        :mention-path="mentionPath"
+        @update:composer-text="(value) => $emit('update:composerText', value)"
+        @update:answer-draft="(value) => $emit('update:answerDraft', value)"
+      />
     </div>
 
     <template
       v-if="inq && hasFunc"
       #footer
     >
-      <div class="board-comment-dock">
-        <InqAnsrComposer
-          v-if="composer && composer.mode !== 'edit'"
-          :key="`${inq.inqId}-${composer.mode}-${composer.targetId}`"
-          class="board-comment-dock-composer"
-          :class="{ 'is-reply': replyTarget }"
-          :title="replyTarget ? `↳ ${replyWriter}님에게 답글` : composer.targetId ? '댓글 작성' : '관리자 답변 등록'"
-          :placeholder="replyTarget ? `${replyWriter}님에게 답글을 입력하세요` : composer.targetId ? '댓글을 입력하세요' : '답변을 입력하세요'"
-          :text="composer.text"
-          :mention-path="mentionPath"
-          :save-disabled="!composer.text.trim()"
-          :hide-cancel="composer.mode === 'new'"
-          save-label="등록"
-          plain-text
-          skip-auto-scroll
-          @update:text="(value) => $emit('update:composerText', value)"
-          @save="$emit('save-composer')"
-          @cancel="$emit('cancel-composer')"
-        />
-      </div>
       <div class="modal-side-footer">
+        <!-- 답변 수정 중 — 수정한 답변을 취소·저장한다 -->
+        <template v-if="composer">
+          <UiButton
+            variant="primary"
+            size="md"
+            :disabled="isSaving || !composer.text.trim()"
+            @click="$emit('save-composer')"
+          >
+            저장
+          </UiButton>
+          <UiButton
+            variant="outline"
+            size="md"
+            :disabled="isSaving"
+            @click="$emit('cancel-composer')"
+          >
+            취소
+          </UiButton>
+        </template>
+        <!-- 답변 등록창의 관리자 답변(없으면 고른 처리상태)을 저장한다 — 답변완료 문의는 등록칸이 없어 처리상태만 저장한다 -->
+        <UiButton
+          v-else
+          variant="primary"
+          size="md"
+          :disabled="isSaving || (!answerDraft.trim() && !statusDraft)"
+          @click="$emit('save')"
+        >
+          저장
+        </UiButton>
+        <!-- 관리자 답변 수정 — 답변이 여러 개면 가장 최근 답변을 고친다 -->
+        <UiButton
+          v-if="editTarget && !composer"
+          variant="outline"
+          size="md"
+          :disabled="isSaving"
+          @click="$emit('start-edit', editTarget)"
+        >
+          수정
+        </UiButton>
         <UiButton
           variant="danger-line"
           size="md"
@@ -105,26 +107,25 @@
 
 <script setup lang="ts">
 import { UiButton, UiDrawer, UiSelect } from '@leechanyong/ispark-ui'
-import type { InqAnsr, InqComposer, InqFile, InqFilePreviewResponse, InqItem } from '~/types/inq'
+import type { InqAnsr, InqComposer, InqFile, InqFilePreviewResponse, InqItem, InqManageSaveField } from '~/types/inq'
 import InqAnswerList from '~/components/inq/InqAnswerList.vue'
-import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import InqDetailContent from '~/components/inq/InqDetailContent.vue'
 
 const props = defineProps<{
   isOpen: boolean
   inq: InqItem | null
-  targetCommentId?: string
   files: InqFile[]
-  /** 부모 → 자식 순서로 정렬된 답변·댓글 */
   answers: InqAnsr[]
+  /** 답변 수정 중인 입력 상태 */
   composer: InqComposer | null
+  /** 새 관리자 답변 입력값 (답변 등록창) */
+  answerDraft: string
+  /** 답변·처리상태 저장 중 */
+  isSaving: boolean
   /** 현재 문의 처리상태의 배지 구분값 — 배지 색 */
   statusFlag: string | null
-  /** 답변·댓글 최대 단계 — 들여쓰기 한도 */
-  maxDepth: number
   statusDraft: string
   canSaveStatus: boolean
-  isSavingStatus: boolean
   statusOptions: { label: string; value: string }[]
   /** 메뉴 기능 권한 — 상태 변경·답변·삭제 */
   hasFunc: boolean
@@ -132,24 +133,13 @@ const props = defineProps<{
   fetchPreview: (inqFileId: string) => Promise<InqFilePreviewResponse>
 }>()
 
-const mentionPath = computed(() => props.inq
-  ? `/inq/manage/mention/users.do?inqId=${encodeURIComponent(props.inq.inqId)}`
-  : '')
+/** 답변 등록칸 숨김 — 답변완료 문의, 또는 답변이 이미 있는 문의(답변완료 → 접수로 되돌린 경우)는 기존 답변을 수정한다 */
+const isDraftHidden = computed(() => props.statusFlag === 'DONE' || props.answers.length > 0)
+/** 하단 수정 버튼으로 고칠 관리자 답변 — 가장 최근 답변 */
+const editTarget = computed(() => props.answers.at(-1) ?? null)
 
-const replyTarget = computed(() => props.composer?.mode === 'reply'
-  ? props.answers.find((answer) => answer.ansrId === props.composer?.targetId)
-  : undefined)
-const replyWriter = computed(() => replyTarget.value?.depth === 1
-  ? '관리자'
-  : replyTarget.value?.ansrUserNm || replyTarget.value?.ansrUserId || '작성자')
-
-// 답글을 누르면 하단 입력창으로 바로 커서를 옮긴다 (아이디어 댓글과 동일)
-watch(
-  () => replyTarget.value?.ansrId,
-  (ansrId) => {
-    if (ansrId) document.querySelector<HTMLTextAreaElement>('.board-comment-dock textarea')?.focus()
-  },
-  { flush: 'post' },
+const mentionPath = computed(() =>
+  props.inq ? `/inq/manage/mention/users.do?inqId=${encodeURIComponent(props.inq.inqId)}` : '',
 )
 
 defineEmits<{
@@ -157,17 +147,27 @@ defineEmits<{
   delete: []
   'download-file': [file: InqFile]
   'update:statusDraft': [value: string]
-  'save-status': []
-  'start-reply': [a: InqAnsr]
+  'update:answerDraft': [value: string]
+  save: []
   'start-edit': [a: InqAnsr]
-  'delete-ansr': [a: InqAnsr]
   'update:composerText': [value: string]
   'save-composer': []
   'cancel-composer': []
 }>()
 
-/** 관리자 화면은 기능 권한이 있으면 모든 답변·댓글을 수정·삭제할 수 있다 */
-const canEditAnsr = () => props.hasFunc
+/** 저장 확인에 걸린 칸(답변 등록칸 / 처리상태)으로 스크롤 이동 + 포커스 */
+const panelBody = ref<HTMLElement | null>(null)
+const FOCUS_SELECTORS: Record<InqManageSaveField, string> = {
+  answer: '.inq-answer-editor textarea',
+  status: '.inq-status-row button, .inq-status-row [role="combobox"]',
+}
+const focusField = (field: InqManageSaveField) => {
+  const el = panelBody.value?.querySelector<HTMLElement>(FOCUS_SELECTORS[field])
+  if (!el) return
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  el.focus()
+}
+defineExpose({ focusField })
 
 // 열릴 때마다 1/2 너비를 기본 선택 (헤더의 가운데 버튼이 선택된 상태)
 watch(

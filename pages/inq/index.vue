@@ -124,7 +124,9 @@
                 {{ toInqDateOnly((row as InqRow).createDt) }}
               </template>
               <template #cell-statusNm="{ row }">
+                <!-- 사용하지 않는 처리상태 코드는 이름이 비어 오므로 배지를 그리지 않는다 -->
                 <UiBadge
+                  v-if="(row as InqRow).statusNm"
                   :variant="getInqStatusVariant(getStatusFlag((row as InqRow).statusCd))"
                   size="sm"
                 >
@@ -167,27 +169,16 @@
     <InqDetailPanel
       :is-open="isDetailOpen"
       :inq="selectedInq"
-      :target-comment-id="targetCommentId"
       :files="inqFiles"
       :answers="orderedAnswers"
-      :composer="composer"
       :is-masked="isMasked"
       :status-flag="getStatusFlag(selectedInq?.statusCd)"
-      :max-depth="ansrMaxDepth"
       :can-edit="canEditInq"
-      :can-reply="canReply"
-      :can-edit-ansr="canEditAnsr"
       :fetch-preview="fetchInqFilePreview"
-      @close="targetCommentId = undefined; onCloseInqDetail()"
+      @close="onCloseInqDetail()"
       @edit="onEditInq"
       @delete="onDeleteInq"
       @download-file="onDownloadInqFile"
-      @start-reply="onStartReply"
-      @start-edit="onStartEditAnsr"
-      @delete-ansr="onDeleteAnsr"
-      @update:composer-text="onChangeComposerText"
-      @save-composer="saveAndScrollToComment"
-      @cancel-composer="onCancelComposer"
     />
   </div>
 </template>
@@ -228,11 +219,8 @@ const {
   selectedInq,
   inqFiles,
   orderedAnswers,
-  composer,
   isMasked,
   canEditInq,
-  canReply,
-  canEditAnsr,
   isFormOpen,
   inqForm,
   formFiles,
@@ -244,16 +232,9 @@ const {
   getInqOrderLabel,
   getStatusFlag,
   pageSize,
-  ansrMaxDepth,
   onOpenInqDetail,
   onCloseInqDetail,
   onDeleteInq,
-  onStartReply,
-  onStartEditAnsr,
-  onChangeComposerText,
-  onCancelComposer,
-  onSaveComposer,
-  onDeleteAnsr,
   onDownloadInqFile,
   fetchInqFilePreview,
   onRegisterInq,
@@ -285,20 +266,12 @@ watch([searchCatCd, searchStatusCd], () => {
 // 알림에서 넘어온 refId(문의 ID)가 있으면 해당 문의 상세를 바로 연다
 const route = useRoute()
 const router = useRouter()
-const targetCommentId = ref<string>()
-const saveAndScrollToComment = async () => {
-  targetCommentId.value = undefined
-  const ansrId = await onSaveComposer()
-  if (ansrId) targetCommentId.value = ansrId
-}
 const openInqByRefId = async () => {
-  const { refId, commentId, ...query } = route.query
+  const { refId, ...query } = route.query
+  delete query.commentId
   if (typeof refId !== 'string' || !refId) return
   await router.replace({ query })
   await onOpenInqDetail({ inqId: refId })
-  targetCommentId.value = selectedInq.value?.inqId === refId && typeof commentId === 'string'
-    ? commentId
-    : undefined
 }
 
 // 이미 이 화면에 있을 때 알림을 눌러도 상세가 열리도록 쿼리 변경을 감시

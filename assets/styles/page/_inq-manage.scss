@@ -4,11 +4,47 @@
 // 여기에는 관리 화면만의 처리상태 영역을 둔다
 // 상세 스크롤은 문의하기(InqDetailPanel)와 같이 드로어 전체가 한 번에 스크롤된다 (상하 분할 스크롤 없음)
 .inq-manage-detail-panel {
+  flex: 1 0 auto;
+
+  .inq-answer-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+
+    .inq-answer-entry {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &:not(:has(.inq-answer-inline-editor)) .inq-answer-entry:last-child,
+    .inq-answer-entry:has(.inq-answer-inline-editor) {
+      flex: 1 0 auto;
+    }
+
+    :is(.inq-answer-inline-editor, .inq-answer-editor),
+    :is(.inq-answer-inline-editor, .inq-answer-editor) .inq-mention-anchor {
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
+    }
+
+    :is(.inq-answer-inline-editor, .inq-answer-editor) .inq-composer-text {
+      flex: 1 0 auto;
+      font-weight: normal;
+    }
+
+    .inq-answer-entry .modal-side-footer {
+      margin-top: auto;
+      padding-top: $spacing-sm;
+    }
+  }
+
   .inq-status-row {
     display: flex;
     align-items: center;
     gap: $spacing-sm;
     flex-shrink: 0;
+    padding: $spacing-sm $spacing-md 0;
 
     .url-reg-label {
       white-space: nowrap;

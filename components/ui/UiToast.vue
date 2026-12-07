@@ -202,6 +202,8 @@ const { toastList } = useToastState()
   @include typo($body-medium);
   color: $color-text-heading;
   word-break: keep-all;
+  // 메시지 안의 \n을 줄바꿈으로 보여준다
+  white-space: pre-line;
 }
 
 .ui-toast-close {

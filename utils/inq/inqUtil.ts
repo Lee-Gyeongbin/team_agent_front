@@ -1,6 +1,6 @@
 import { marked } from 'marked'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
-import type { InqAnsr, InqCodeItem, InqResponse, InqRow } from '~/types/inq'
+import type { InqCodeItem, InqResponse, InqRow } from '~/types/inq'
 import { INQ_STATUS_FLAG_VARIANT } from '~/types/inq'
 
 /** 목록 제목 표시 최대 글자 수 */
@@ -56,21 +56,6 @@ export const toInqDateOnly = (value?: string | null) => String(value ?? '').slic
 /** Error 메시지가 있으면 그대로, 없으면 fallback */
 export const getInqErrorMessage = (error: unknown, fallback: string) =>
   error instanceof Error && error.message ? error.message : fallback
-
-/** 답변 목록을 부모 → 자식 순서의 트리 순서로 정렬 */
-export const orderInqAnswers = (answers: InqAnsr[]): InqAnsr[] => {
-  const out: InqAnsr[] = []
-  const walk = (upAnsrId: string | null) => {
-    answers
-      .filter((a) => (a.upAnsrId ?? null) === upAnsrId)
-      .forEach((a) => {
-        out.push(a)
-        walk(a.ansrId)
-      })
-  }
-  walk(null)
-  return out
-}
 
 /**
  * 글자를 입력하는 키인지 — 글자수 한도에서 keydown 단계에 막기 위함
@@ -175,11 +160,13 @@ export const splitInqMentions = (text: string) => {
   let last = 0
   for (const match of text.matchAll(INQ_MENTION_PATTERN)) {
     const index = match.index ?? 0
-    if (index > last) parts.push({ text: text.slice(last, index).replaceAll(INACTIVE_MENTION_PREFIX, '@'), isMention: false })
+    if (index > last)
+      parts.push({ text: text.slice(last, index).replaceAll(INACTIVE_MENTION_PREFIX, '@'), isMention: false })
     parts.push({ text: match[0], isMention: true })
     last = index + match[0].length
   }
-  if (last < text.length) parts.push({ text: text.slice(last).replaceAll(INACTIVE_MENTION_PREFIX, '@'), isMention: false })
+  if (last < text.length)
+    parts.push({ text: text.slice(last).replaceAll(INACTIVE_MENTION_PREFIX, '@'), isMention: false })
   return parts
 }
 
@@ -273,9 +260,3 @@ export const getTextareaCaretRect = (textarea: HTMLTextAreaElement, index: numbe
   mirror.remove()
   return rect
 }
-
-/** 하위 답글 수 */
-export const countInqDescendants = (answers: InqAnsr[], ansrId: string): number =>
-  answers
-    .filter((a) => a.upAnsrId === ansrId)
-    .reduce((sum, child) => sum + 1 + countInqDescendants(answers, child.ansrId), 0)

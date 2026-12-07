@@ -1,40 +1,44 @@
 <template>
-  <div class="inq-pane-top">
+  <section
+    class="inq-pane-top inq-detail-section"
+    aria-label="문의내역"
+  >
+    <h3 class="inq-section-heading">문의내역</h3>
     <div class="notice-detail-header">
-      <div class="notice-detail-meta flex items-center">
-        <p class="notice-detail-writer">{{ inq.crtrNm }}</p>
-        <span class="notice-detail-divider">|</span>
-        <p class="notice-detail-date">등록일 {{ toInqDateOnly(inq.createDt) }}</p>
+      <h4 class="inq-detail-title">{{ inq.title }}</h4>
+      <div class="notice-detail-flag-group flex items-center">
+        <UiBadge
+          variant="default"
+          size="sm"
+        >
+          {{ inq.catNm }}
+        </UiBadge>
+        <UiBadge
+          v-if="inq.statusNm"
+          :variant="getInqStatusVariant(statusFlag)"
+          size="sm"
+        >
+          {{ inq.statusNm }}
+        </UiBadge>
+        <UiBadge
+          v-if="inq.secretYn === 'Y'"
+          variant="default"
+          size="sm"
+        >
+          비밀글
+        </UiBadge>
       </div>
-    </div>
-
-    <p
-      v-if="!isMasked && inq.agentNm"
-      class="inq-agent-note"
-    >
-      에이전트: {{ inq.agentNm }}
-    </p>
-
-    <div class="notice-detail-flag-group flex items-center">
-      <UiBadge
-        variant="default"
-        size="sm"
+      <p
+        v-if="!isMasked && inq.agentNm"
+        class="notice-detail-meta"
       >
-        {{ inq.catNm }}
-      </UiBadge>
-      <UiBadge
-        :variant="getInqStatusVariant(statusFlag)"
-        size="sm"
-      >
-        {{ inq.statusNm }}
-      </UiBadge>
-      <UiBadge
-        v-if="inq.secretYn === 'Y'"
-        variant="default"
-        size="sm"
-      >
-        비밀글
-      </UiBadge>
+        에이전트: {{ inq.agentNm }}
+      </p>
+      <div class="notice-detail-meta flex items-center">
+        <p class="notice-detail-writer">작성자 | {{ inq.crtrNm }}</p>
+        <span class="notice-detail-divider">·</span>
+        <p class="notice-detail-date">작성일 | {{ inq.createDt }}</p>
+      </div>
     </div>
 
     <p
@@ -48,12 +52,17 @@
         <!-- eslint-disable vue/no-v-html — sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
         <div
           class="notice-content-box inq-rich"
-          @wheel="containDetailBodyWheel"
           v-html="contentHtml"
         />
         <!-- eslint-enable vue/no-v-html -->
       </div>
 
+      <p
+        v-if="files.length"
+        class="inq-sub-title"
+      >
+        첨부파일 {{ files.length }}개
+      </p>
       <ul
         v-if="files.length"
         class="inq-file-list"
@@ -86,6 +95,8 @@
       </ul>
     </template>
 
+    <slot />
+
     <ChatAttachmentPreviewModal
       :is-open="Boolean(previewFile)"
       :file-name="previewFile?.fileNm ?? ''"
@@ -93,7 +104,7 @@
       :fetch-preview="fetchPreviewFile"
       @close="previewFile = null"
     />
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -101,7 +112,7 @@ import { UiBadge, UiIcon } from '@leechanyong/ispark-ui'
 import ChatAttachmentPreviewModal from '~/components/chat/ChatAttachmentPreviewModal.vue'
 import type { InqFile, InqFilePreviewResponse, InqItem } from '~/types/inq'
 import { formatFileSize } from '~/utils/global/byteUtil'
-import { containDetailBodyWheel, getInqStatusVariant, toInqDateOnly } from '~/utils/inq/inqUtil'
+import { getInqStatusVariant } from '~/utils/inq/inqUtil'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
 
 const props = defineProps<{

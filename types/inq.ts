@@ -126,6 +126,9 @@ export interface InqComposer {
   text: string
 }
 
+/** 문의 관리 하단 저장에서 확인에 걸렸을 때 포커스할 칸 — 답변 등록칸 / 처리상태 */
+export type InqManageSaveField = 'answer' | 'status'
+
 /** 공통코드 한 건 — flag 는 서버가 지정하는 처리상태 배지 구분값 */
 export interface InqCodeItem {
   codeId: string
@@ -142,7 +145,7 @@ export interface InqCodeInfoResponse extends InqResponse {
   statusList: InqCodeItem[]
   /** 에이전트 구분의 코드 ID (에이전트 선택을 받는 구분) */
   agentCatCd: string | null
-  /** 답변전 처리상태의 코드 ID (관리자가 직접 고를 수 없음) */
+  /** '문의' 처리상태의 코드 ID — 작성자가 수정·삭제할 수 있는 유일한 상태, 관리자가 직접 고를 수 없음 */
   waitingStatusCd: string | null
   /** 목록 한 페이지 건수 */
   pageSize: number
@@ -150,11 +153,10 @@ export interface InqCodeInfoResponse extends InqResponse {
   ansrMaxDepth: number
 }
 
-/** 처리상태 배지 구분값 → 배지 색 — 구분값이 없거나 WAITING 이면 기본색 */
-export const INQ_STATUS_FLAG_VARIANT: Record<string, 'success' | 'warning' | 'danger'> = {
+/** 처리상태 배지 구분값 → 배지 색 — 문의(WAITING)이거나 구분값이 없으면 기본색 */
+export const INQ_STATUS_FLAG_VARIANT: Record<string, 'success' | 'warning'> = {
   DONE: 'success',
-  PROCESSING: 'warning',
-  REJECTED: 'danger',
+  RECEIVED: 'warning',
 }
 
 /** 목록 컬럼 (문의하기 / 문의하기 관리 공통) */

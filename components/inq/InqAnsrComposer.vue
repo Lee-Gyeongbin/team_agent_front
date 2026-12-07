@@ -27,6 +27,7 @@
         <!-- 멘션 하이라이트 — textarea는 글자 일부에 색을 줄 수 없어, 같은 글자 배치의 배경 레이어를 투명한 textarea 뒤에 깐다 -->
         <div
           v-if="mentionPath"
+          v-show="hasVisibleMentions"
           ref="mentionBackdrop"
           class="inq-mention-backdrop"
           aria-hidden="true"
@@ -46,7 +47,7 @@
           ref="plainTextInput"
           :value="plainTextValue"
           class="inq-composer-text"
-          :class="{ 'has-mention-backdrop': mentionPath }"
+          :class="{ 'has-mention-backdrop': hasVisibleMentions }"
           rows="3"
           :placeholder="placeholder ?? '내용을 입력하세요'"
           :aria-label="title ?? placeholder ?? '내용'"
@@ -103,7 +104,10 @@
         {{ plainTextLength.toLocaleString('ko-KR') }}/{{ MAX_COMMENT_LENGTH.toLocaleString('ko-KR') }}자
       </div>
     </slot>
-    <div class="inq-cmt-actions end">
+    <div
+      v-if="!hideActions"
+      class="inq-cmt-actions end"
+    >
       <UiButton
         v-if="!hideCancel"
         variant="outline"
@@ -147,6 +151,8 @@ const props = defineProps<{
   /** 관리자 답변 신규 등록 입력창 */
   isNew?: boolean
   hideCancel?: boolean
+  /** 취소·저장 버튼 숨김 — 저장을 바깥(패널 하단 등)에서 할 때 */
+  hideActions?: boolean
   disabled?: boolean
   saveDisabled?: boolean
   saveLabel?: string
@@ -266,6 +272,9 @@ const mentionParts = computed(() => {
   const text = preserveInactiveInqMentions(plainTextValue.value, activeMentionStarts.value)
   return splitInqMentions(text.endsWith('\n') ? `${text}${ZERO_WIDTH_SPACE}` : text)
 })
+const hasVisibleMentions = computed(
+  () => Boolean(props.mentionPath) && mentionParts.value.some((part) => part.isMention),
+)
 
 /** 배경 레이어를 textarea와 같은 글자 배치·스크롤 위치로 맞춘다 */
 function syncMentionBackdrop() {
@@ -565,6 +574,13 @@ onBeforeUnmount(() => {
 
   &::placeholder {
     -webkit-text-fill-color: initial;
+  }
+
+  // 크롬은 맞춤법 오류 단어를 하이라이트 층에서 color로 다시 그려 text-fill-color 투명이 풀린다
+  // → 배경 레이어 글자와 겹쳐 그 단어만 굵어 보이므로, 밑줄은 두고 글자만 투명하게 한다
+  &::spelling-error,
+  &::grammar-error {
+    color: transparent;
   }
 }
 

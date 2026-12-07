@@ -131,6 +131,45 @@
   }
 }
 
+// 문의하기 상세 — 문의내역·답변내역 박스가 드로어 아래쪽까지 남은 높이를 채운다 (관리 화면은 `_inq-manage.scss`)
+.inq-detail-panel {
+  flex: 1 0 auto;
+
+  // 둘 다 내용이 절반보다 짧으면 반반, 한쪽 내용이 길면 그쪽은 내용만큼 쓰고 나머지를 다른 쪽이 채운다
+  // 문의내역 박스는 위아래 패딩·테두리만큼 기본 크기가 커지므로 답변내역 박스의 기본 크기를 같은 값으로 맞춘다
+  > .inq-pane-top {
+    flex: 1 0 0;
+  }
+
+  > .inq-answer-section {
+    flex: 1 0 calc(#{$spacing-md * 2} + 2px);
+  }
+
+  // 문의내역 본문은 박스 안 남은 높이를 채운다
+  // 최소 높이(공통 180px)를 낮춰 짧은 글도 박스가 절반을 넘지 않게 하고,
+  // 최대 높이(공통 510px)를 줄여 문의내역 + 답변내역이 드로어 스크롤 없이 한 화면에 보이도록 한다
+  > .inq-pane-top .notice-detail-body {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+
+    > .notice-content-box {
+      flex: 1 0 auto;
+      min-height: 120px;
+      max-height: 380px;
+    }
+  }
+
+  // 답변내역이 없으면 문의내역 박스가 드로어 아래쪽까지 남은 높이를 채운다 (본문 높이 제한도 푼다)
+  &:not(:has(.inq-answer-section)) > .inq-pane-top {
+    flex: 1 0 auto;
+
+    .notice-detail-body > .notice-content-box {
+      max-height: none;
+    }
+  }
+}
+
 .inq-detail-panel,
 .inq-manage-detail-panel,
 .idea-comment-thread {
@@ -360,15 +399,16 @@
     font-size: inherit;
     line-height: inherit;
   }
+}
 
-  // 댓글·답글 속 멘션(@이름(아이디)) — 입력창 하이라이트(InqAnsrComposer)와 같은 옅은 파란 배경
-  .inq-mention {
-    padding: 0 2px;
-    border-radius: 3px;
-    background: #dbe7ff;
-    color: var(--color-primary-dark);
-    font-weight: 700;
-  }
+// 댓글·답글 속 멘션(@이름(아이디)) — 입력창 하이라이트(InqAnsrComposer)와 같은 옅은 파란 배경
+.inq-rich.inq-comment-content .inq-mention,
+.inq-answer-entry > .inq-rich .inq-mention {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #dbe7ff;
+  color: var(--color-primary-dark);
+  font-weight: 700;
 }
 
 // 공용 에디터의 포커스 표시가 테두리 + 바깥 윤곽선으로 이중으로 보이므로 테두리만 남긴다
@@ -377,5 +417,95 @@
 .inq-manage-detail-panel {
   .ui-markdown-editor.is-focused {
     outline: none;
+  }
+}
+
+.inq-detail-panel,
+.inq-manage-detail-panel {
+  .inq-detail-section {
+    min-width: 0;
+    border: 1px solid $color-border;
+    border-radius: $border-radius-base;
+  }
+
+  .inq-pane-top,
+  .inq-answer-entry,
+  .inq-answer-editor {
+    padding: $spacing-md;
+  }
+
+  .inq-section-heading {
+    margin: 0;
+    padding-inline-start: $spacing-sm;
+    border-inline-start: 3px solid var(--color-primary);
+    @include typo($body-medium-bold, $color-text-primary);
+  }
+
+  .inq-detail-title {
+    @include typo($body-xlarge-bold, $color-text-primary);
+    font-size: $font-size-2xl;
+    margin: 0 0 $spacing-sm;
+    overflow-wrap: anywhere;
+  }
+
+  .inq-pane-top .notice-detail-header .notice-detail-meta {
+    margin-top: $spacing-sm;
+    font-size: $font-size-sm;
+  }
+
+  // 답변 작성자·답변일 — 문의내역 작성자·작성일과 같은 글자 크기
+  .inq-answer-entry .notice-detail-header .notice-detail-meta {
+    font-size: $font-size-sm;
+  }
+
+  .inq-answer-heading {
+    margin: $spacing-md $spacing-md 0;
+  }
+
+  .inq-answer-entry .modal-side-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $spacing-sm;
+    margin-top: $spacing-sm;
+  }
+
+  .inq-answer-entry + .inq-answer-entry {
+    border-top: 1px solid $color-border;
+  }
+
+  .inq-answer-inline-editor {
+    margin-top: $spacing-sm;
+  }
+
+  .inq-answer-entry .inq-rich {
+    margin-top: $spacing-md;
+    padding: 0 0 0 $spacing-sm;
+    text-align: left;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+
+    :where(p, div, h1, h2, h3, h4, h5, h6, blockquote, li) {
+      text-align: left !important;
+    }
+  }
+
+
+  .notice-detail-body > .notice-content-box {
+    min-height: 180px;
+  }
+
+  .inq-answer-entry > .inq-rich {
+    min-height: 90px;
+  }
+
+  .notice-content-box {
+    border: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .inq-file-download {
+    margin-inline-start: auto;
   }
 }

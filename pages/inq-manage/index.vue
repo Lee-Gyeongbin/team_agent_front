@@ -9,7 +9,12 @@
           size="md"
           @click="onDownloadInqManageExcel"
         >
-          <template #icon-left><img :src="excelIcon" class="role-excel-icon" alt="" /></template>
+          <template #icon-left
+            ><img
+              :src="excelIcon"
+              class="role-excel-icon"
+              alt=""
+          /></template>
           엑셀다운로드
         </UiButton>
         <p class="total">
@@ -119,7 +124,9 @@
                 {{ toInqDateOnly((row as InqRow).createDt) }}
               </template>
               <template #cell-statusNm="{ row }">
+                <!-- 사용하지 않는 처리상태 코드는 이름이 비어 오므로 배지를 그리지 않는다 -->
                 <UiBadge
+                  v-if="(row as InqRow).statusNm"
                   :variant="getInqStatusVariant(getStatusFlag((row as InqRow).statusCd))"
                   size="sm"
                 >
@@ -145,30 +152,29 @@
     </div>
 
     <InqManageDetailPanel
+      ref="detailPanel"
       :is-open="isDetailOpen"
       :inq="selectedInq"
-      :target-comment-id="targetCommentId"
       :files="inqFiles"
       :answers="orderedAnswers"
       :composer="composer"
+      :answer-draft="answerDraft"
+      :is-saving="isSavingAnswer"
       :status-flag="getStatusFlag(selectedInq?.statusCd)"
-      :max-depth="ansrMaxDepth"
       :status-draft="statusDraft"
       :status-options="adminStatusOptions"
       :can-save-status="canSaveStatus"
-      :is-saving-status="isSavingStatus"
       :has-func="hasFunc"
       :fetch-preview="fetchInqManageFilePreview"
-      @close="targetCommentId = undefined; onCloseInqManageDetail()"
+      @close="onCloseInqManageDetail()"
       @delete="onDeleteInqManage"
       @download-file="onDownloadInqManageFile"
       @update:status-draft="(value) => (statusDraft = value)"
-      @save-status="onSaveInqManageStatus"
-      @start-reply="onStartReply"
+      @update:answer-draft="onChangeAnswerDraft"
+      @save="onSaveDetail"
       @start-edit="onStartEditAnsr"
-      @delete-ansr="onDeleteAnsr"
       @update:composer-text="onChangeComposerText"
-      @save-composer="saveAndScrollToComment"
+      @save-composer="onSaveComposer"
       @cancel-composer="onCancelComposer"
     />
   </div>
@@ -187,7 +193,7 @@ import {
   UiBadge,
   UiEmpty,
 } from '@leechanyong/ispark-ui'
-import type { InqRow } from '~/types/inq'
+import type { InqManageSaveField, InqRow } from '~/types/inq'
 import { inqColumns } from '~/types/inq'
 import { getInqStatusVariant, getInqTitleLabel, toInqDateOnly } from '~/utils/inq/inqUtil'
 
@@ -209,28 +215,27 @@ const {
   inqFiles,
   orderedAnswers,
   composer,
+  answerDraft,
+  isSavingAnswer,
   statusDraft,
   adminStatusOptions,
   canSaveStatus,
-  isSavingStatus,
   hasFunc,
   handleSelectInqManageOptions,
   handleSelectInqManageList,
   getInqManageOrderLabel,
   getStatusFlag,
   pageSize,
-  ansrMaxDepth,
   onDownloadInqManageExcel,
   onOpenInqManageDetail,
   onCloseInqManageDetail,
   onDeleteInqManage,
-  onSaveInqManageStatus,
-  onStartReply,
+  onChangeAnswerDraft,
+  onSaveInqManage,
   onStartEditAnsr,
   onChangeComposerText,
   onCancelComposer,
   onSaveComposer,
-  onDeleteAnsr,
   onDownloadInqManageFile,
   fetchInqManageFilePreview,
 } = useInqManageStore()
@@ -242,6 +247,13 @@ const page = computed({
     handleSelectInqManageList()
   },
 })
+
+// 상세 하단 저장 — 확인에 걸리면 해당 칸(답변 등록칸 / 처리상태)으로 포커스
+const detailPanel = ref<{ focusField: (field: InqManageSaveField) => void } | null>(null)
+const onSaveDetail = async () => {
+  const invalidField = await onSaveInqManage()
+  if (invalidField) detailPanel.value?.focusField(invalidField)
+}
 
 const onSearch = () => {
   currentPage.value = 1
@@ -257,20 +269,12 @@ watch([searchCatCd, searchStatusCd], () => {
 // 알림에서 넘어온 refId(문의 ID)가 있으면 해당 문의 상세를 바로 연다
 const route = useRoute()
 const router = useRouter()
-const targetCommentId = ref<string>()
-const saveAndScrollToComment = async () => {
-  targetCommentId.value = undefined
-  const ansrId = await onSaveComposer()
-  if (ansrId) targetCommentId.value = ansrId
-}
 const openInqByRefId = async () => {
-  const { refId, commentId, ...query } = route.query
+  const { refId, ...query } = route.query
+  delete query.commentId
   if (typeof refId !== 'string' || !refId) return
   await router.replace({ query })
   await onOpenInqManageDetail({ inqId: refId })
-  targetCommentId.value = selectedInq.value?.inqId === refId && typeof commentId === 'string'
-    ? commentId
-    : undefined
 }
 
 // 이미 이 화면에 있을 때 알림을 눌러도 상세가 열리도록 쿼리 변경을 감시
