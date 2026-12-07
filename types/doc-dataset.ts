@@ -20,6 +20,8 @@ export interface DocDataset {
   minChunkSz: number
   chunkAlgoNm: string
   hdrInclNm: string
+  /** 청킹 프로파일 사용 여부. Y = 문서별 프로파일, N = 전환 전(데이터셋 자체 청킹 설정) */
+  chunkProfUseYn: 'Y' | 'N' | ''
 }
 
 // 데이터셋 단건 상세
@@ -45,6 +47,8 @@ export interface DocDatasetDetail {
   singleCellText: string
   llmCd?: string
   chunkOptJson?: string | Record<string, unknown> | null
+  /** 청킹 프로파일 사용 여부. Y = 문서별 프로파일, N = 전환 전(데이터셋 자체 청킹 설정) */
+  chunkProfUseYn: 'Y' | 'N' | ''
 }
 
 export interface CategoryItem {
@@ -114,10 +118,6 @@ export interface DocDatasetSavePayload {
   dsNm: string
   description: string
   version: string
-  chunkAlgoCd: string
-  chunkSize: number
-  chunkOverlap: number
-  minChunkSz: number
   datasetBuildStatusCd: string
   embedModelCd: string
   vectorDbCd: string
@@ -130,8 +130,7 @@ export interface DocDatasetSavePayload {
   singleCellText: string
   promptId: string
   llmCd: string
-  /** CHUNK_OPT_JSON — VO·DB는 문자열로 받고 MySQL JSON 컬럼에 저장 */
-  chunkOptJson?: string
+  // 청킹 값(chunkAlgoCd 등)은 보내지 않는다 — 서버가 기본 청킹 프로파일 또는 기존 값으로 결정 (DatasetServiceImpl.applyChunkSetting)
   docFileIdList: DocFileIdItem[]
   urlIdList: UrlIdItem[]
 }
@@ -147,20 +146,9 @@ export interface DocDatasetForm {
   selectedDocFileIds: string[]
   useUrl: boolean
   selectedUrlIds: string[]
-  // 청킹 옵션
-  chunkAlgorithm: string
-  chunkSize: number | null
-  chunkOverlap: number | null
-  minChunkSize: number | null
-  chunkOptSeparatorsText: string | null
-  chunkOptSeparator: string | null
-  chunkOptParagraphSeparator: string | null
-  chunkOptSentenceSep: string | null
-  chunkOptBufferSize: number | null
-  chunkOptBreakpointPercentileThreshold: number | null
-  chunkOptHtmlTagsText: string | null
-  chunkOptHeaderPathSeparator: string | null
-  chunkOptMinTokens: number | null
+  // 청킹 — 화면에서 고르지 않는다(문서별 청킹 프로파일). 수정 시 전체 재구축 여부만 고른다
+  /** 저장 후 전체 재구축(init) — 전환 전 데이터셋은 이때 청킹 프로파일 방식으로 전환된다 */
+  forceRebuild: boolean
   // 텍스트 전처리 옵션
   useLowercasing: boolean
   useWhitespaceNorm: boolean

@@ -66,6 +66,8 @@ export const useRepositoryApi = () => {
     pageSize?: number
     /** true: URL_ID IS NOT NULL (URL탭 수집 파일), 미전달: URL_ID IS NULL (파일탭) */
     urlIdNotNull?: boolean
+    /** 청킹 프로파일 필터 — 프로파일 ID / 'UNASSIGNED'(미배정) / 'MANUAL'(수동 배정). 미전달 = 전체 */
+    searchChunkProfId?: string
   }) => {
     return post<{ dataList: FileLibraryItem[]; totalCnt: number }>('/repository/selectDocFileLibraryList.do', params)
   }
