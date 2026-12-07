@@ -7,9 +7,13 @@
           <button
             type="button"
             class="meeting-start-modal-close"
+            aria-label="닫기"
             @click="emit('close')"
           >
-            <i class="icon-close size-20" />
+            <UiIcon
+              name="x"
+              size="20"
+            />
           </button>
         </div>
 
@@ -67,21 +71,21 @@
         </div>
 
         <div class="meeting-speaker-modal-footer">
-          <button
-            type="button"
-            class="btn btn-ghost"
+          <UiButton
+            variant="line-secondary"
+            size="md"
             @click="emit('close')"
           >
             닫기
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary"
+          </UiButton>
+          <UiButton
+            variant="primary"
+            size="md"
             :disabled="isSaving"
             @click="onSaveAll"
           >
             {{ isSaving ? '저장 중...' : '저장' }}
-          </button>
+          </UiButton>
         </div>
       </div>
     </div>
@@ -89,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import { UiButton, UiIcon } from '@leechanyong/ispark-ui'
 import { openToast } from '~/composables/useToast'
 import { useMeetingStore } from '~/composables/meeting/useMeetingStore'
 import type { MeetingSpeaker } from '~/types/meeting'

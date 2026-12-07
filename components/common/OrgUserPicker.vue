@@ -39,6 +39,7 @@
         :title="orgTitle"
         :selected-org-id="appliedKeyword ? null : selectedOrgId"
         @select="onSelectOrg"
+        @loaded="onOrgTreeLoaded"
       />
 
       <!-- 직원목록 -->
@@ -46,11 +47,10 @@
         <div class="org-manage-panel-header org-user-picker-panel-header">
           <p class="org-manage-panel-title">
             {{ appliedKeyword ? '검색 결과' : userTitle }}
-            <span
-              v-if="visibleUsers.length > 0"
-              class="org-user-picker-count"
-              >{{ visibleUsers.length }}</span
-            >
+            <!-- 이동 모드: 하이라이트한 인원 (권한관리 사용자 지정 탭과 동일) / 그 외: 목록 인원 -->
+            <span class="org-user-picker-count">{{
+              isTransferMode ? highlightLeftIds.length : visibleUsers.length
+            }}</span>
           </p>
           <button
             v-if="canSelectAll"
@@ -120,11 +120,14 @@
                 />
               </span>
               <span class="org-user-picker-info">
-                <span class="org-user-picker-name">{{ orgUser.userNm }}</span>
+                <span class="org-user-picker-identity">
+                  <span class="org-user-picker-name">{{ orgUser.userNm }}</span>
+                  <span class="org-user-picker-secondary">{{ orgUser.userId }}</span>
+                </span>
                 <span
-                  v-if="orgUser.email"
-                  class="org-user-picker-email"
-                  >{{ orgUser.email }}</span
+                  v-if="getOrgPath(orgUser)"
+                  class="org-user-picker-secondary"
+                  >{{ getOrgPath(orgUser) }}</span
                 >
               </span>
               <span
@@ -235,11 +238,14 @@
                 />
               </span>
               <span class="org-user-picker-info">
-                <span class="org-user-picker-name">{{ selectedUser.userNm }}</span>
+                <span class="org-user-picker-identity">
+                  <span class="org-user-picker-name">{{ selectedUser.userNm }}</span>
+                  <span class="org-user-picker-secondary">{{ selectedUser.userId }}</span>
+                </span>
                 <span
-                  v-if="selectedUser.email"
-                  class="org-user-picker-email"
-                  >{{ selectedUser.email }}</span
+                  v-if="getOrgPath(selectedUser)"
+                  class="org-user-picker-secondary is-wrap"
+                  >{{ getOrgPath(selectedUser) }}</span
                 >
               </span>
               <button
@@ -264,12 +270,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { UiButton, UiEmpty, UiIcon, UiInput, UiLoading } from '@leechanyong/ispark-ui'
 import OrgTreePanel from '~/components/common/OrgTreePanel.vue'
 import { useAuth } from '~/composables/com/useAuth'
 import { useOrgUserPicker } from '~/composables/com/useOrgUserPicker'
-import type { OrgUserItem, OrgUserPickerSearchScope, OrgUserPickerUser } from '~/types/org-manage'
+import type { OrgTreeItem, OrgUserItem, OrgUserPickerSearchScope, OrgUserPickerUser } from '~/types/org-manage'
+import { buildOrgPathMap } from '~/utils/global/orgTreeUtil'
 
 /**
  * 공통 사용자 조회 — [인사조직 | 직원목록 | 선택됨] + 검색.
@@ -315,7 +322,7 @@ const props = withDefaults(
     orgTitle: '인사조직',
     userTitle: '직원목록',
     selectedTitle: '선택됨',
-    searchPlaceholder: '이름으로 검색 (Enter)',
+    searchPlaceholder: '이름 또는 아이디로 검색 (Enter)',
     selectedEmptyTitle: '직원목록에서 선택하세요.',
   },
 )
@@ -330,12 +337,22 @@ const {
   orgUsers,
   isOrgUserLoading,
   orgUserErrorMessage,
-  allUsers,
-  isAllUserLoading,
-  allUserErrorMessage,
+  searchUsers,
+  isSearchLoading,
+  searchErrorMessage,
   handleSelectOrg,
-  handleLoadAllUsers,
+  handleSearchUsers,
 } = useOrgUserPicker()
+
+/** orgId → 조직 경로 — 조직도(OrgTreePanel)가 로드되면 채운다 */
+const orgPaths = shallowRef(new Map<string, string>())
+
+const onOrgTreeLoaded = (nodes: OrgTreeItem[]): void => {
+  orgPaths.value = buildOrgPathMap(nodes)
+}
+
+/** 조직 경로 — 사용처가 넘긴 초기 선택값처럼 orgId 가 없으면 빈 문자열 (행을 그리지 않음) */
+const getOrgPath = ({ orgId }: OrgUserPickerUser): string => (orgId && orgPaths.value.get(orgId)) || ''
 
 /** 검색창 입력값 */
 const searchInput = ref('')
@@ -352,22 +369,25 @@ const excludedIds = computed(() => {
   return ids
 })
 
-/** 검색 전 원본 목록 — null 이면 아직 조회 전 */
-const sourceUsers = computed<OrgUserItem[] | null>(() => (isAllSearch.value ? allUsers.value : orgUsers.value))
+/** 원본 목록 — null 이면 아직 조회 전. 전체 검색은 서버가 이미 이름·아이디로 걸러서 준다 */
+const sourceUsers = computed<OrgUserItem[] | null>(() => (isAllSearch.value ? searchUsers.value : orgUsers.value))
 
 const visibleUsers = computed<OrgUserItem[]>(() => {
-  const keyword = appliedKeyword.value.toLowerCase()
+  // 조직 범위 검색만 화면에서 거른다 — 서버 검색과 같이 이름·아이디 기준
+  const keyword = isAllSearch.value ? '' : appliedKeyword.value.toLowerCase()
   return (sourceUsers.value || []).filter((orgUser) => {
     if (excludedIds.value.has(String(orgUser.userId || '').trim())) return false
     if (!keyword) return true
-    return String(orgUser.userNm || '')
-      .toLowerCase()
-      .includes(keyword)
+    return [orgUser.userNm, orgUser.userId].some((value) =>
+      String(value || '')
+        .toLowerCase()
+        .includes(keyword),
+    )
   })
 })
 
-const isListLoading = computed(() => (isAllSearch.value ? isAllUserLoading.value : isOrgUserLoading.value))
-const listErrorMessage = computed(() => (isAllSearch.value ? allUserErrorMessage.value : orgUserErrorMessage.value))
+const isListLoading = computed(() => (isAllSearch.value ? isSearchLoading.value : isOrgUserLoading.value))
+const listErrorMessage = computed(() => (isAllSearch.value ? searchErrorMessage.value : orgUserErrorMessage.value))
 
 const emptyUserTitle = computed(() => {
   if (appliedKeyword.value) return '검색 결과가 없습니다.'
@@ -433,12 +453,12 @@ const onSelectOrg = (orgId: string): void => {
 const onSearch = (): void => {
   appliedKeyword.value = searchInput.value.trim()
   highlightLeftIds.value = []
-  if (isAllSearch.value) void handleLoadAllUsers()
+  if (isAllSearch.value) void handleSearchUsers(appliedKeyword.value)
 }
 
 const onRetryList = (): void => {
   if (isAllSearch.value) {
-    void handleLoadAllUsers()
+    void handleSearchUsers(appliedKeyword.value)
     return
   }
   if (selectedOrgId.value) void handleSelectOrg(selectedOrgId.value, props.includeSubOrg)
@@ -569,12 +589,29 @@ const onClearSelected = (): void => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: $spacing-sm;
+  gap: 12px;
+
+  // 권한관리 사용자 지정 탭(.ur-mid-btn)과 같은 40px 정사각 버튼
+  :deep(.ui-button) {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
 }
 
+// 개수 배지 (권한관리 .ur-count 와 동일한 모양)
 .org-user-picker-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   margin-left: 4px;
-  color: var(--color-primary);
+  border-radius: 9px;
+  background: var(--color-primary);
+  @include typo($body-xsmall-bold);
+  color: #fff; // 흰색 토큰 없음 — 기존 코드(_role-manage .ur-count)와 동일
 }
 
 .org-user-picker-link {
@@ -607,6 +644,13 @@ const onClearSelected = (): void => {
   .ui-empty {
     margin: auto;
     padding: $spacing-lg 0;
+  }
+
+  // ispark UiEmpty 기본 제목(16px bold)은 좁은 패널에서 과하다 — 권한관리 빈 상태(.ur-state-text)와 같은 14px 보조 텍스트로
+  :deep(.ui-empty-title) {
+    @include typo($body-medium);
+    color: $color-text-disabled;
+    text-align: center;
   }
 }
 
@@ -665,11 +709,7 @@ const onClearSelected = (): void => {
   // 이미 선택 목록에 들어간 직원 — 흐리게, 하이라이트 불가
   &.is-assigned {
     cursor: default;
-
-    .org-user-picker-name,
-    .org-user-picker-email {
-      color: $color-text-muted;
-    }
+    opacity: 0.55;
 
     &:hover {
       background: transparent;
@@ -714,16 +754,34 @@ const onClearSelected = (): void => {
   flex: 1;
   min-width: 0;
 
+  // 이름 + 아이디 한 줄
+  .org-user-picker-identity {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
   .org-user-picker-name {
-    @include typo($body-small);
+    flex-shrink: 0;
+    max-width: 100%;
+    @include typo($body-medium);
     color: $color-text-primary;
     @include ellipsis(1);
   }
 
-  .org-user-picker-email {
-    @include typo($body-xsmall);
-    color: $color-text-muted;
+  // 아이디·조직경로
+  .org-user-picker-secondary {
+    min-width: 0;
+    @include typo($body-small);
+    color: $color-text-disabled;
     @include ellipsis(1);
+
+    // 선택됨 목록의 조직경로는 줄바꿈해서 전부 보여준다
+    &.is-wrap {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 }
 
