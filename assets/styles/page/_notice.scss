@@ -47,10 +47,14 @@
     gap: inherit;
   }
 
+  // 게시판 목록(공지사항·아이디어·문의하기·문의하기 관리) — 목록 박스는 화면 아래까지 채우고,
+  // 페이지네이션은 행 수와 관계없이 항상 목록 박스 맨 아래에 둔다
+  // 표는 항상 15행 높이를 확보해 표 안에서는 스크롤하지 않는다 (화면이 낮으면 페이지가 스크롤된다)
   .notice-list-panel {
     display: flex;
     flex-direction: column;
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-height: 0;
     border: 1px solid $color-border;
     border-radius: $border-radius-base;
     background: #fff;
@@ -58,18 +62,56 @@
   }
 
   .notice-content {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-height: 0;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    // 빈 상태 안내는 목록 박스 가로·세로 중앙
+    > .ui-empty {
+      flex: 1 1 auto;
+      min-height: 0;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  // 최소 높이는 아래 .notice-table-wrap(thead 42px + 15행 × 42px)
+  .notice-table-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notice-table-wrap > .ui-table-shell,
+  .notice-table-wrap .ui-table-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .notice-table-wrap > .ui-table-shell {
+    display: flex;
+    flex-direction: column;
   }
 
   .notice-table-stack {
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     width: 100%;
-    padding-bottom: $spacing-md;
+    // 1868×891 화면에서도 15행 목록이 스크롤 없이 들어가도록 16px → 12px
+    padding-bottom: 12px;
   }
 
-  // UiTable md: thead 42px + data 15행×42px — 페이지네이션 세로 위치 고정
+  // 게시판(공지사항·아이디어·문의하기·문의하기 관리) 표 행 높이 42px로 통일 (UiTable 기본 44px)
+  .notice-table-wrap .ui-table thead th,
+  .notice-table-wrap .ui-table tbody td {
+    height: 42px;
+  }
+
+  // thead 42px + data 15행×42px — 행 수가 적은 마지막 페이지도 페이지네이션 세로 위치 고정
   .notice-table-wrap {
     width: 100%;
     min-height: calc(42px + 15 * 42px);

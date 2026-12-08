@@ -44,7 +44,8 @@
     align-items: center;
     gap: $spacing-sm;
     flex-shrink: 0;
-    padding: $spacing-sm $spacing-md 0;
+    // 좌우 여백 없이 위아래 문의내역·답변내역 박스와 같은 가로폭
+    padding: $spacing-sm 0 0;
 
     .url-reg-label {
       white-space: nowrap;

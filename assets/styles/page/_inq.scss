@@ -36,26 +36,15 @@
   }
 }
 
-// 목록이 비었을 때 — 패널이 남은 높이를 모두 쓰고 빈 상태 안내를 가로·세로 중앙에 둔다 (문의하기·문의하기 관리 공통)
+// 목록 제목 — 좁은 화면에서 줄바꿈되어 행 높이가 달라지지 않도록 말줄임 (아이디어 목록과 동일)
 .inq-index,
 .inq-manage-index {
-  .notice-list-panel:has(.ui-empty) {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  .notice-content:has(> .ui-empty) {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-
-    > .ui-empty {
-      flex: 1;
-      align-items: center;
-      justify-content: center;
-    }
+  .notice-title-btn .notice-title-text {
+    @include ellipsis(1);
   }
 }
+
+// 목록 화면 높이 채움·빈 상태는 `_notice.scss`의 아이디어·문의하기 공통 규칙에 있다
 
 // 문의하기(`pages/inq`) — 목록은 notice 스타일을 재사용하고 상세·등록 패널만 추가
 // 상세 패널의 본문·첨부·답변 스타일은 문의하기 관리(`.inq-manage-detail-panel`)도 함께 쓴다

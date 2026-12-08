@@ -4,10 +4,6 @@
 // 아이디어 페이지(`pages/idea/index.vue`) — 목록·상세 구조는 공지사항(_notice.scss)의 notice-* 클래스를 그대로 사용
 // 여기에는 아이디어 전용 요소만 둔다. (값은 게시판 목업 v0.22 기준)
 .idea-index {
-  .idea-empty {
-    min-height: calc(42px + 15 * 42px);
-  }
-
   // 표가 넘칠 때 제목 등은 말줄임
   .notice-title-btn .notice-title-text {
     @include ellipsis(1);
