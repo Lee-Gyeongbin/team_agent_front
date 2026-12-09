@@ -321,12 +321,16 @@
     gap: $spacing-sm;
   }
 
-  // 추천 버튼(26px)이 작성자 줄(18px)보다 높아 줄 간격이 벌어지므로, 위아래를 겹쳐 줄 높이에 영향을 주지 않게 한다
-  // 작성자 줄과 가운데를 맞추고, 상자 오른쪽 끝에 가깝게 붙인다
-  .idea-detail-like-button {
-    flex-shrink: 0;
-    margin-block: -4px;
-    margin-inline: auto (-$spacing-sm);
+  // 추천 — 글 최하단 가운데. 위 간격은 상자(.idea-detail-card)의 gap(12px)을 그대로 쓴다
+  .idea-detail-like-row {
+    display: flex;
+    justify-content: center;
+  }
+
+  // ispark .ui-button[data-v] 특이도를 넘도록 부모·클래스를 늘린다
+  .idea-detail-like-row .idea-detail-like-button.ui-button {
+    min-width: 96px;
+    gap: 6px;
   }
 
   // 읽기 전용 첨부 목록

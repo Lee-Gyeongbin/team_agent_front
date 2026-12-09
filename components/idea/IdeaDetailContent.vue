@@ -2,7 +2,9 @@
   <!-- 제목·작성 정보·본문·첨부를 한 상자로 묶는다 -->
   <div class="idea-detail-card">
     <div class="notice-detail-header">
+      <!-- 제목 뒤에 아이디어 유형 배지 -->
       <div class="idea-detail-title-row">
+        <h4 class="notice-detail-title">{{ idea.title }}</h4>
         <UiBadge
           class="idea-detail-type-badge"
           variant="default"
@@ -10,7 +12,6 @@
         >
           {{ idea.ideaTypeNm }}
         </UiBadge>
-        <h4 class="notice-detail-title">{{ idea.title }}</h4>
       </div>
       <!-- 문의하기 상세와 같이 제목과 작성자 줄 사이에 둔다 -->
       <p
@@ -28,21 +29,6 @@
           />
           <p class="notice-detail-date"><span class="detail-meta-label">작성일</span> {{ idea.createDt }}</p>
         </div>
-        <UiButton
-          class="idea-detail-like-button"
-          :variant="idea.likedYn === 'Y' ? 'primary' : 'outline'"
-          size="xs"
-          :aria-pressed="idea.likedYn === 'Y'"
-          @click="$emit('like')"
-        >
-          <template #icon-left>
-            <UiIcon
-              name="thumbs-up"
-              size="16"
-            />
-          </template>
-          추천 {{ idea.likeCnt }}
-        </UiButton>
       </div>
     </div>
 
@@ -62,6 +48,25 @@
       :file-list="idea.fileList"
       @preview="openPreview"
     />
+
+    <!-- 추천 — 글(본문·첨부) 최하단 가운데 -->
+    <div class="idea-detail-like-row">
+      <UiButton
+        class="idea-detail-like-button"
+        :variant="idea.likedYn === 'Y' ? 'primary' : 'outline'"
+        size="lg"
+        :aria-pressed="idea.likedYn === 'Y'"
+        @click="$emit('like')"
+      >
+        <template #icon-left>
+          <UiIcon
+            name="thumbs-up"
+            size="16"
+          />
+        </template>
+        추천 {{ idea.likeCnt }}
+      </UiButton>
+    </div>
   </div>
 
   <ChatAttachmentPreviewModal
