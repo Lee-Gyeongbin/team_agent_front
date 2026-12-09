@@ -110,7 +110,7 @@
   }
 }
 
-// 상세 박스 소제목 (문의내역·답변내용·아이디어 내용) — 왼쪽 테마색 세로줄
+// 상세 박스 소제목 (관리자 답변) — 왼쪽 테마색 세로줄
 .inq-detail-panel,
 .inq-manage-detail-panel,
 .idea-detail-panel {
@@ -138,17 +138,17 @@
   flex: 1 1 0;
   min-height: 0;
 
-  // 문의내역 60% · 관리자 답변 40% — 글 길이와 관계없이 경계가 같은 자리에 오고, 넘치는 내용은 각 박스 안에서 스크롤
+  // 문의내역 50% · 관리자 답변 50% — 글 길이와 관계없이 경계가 같은 자리에 오고, 넘치는 내용은 각 박스 안에서 스크롤
   // 창이 작아도 너무 줄지 않게 최소 높이를 둔다 (모자라면 드로어가 스크롤)
   > .inq-pane-top {
-    flex: 3 1 0;
+    flex: 1 1 0;
     min-height: 200px;
   }
 
-  // 문의내역 박스에만 있는 안쪽 여백·테두리(34px)를 3:2로 맞춰 정확히 60:40이 되게 기본 크기를 준다
+  // 문의내역 박스에만 있는 안쪽 여백·테두리(34px)만큼 기본 크기를 줘 정확히 50:50이 되게 한다
   > .inq-answer-section {
-    flex: 2 1 calc((#{$spacing-md * 2} + 2px) * 2 / 3 - 2px);
-    min-height: 160px;
+    flex: 1 1 calc(#{$spacing-md * 2} + 2px);
+    min-height: 200px;
     overflow-y: auto;
     @include custom-scrollbar;
   }

@@ -37,20 +37,21 @@
       v-if="inq && canEdit"
       #footer
     >
+      <!-- 문의하기 관리와 같은 순서 — 삭제 · 수정 -->
       <div class="modal-side-footer">
-        <UiButton
-          variant="line-secondary"
-          size="md"
-          @click="$emit('edit')"
-        >
-          수정
-        </UiButton>
         <UiButton
           variant="danger-line"
           size="md"
           @click="$emit('delete')"
         >
           삭제
+        </UiButton>
+        <UiButton
+          variant="line-secondary"
+          size="md"
+          @click="$emit('edit')"
+        >
+          수정
         </UiButton>
       </div>
     </template>

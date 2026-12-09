@@ -58,17 +58,18 @@
       v-if="inq && hasFunc"
       #footer
     >
+      <!-- 버튼 순서는 다른 화면과 같이 주 액션(저장)이 맨 오른쪽 — 평소: 삭제 → 수정 (처리상태 변경·새 답변 시 저장 추가) / 답변 수정 중: 취소 → 저장 -->
       <div class="modal-side-footer">
+        <UiButton
+          v-if="!composer"
+          variant="danger-line"
+          size="md"
+          @click="$emit('delete')"
+        >
+          삭제
+        </UiButton>
         <!-- 답변 수정 중 — 수정한 답변을 취소·저장한다 -->
         <template v-if="composer">
-          <UiButton
-            variant="primary"
-            size="md"
-            :disabled="isSaving || !composer.text.trim()"
-            @click="$emit('save-composer')"
-          >
-            저장
-          </UiButton>
           <UiButton
             variant="outline"
             size="md"
@@ -77,34 +78,38 @@
           >
             취소
           </UiButton>
+          <UiButton
+            variant="primary"
+            size="md"
+            :disabled="isSaving || !composer.text.trim()"
+            @click="$emit('save-composer')"
+          >
+            저장
+          </UiButton>
         </template>
-        <!-- 답변 등록창의 관리자 답변(없으면 고른 처리상태)을 저장한다 — 답변완료 문의는 등록칸이 없어 처리상태만 저장한다 -->
-        <UiButton
-          v-else
-          variant="primary"
-          size="md"
-          :disabled="isSaving || (!answerDraft.trim() && !statusDraft)"
-          @click="$emit('save')"
-        >
-          저장
-        </UiButton>
-        <!-- 관리자 답변 수정 — 답변이 여러 개면 가장 최근 답변을 고친다 -->
-        <UiButton
-          v-if="editTarget && !composer"
-          variant="outline"
-          size="md"
-          :disabled="isSaving"
-          @click="$emit('start-edit', editTarget)"
-        >
-          수정
-        </UiButton>
-        <UiButton
-          variant="danger-line"
-          size="md"
-          @click="$emit('delete')"
-        >
-          삭제
-        </UiButton>
+        <template v-else>
+          <!-- 관리자 답변 수정 — 답변이 여러 개면 가장 최근 답변을 고친다 -->
+          <UiButton
+            v-if="editTarget"
+            variant="outline"
+            size="md"
+            :disabled="isSaving"
+            @click="$emit('start-edit', editTarget)"
+          >
+            수정
+          </UiButton>
+          <!-- 답변 등록창의 관리자 답변(없으면 고른 처리상태)을 저장한다 — 답변완료 문의는 등록칸이 없어 처리상태만 저장한다 -->
+          <!-- 답변이 이미 있으면 평소엔 삭제 · 수정만 두고, 처리상태를 바꿨을 때만 저장을 보인다 -->
+          <UiButton
+            v-if="!editTarget || (statusDraft && statusDraft !== inq.statusCd)"
+            variant="primary"
+            size="md"
+            :disabled="isSaving || (!answerDraft.trim() && !statusDraft)"
+            @click="$emit('save')"
+          >
+            저장
+          </UiButton>
+        </template>
       </div>
     </template>
   </UiDrawer>
