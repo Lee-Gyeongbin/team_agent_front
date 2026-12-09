@@ -45,11 +45,18 @@
         id="idea-comment-dock"
         class="board-comment-dock"
       />
-      <!-- 수정은 작성자 본인만, 삭제는 본인 또는 관리자 -->
+      <!-- 수정은 작성자 본인만, 삭제는 본인 또는 관리자 — 문의하기와 같은 순서(삭제 · 수정) -->
       <div
         v-if="isMine || isAdmin"
         class="modal-side-footer"
       >
+        <UiButton
+          variant="danger-line"
+          size="md"
+          @click="$emit('delete')"
+        >
+          삭제
+        </UiButton>
         <UiButton
           v-if="isMine"
           variant="line-secondary"
@@ -57,13 +64,6 @@
           @click="$emit('edit')"
         >
           수정
-        </UiButton>
-        <UiButton
-          variant="danger-line"
-          size="md"
-          @click="$emit('delete')"
-        >
-          삭제
         </UiButton>
       </div>
     </template>
