@@ -31,6 +31,29 @@
   color: $color-error;
 }
 
+// 댓글 ⋯ 메뉴는 body 포털 — popper 래퍼 기본 z-index($z-dropdown)가 드로어($z-side-panel) 아래라 가려진다
+[data-radix-popper-content-wrapper]:has(.idea-comment-menu-content) {
+  z-index: $z-dialog-global !important;
+}
+
+// 수정·삭제 두 항목뿐이라 기본 크기(폭 240px·항목 40px)를 줄인다
+.ui-dropdown-content.idea-comment-menu-content {
+  width: auto;
+  min-width: 88px;
+  padding: $spacing-xs 0;
+
+  .ui-dropdown-item {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 12px;
+
+    .ui-dropdown-item-label {
+      text-align: center;
+    }
+    @include typo($body-small);
+  }
+}
+
 // ===================================
 // 드로어 공통 — 본문이 남는 높이를 채우도록 세로 flex (목업 .mock-drawer-body)
 // UiDrawer는 class를 받지 못하므로 내부 루트 클래스로 body를 찾는다
@@ -113,6 +136,60 @@
 }
 
 .idea-detail-panel {
+  // 본문 높이는 글 길이에 맞춘다 — 짧으면 줄어들고, 길면 max-height까지 늘어난 뒤 내부 스크롤
+  // 글 마지막 줄 아래에는 80px 여백
+  .notice-detail-body > .notice-content-box {
+    min-height: 0;
+    padding-bottom: 80px;
+    border: 0;
+
+    // 마지막 문단 아래 기본 여백은 빼서 정확히 80px만 남긴다
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // 제목·작성 정보·본문·첨부를 감싸는 상자 — 아래 댓글 영역과 구분
+  .idea-detail-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: $spacing-md;
+    border: 1px solid $color-border;
+    border-radius: $border-radius-lg;
+    background: #fff;
+
+    // 작성자 줄 아래 구분선이 상자 좌우 끝까지 닿도록 안쪽 여백만큼 넓힌다
+    > .notice-detail-header {
+      margin-inline: -$spacing-md;
+      padding-inline: $spacing-md;
+    }
+  }
+
+  .notice-detail-header {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+  }
+
+  .idea-detail-title-row {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  .idea-detail-type-badge {
+    flex-shrink: 0;
+  }
+
+  .notice-detail-title {
+    @include typo($body-xlarge-bold, $color-text-primary);
+    font-size: $font-size-2xl;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   flex: 1;
   min-height: 0;
 
@@ -120,16 +197,110 @@
     flex-shrink: 0;
   }
 
+  // 댓글 없음·불러오는 중·오류 안내 — "댓글" 소제목 글자 시작 위치(막대 3px + 간격)에 맞춘다
+  .idea-comment-note {
+    padding-inline-start: calc(3px + #{$spacing-sm});
+  }
+
   .idea-comment-thread {
+    --idea-comment-avatar-size: 28px;
     padding-bottom: 24px;
 
+    .idea-comment-body,
+    .inq-cmt-more {
+      margin-inline-start: calc(var(--idea-comment-avatar-size) + #{$spacing-sm});
+    }
+
+    .inq-cmt-head .inq-cmt-date {
+      @include typo($body-small, $color-text-secondary);
+    }
+
+    .idea-comment-menu,
+    // 답글 달기는 댓글이 여러 줄이어도 마지막 줄 글자선에 맞춘다
+    .idea-comment-reply {
+      flex-shrink: 0;
+      margin-inline-start: auto;
+      align-self: last baseline;
+    }
+
+    .idea-comment-reply {
+      @include typo($body-small, $color-text-secondary);
+      padding: 2px $spacing-xs;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      white-space: nowrap;
+
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+    }
+
+    .idea-comment-body {
+      display: flex;
+      align-items: baseline;
+      gap: $spacing-xs;
+
+      .inq-cmt-to {
+        align-self: baseline;
+        flex-shrink: 0;
+      }
+
+      .inq-comment-content {
+        min-width: 0;
+      }
+    }
+
+    .idea-comment-avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      width: var(--idea-comment-avatar-size);
+      height: var(--idea-comment-avatar-size);
+      // 마이페이지 기본 프로필(.my-page-avatar-icon)과 같은 모양 — 회색 원 + 파란 사람 아이콘
+      border-radius: 50%;
+      overflow: hidden;
+      background: $color-background;
+      color: var(--color-primary);
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
     // 답글 작성 중인 대상 댓글 — 깜빡임 강조(.is-blinking)와 같은 진한 파란 테두리를 작성이 끝날 때까지 유지
+    // 내가 단 댓글·답글 — 옅은 음영으로 구분
+    .inq-cmt.is-mine {
+      background: $color-surface;
+    }
+
     .inq-cmt.is-reply-target {
       box-shadow: inset 0 0 0 2px var(--color-primary);
     }
 
     .inq-rich.inq-comment-content {
       text-align: left;
+    }
+
+    // 답글의 답글 앞 대댓글 표시 — 멘션(.inq-mention)과 같은 글자색·굵기, 하이라이트 배경은 없음
+    // 누르면 상위 댓글로 이동 — .inq-cmt-to 버튼과 같이 포인터·밑줄로 안내
+    .idea-comment-reply-marker {
+      color: var(--color-primary-dark);
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 
@@ -138,13 +309,25 @@
     flex: 0 0 auto;
   }
 
-  .idea-detail-agent {
-    @include typo($body-small, $color-text-secondary);
-    margin: 0;
+
+  // 에이전트·작성자·작성일 — 문의하기 상세(.inq-pane-top)와 같은 글자 크기
+  .notice-detail-header .notice-detail-meta {
+    font-size: $font-size-sm;
   }
 
-  .idea-like-grp {
+  .idea-detail-meta-row {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  // 추천 버튼(26px)이 작성자 줄(18px)보다 높아 줄 간격이 벌어지므로, 위아래를 겹쳐 줄 높이에 영향을 주지 않게 한다
+  // 작성자 줄과 가운데를 맞추고, 상자 오른쪽 끝에 가깝게 붙인다
+  .idea-detail-like-button {
+    flex-shrink: 0;
+    margin-block: -4px;
+    margin-inline: auto (-$spacing-sm);
   }
 
   // 읽기 전용 첨부 목록

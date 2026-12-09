@@ -8,6 +8,15 @@
     :confirm-before-close="false"
     @update:open="(v) => !v && $emit('close')"
   >
+    <template #header>
+      <DetailDrawerHeader
+        title="문의 상세"
+        :show-nav="Boolean(inq)"
+        :has-prev="hasPrev"
+        :has-next="hasNext"
+        @move="(step) => $emit('move', step)"
+      />
+    </template>
     <div
       v-if="inq"
       ref="panelBody"
@@ -110,6 +119,7 @@ import { UiButton, UiDrawer, UiSelect } from '@leechanyong/ispark-ui'
 import type { InqAnsr, InqComposer, InqFile, InqFilePreviewResponse, InqItem, InqManageSaveField } from '~/types/inq'
 import InqAnswerList from '~/components/inq/InqAnswerList.vue'
 import InqDetailContent from '~/components/inq/InqDetailContent.vue'
+import DetailDrawerHeader from '~/components/common/DetailDrawerHeader.vue'
 
 const props = defineProps<{
   isOpen: boolean
@@ -131,6 +141,9 @@ const props = defineProps<{
   hasFunc: boolean
   /** 첨부파일 미리보기 URL 발급 */
   fetchPreview: (inqFileId: string) => Promise<InqFilePreviewResponse>
+  /** 목록에서 위(이전글)·아래(다음글) 글이 있는지 */
+  hasPrev: boolean
+  hasNext: boolean
 }>()
 
 /** 답변 등록칸 숨김 — 답변완료 문의, 또는 답변이 이미 있는 문의(답변완료 → 접수로 되돌린 경우)는 기존 답변을 수정한다 */
@@ -144,6 +157,7 @@ const mentionPath = computed(() =>
 
 defineEmits<{
   close: []
+  move: [step: -1 | 1]
   delete: []
   'download-file': [file: InqFile]
   'update:statusDraft': [value: string]

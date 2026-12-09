@@ -718,6 +718,11 @@
   @include icon-file-bg('trash-reset');
 }
 
+// 관리자 답변 말풍선 (문의 답변 머리띠) — mask라 글자색(currentColor)을 따른다
+.icon-admin-reply-bubble {
+  @include icon-file-bg('admin-reply-bubble');
+}
+
 // ===================================
 // 대시보드 아이콘
 // ===================================

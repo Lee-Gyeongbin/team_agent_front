@@ -841,6 +841,7 @@ const iconGroups = [
       { class: 'icon-check' },
       { class: 'icon-sliders' },
       { class: 'icon-trash-reset' },
+      { class: 'icon-admin-reply-bubble' },
     ],
   },
 ]

@@ -8,6 +8,15 @@
     :confirm-before-close="false"
     @update:open="(v) => !v && $emit('close')"
   >
+    <template #header>
+      <DetailDrawerHeader
+        title="문의 상세"
+        :show-nav="Boolean(inq)"
+        :has-prev="hasPrev"
+        :has-next="hasNext"
+        @move="(step) => $emit('move', step)"
+      />
+    </template>
     <div
       v-if="inq"
       class="notice-detail-panel inq-detail-panel"
@@ -21,10 +30,10 @@
         @download-file="(file) => $emit('download-file', file)"
       />
 
-      <!-- 답변내역은 답변완료일 때만 보여준다 (답변완료 → 접수로 되돌리면 숨긴다) -->
+      <!-- 관리자 답변 박스는 항상 그리고, 답변 내용은 답변완료일 때만 보여준다 (답변완료 → 접수로 되돌리면 빈 상태) -->
       <InqAnswerList
-        v-if="!isMasked && statusFlag === 'DONE'"
-        :answers="answers"
+        v-if="!isMasked"
+        :answers="statusFlag === 'DONE' ? answers : []"
       />
     </div>
 
@@ -57,6 +66,7 @@ import { UiButton, UiDrawer } from '@leechanyong/ispark-ui'
 import type { InqAnsr, InqFile, InqFilePreviewResponse, InqItem } from '~/types/inq'
 import InqAnswerList from '~/components/inq/InqAnswerList.vue'
 import InqDetailContent from '~/components/inq/InqDetailContent.vue'
+import DetailDrawerHeader from '~/components/common/DetailDrawerHeader.vue'
 
 const props = defineProps<{
   isOpen: boolean
@@ -71,10 +81,14 @@ const props = defineProps<{
   canEdit: boolean
   /** 첨부파일 미리보기 URL 발급 */
   fetchPreview: (inqFileId: string) => Promise<InqFilePreviewResponse>
+  /** 목록에서 위(이전글)·아래(다음글) 글이 있는지 */
+  hasPrev: boolean
+  hasNext: boolean
 }>()
 
 defineEmits<{
   close: []
+  move: [step: -1 | 1]
   edit: []
   delete: []
   'download-file': [file: InqFile]

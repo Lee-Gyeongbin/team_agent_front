@@ -315,3 +315,30 @@
     }
   }
 }
+
+// 상세 작성자·작성일 줄 (아이디어·문의하기·문의하기 관리) — "작성자  홍길동  |  작성일  2026-12-02 11:26"
+// 라벨은 회색, 값은 본문색, 항목 사이는 세로 구분선으로 넓게 띄운다
+.notice-detail-meta.detail-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-xs 12px;
+
+  .notice-detail-writer,
+  .notice-detail-date {
+    margin: 0;
+    color: $color-text-primary;
+  }
+
+  // 뒤 공백 한 칸 + 여백 = 값과 약 8px 간격
+  .detail-meta-label {
+    margin-inline-end: $spacing-xs;
+    color: $color-text-secondary;
+  }
+
+  .detail-meta-divider {
+    width: 1px;
+    height: 12px;
+    background: $color-border;
+  }
+}

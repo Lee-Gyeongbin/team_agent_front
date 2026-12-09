@@ -110,6 +110,18 @@
   }
 }
 
+// 상세 박스 소제목 (문의내역·답변내용·아이디어 내용) — 왼쪽 테마색 세로줄
+.inq-detail-panel,
+.inq-manage-detail-panel,
+.idea-detail-panel {
+  .inq-section-heading {
+    margin: 0;
+    padding-inline-start: $spacing-sm;
+    border-inline-start: 3px solid var(--color-primary);
+    @include typo($body-medium-bold, $color-text-primary);
+  }
+}
+
 // 문의 상세 — 본문·첨부·답변
 .inq-detail-panel,
 .inq-manage-detail-panel {
@@ -122,36 +134,54 @@
 
 // 문의하기 상세 — 문의내역·답변내역 박스가 드로어 아래쪽까지 남은 높이를 채운다 (관리 화면은 `_inq-manage.scss`)
 .inq-detail-panel {
-  flex: 1 0 auto;
+  // 드로어 높이 안에 가둔다 — 답변 박스가 남은 높이를 넘으면 드로어가 아니라 답변 박스 안에서 스크롤
+  flex: 1 1 0;
+  min-height: 0;
 
-  // 둘 다 내용이 절반보다 짧으면 반반, 한쪽 내용이 길면 그쪽은 내용만큼 쓰고 나머지를 다른 쪽이 채운다
-  // 문의내역 박스는 위아래 패딩·테두리만큼 기본 크기가 커지므로 답변내역 박스의 기본 크기를 같은 값으로 맞춘다
+  // 문의내역 60% · 관리자 답변 40% — 글 길이와 관계없이 경계가 같은 자리에 오고, 넘치는 내용은 각 박스 안에서 스크롤
+  // 창이 작아도 너무 줄지 않게 최소 높이를 둔다 (모자라면 드로어가 스크롤)
   > .inq-pane-top {
-    flex: 1 0 0;
+    flex: 3 1 0;
+    min-height: 200px;
   }
 
+  // 문의내역 박스에만 있는 안쪽 여백·테두리(34px)를 3:2로 맞춰 정확히 60:40이 되게 기본 크기를 준다
   > .inq-answer-section {
-    flex: 1 0 calc(#{$spacing-md * 2} + 2px);
+    flex: 2 1 calc((#{$spacing-md * 2} + 2px) * 2 / 3 - 2px);
+    min-height: 160px;
+    overflow-y: auto;
+    @include custom-scrollbar;
   }
 
-  // 문의내역 본문은 박스 안 남은 높이를 채운다
-  // 최소 높이(공통 180px)를 낮춰 짧은 글도 박스가 절반을 넘지 않게 하고,
-  // 최대 높이(공통 510px)를 줄여 문의내역 + 답변내역이 드로어 스크롤 없이 한 화면에 보이도록 한다
+  // 등록된 답변이 없어도 60:40은 그대로 — 안내문구가 답변 박스 가운데에 오도록 박스 높이를 채운다
+  > .inq-answer-section.is-empty {
+    display: flex;
+    flex-direction: column;
+
+    > .inq-answer-entry {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  // 문의내역 본문은 박스 안 남은 높이를 채우고, 넘치면 본문만 스크롤한다 (제목·작성자 줄은 고정)
   > .inq-pane-top .notice-detail-body {
-    flex: 1 0 auto;
+    flex: 1 1 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
 
     > .notice-content-box {
-      flex: 1 0 auto;
-      min-height: 120px;
-      max-height: 380px;
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: none;
     }
   }
 
-  // 답변내역이 없으면 문의내역 박스가 드로어 아래쪽까지 남은 높이를 채운다 (본문 높이 제한도 푼다)
+  // 답변내역이 없으면 문의내역 박스는 늘리지 않고 내용 높이(본문 최소 120px)만큼만 그린다 (본문 높이 제한은 푼다)
   &:not(:has(.inq-answer-section)) > .inq-pane-top {
-    flex: 1 0 auto;
+    flex: 0 0 auto;
 
     .notice-detail-body > .notice-content-box {
       max-height: none;
@@ -423,13 +453,6 @@
     padding: $spacing-md;
   }
 
-  .inq-section-heading {
-    margin: 0;
-    padding-inline-start: $spacing-sm;
-    border-inline-start: 3px solid var(--color-primary);
-    @include typo($body-medium-bold, $color-text-primary);
-  }
-
   .inq-detail-title {
     @include typo($body-xlarge-bold, $color-text-primary);
     font-size: $font-size-2xl;
@@ -442,13 +465,45 @@
     font-size: $font-size-sm;
   }
 
+  // 작성자 줄 아래 구분선이 박스 좌우 끝까지 닿도록 안쪽 여백만큼 넓힌다 (아이디어 상세와 동일) — 문의내역·답변내역
+  .inq-pane-top > .notice-detail-header,
+  .inq-answer-entry > .notice-detail-header {
+    margin-inline: -$spacing-md;
+    padding-inline: $spacing-md;
+  }
+
   // 답변 작성자·답변일 — 문의내역 작성자·작성일과 같은 글자 크기
   .inq-answer-entry .notice-detail-header .notice-detail-meta {
     font-size: $font-size-sm;
   }
 
-  .inq-answer-heading {
-    margin: $spacing-md $spacing-md 0;
+  // 답변 머리띠 — 박스 위쪽·좌우 끝까지 옅은 테마색으로 채우고, 아래 구분선 대신 배경으로 본문과 나눈다
+  .inq-answer-entry > .inq-answer-head {
+    margin-top: -$spacing-md;
+    padding-block: 12px;
+    border-bottom: 0;
+    background: color-mix(in srgb, var(--color-primary) 7%, #fff);
+
+    .notice-detail-meta {
+      margin-top: $spacing-xs;
+    }
+  }
+
+  // 첫 답변 머리띠는 박스 둥근 모서리를 따라간다 (테두리 1px 안쪽)
+  .inq-answer-entry:first-of-type > .inq-answer-head {
+    border-start-start-radius: calc(#{$border-radius-base} - 1px);
+    border-start-end-radius: calc(#{$border-radius-base} - 1px);
+  }
+
+  .inq-answer-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    @include typo($body-xlarge-bold, $color-text-primary);
+
+    .icon-admin-reply-bubble {
+      color: var(--color-primary);
+    }
   }
 
   .inq-answer-entry .modal-side-footer {
@@ -485,7 +540,17 @@
   }
 
   .inq-answer-entry > .inq-rich {
-    min-height: 90px;
+    min-height: 60px;
+  }
+
+  // 답변 미등록 안내 — 머리띠 아래 남은 영역 가운데에, 기본 빈 상태(12px)보다 한 단계 크게
+  .inq-answer-empty {
+    flex: 1 0 auto;
+    padding: $spacing-md 0 0;
+
+    .ui-empty-title {
+      @include typo($body-medium);
+    }
   }
 
   .notice-content-box {

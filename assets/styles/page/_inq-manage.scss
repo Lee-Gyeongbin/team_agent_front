@@ -1,15 +1,44 @@
 @use '../utils/variables' as *;
+@use '../utils/mixins' as *;
 
 // 문의하기 관리(`pages/inq-manage`) — 상세 패널 본문·답변 스타일은 `_inq.scss`의 `.inq-manage-detail-panel` 공용 규칙을 쓰고,
 // 여기에는 관리 화면만의 처리상태 영역을 둔다
-// 상세 스크롤은 문의하기(InqDetailPanel)와 같이 드로어 전체가 한 번에 스크롤된다 (상하 분할 스크롤 없음)
+// 문의내역 60% · 관리자 답변 40% (처리상태 줄을 뺀 높이 기준) — 문의하기 상세와 같이 각 박스 안에서 스크롤
 .inq-manage-detail-panel {
-  flex: 1 0 auto;
+  // 드로어 높이 안에 가둔다
+  flex: 1 1 0;
+  min-height: 0;
+
+  > .inq-pane-top {
+    flex: 3 1 0;
+    min-height: 200px;
+
+    // 문의내역 본문은 박스 안 남은 높이를 채우고, 넘치면 본문만 스크롤한다 (제목·작성자 줄은 고정)
+    .notice-detail-body {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+
+      > .notice-content-box {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+      }
+    }
+  }
+
+  // 문의내역 박스에만 있는 안쪽 여백·테두리(34px)를 3:2로 맞춰 정확히 60:40이 되게 기본 크기를 준다
+  > .inq-answer-section {
+    flex: 2 1 calc((#{$spacing-md * 2} + 2px) * 2 / 3 - 2px);
+    min-height: 160px;
+    overflow-y: auto;
+    @include custom-scrollbar;
+  }
 
   .inq-answer-section {
     display: flex;
     flex-direction: column;
-    flex: 1 0 auto;
 
     .inq-answer-entry {
       display: flex;

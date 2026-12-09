@@ -166,6 +166,9 @@
       :can-save-status="canSaveStatus"
       :has-func="hasFunc"
       :fetch-preview="fetchInqManageFilePreview"
+      :has-prev="hasPrevInq"
+      :has-next="hasNextInq"
+      @move="onMoveInq"
       @close="onCloseInqManageDetail()"
       @delete="onDeleteInqManage"
       @download-file="onDownloadInqManageFile"
@@ -238,6 +241,9 @@ const {
   onSaveComposer,
   onDownloadInqManageFile,
   fetchInqManageFilePreview,
+  hasPrevInq,
+  hasNextInq,
+  onMoveInq,
 } = useInqManageStore()
 
 const page = computed({

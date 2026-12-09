@@ -1,6 +1,7 @@
 import type { ComputedRef } from 'vue'
 import { useAgentApi } from '~/composables/agent/useAgentApi'
 import { useAuth } from '~/composables/com/useAuth'
+import { useDetailNav } from '~/composables/com/useDetailNav'
 import { useIdeaApi } from '~/composables/idea/useIdeaApi'
 import { openConfirm } from '~/composables/useDialog'
 import { openToast } from '~/composables/useToast'
@@ -9,13 +10,7 @@ import type { IdeaAgent, IdeaCode, IdeaDetail, IdeaFormData, IdeaListItem, IdeaR
 import { IDEA_TYPE_CD_AGENT } from '~/types/idea'
 import { getCodes } from '~/utils/global/comCodesUtil'
 
-const {
-  fetchIdeaList,
-  fetchIdeaDetail,
-  fetchSaveIdea,
-  fetchDeleteIdea,
-  fetchToggleIdeaLike,
-} = useIdeaApi()
+const { fetchIdeaList, fetchIdeaDetail, fetchSaveIdea, fetchDeleteIdea, fetchToggleIdeaLike } = useIdeaApi()
 const { fetchAgentList } = useAgentApi()
 
 const IDEA_PAGE_SIZE = 15
@@ -42,10 +37,7 @@ const isAgentType = (ideaTypeCd: string) => ideaTypeCd === IDEA_TYPE_CD_AGENT
 
 /** 공통코드·에이전트 목록 조회 (한 번만) */
 export const handleSelectIdeaCodeList = async () => {
-  const [typeList, { dataList: agentList }] = await Promise.all([
-    getCodes('ID000002'),
-    fetchAgentList(),
-  ])
+  const [typeList, { dataList: agentList }] = await Promise.all([getCodes('ID000002'), fetchAgentList()])
   ideaTypeList.value = typeList
   ideaAgentList.value = (agentList ?? []).filter(({ useYn }) => useYn === 'Y')
 }
@@ -220,6 +212,21 @@ const onOpenIdeaDetail = async (idea: Pick<IdeaListItem, 'ideaId'>, jumpToCommen
   isIdeaDetailPanelOpen.value = true
 }
 
+// 이전글·다음글
+const {
+  hasPrev: hasPrevIdea,
+  hasNext: hasNextIdea,
+  onMove: onMoveIdea,
+} = useDetailNav({
+  list: userList.ideaList,
+  currentPage: userList.currentPage,
+  totalPages: userList.totalPages,
+  selectedId: () => selectedIdea.value?.ideaId,
+  getId: (item) => item.ideaId,
+  reloadList: userList.handleSelectIdeaList,
+  openDetail: (item) => onOpenIdeaDetail(item),
+})
+
 const onCloseIdeaDetail = () => {
   isIdeaDetailPanelOpen.value = false
 }
@@ -318,6 +325,9 @@ export const useIdeaStore = () => {
     handleRefreshIdea: userList.handleRefresh,
     onOpenIdeaDetail,
     onCloseIdeaDetail,
+    hasPrevIdea,
+    hasNextIdea,
+    onMoveIdea,
     onRegisterIdea,
     onEditIdea,
     onCloseIdeaForm,

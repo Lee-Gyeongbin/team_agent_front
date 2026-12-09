@@ -34,10 +34,13 @@
       >
         에이전트: {{ inq.agentNm }}
       </p>
-      <div class="notice-detail-meta flex items-center">
-        <p class="notice-detail-writer">작성자 | {{ inq.crtrNm }}</p>
-        <span class="notice-detail-divider">·</span>
-        <p class="notice-detail-date">작성일 | {{ inq.createDt }}</p>
+      <div class="notice-detail-meta detail-meta-line">
+        <p class="notice-detail-writer"><span class="detail-meta-label">작성자</span> {{ inq.crtrNm }}</p>
+        <span
+          class="detail-meta-divider"
+          aria-hidden="true"
+        />
+        <p class="notice-detail-date"><span class="detail-meta-label">작성일</span> {{ inq.createDt }}</p>
       </div>
     </div>
 

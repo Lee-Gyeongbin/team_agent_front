@@ -175,6 +175,9 @@
       :status-flag="getStatusFlag(selectedInq?.statusCd)"
       :can-edit="canEditInq"
       :fetch-preview="fetchInqFilePreview"
+      :has-prev="hasPrevInq"
+      :has-next="hasNextInq"
+      @move="onMoveInq"
       @close="onCloseInqDetail()"
       @edit="onEditInq"
       @delete="onDeleteInq"
@@ -239,6 +242,9 @@ const {
   fetchInqFilePreview,
   onRegisterInq,
   onEditInq,
+  hasPrevInq,
+  hasNextInq,
+  onMoveInq,
   onCloseInqForm,
   onSaveInqForm,
   onRemoveAttachedFile,

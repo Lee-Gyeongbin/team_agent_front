@@ -1,22 +1,33 @@
 <template>
   <section
-    v-if="answers.length || isDraftVisible"
     class="inq-detail-section inq-answer-section"
-    aria-label="답변내역"
+    :class="{ 'is-empty': !answers.length }"
+    aria-label="답변내용"
   >
-    <h3 class="inq-section-heading inq-answer-heading">답변내역</h3>
-
     <article
       v-for="answer in answers"
       :key="answer.ansrId"
       class="inq-answer-entry"
     >
-      <header class="notice-detail-header">
+      <!-- 옅은 테마색 머리띠 — 아이콘 + "관리자 답변" + 작성자·답변일 -->
+      <header class="notice-detail-header inq-answer-head">
+        <h3 class="inq-section-heading inq-answer-title">
+          <i
+            class="icon-admin-reply-bubble size-20"
+            aria-hidden="true"
+          />
+          관리자 답변
+        </h3>
         <!-- 문의내역 작성자·작성일과 같은 형식 -->
-        <div class="notice-detail-meta flex items-center">
-          <p class="notice-detail-writer">작성자 | {{ answer.ansrUserNm || answer.ansrUserId }}</p>
-          <span class="notice-detail-divider">·</span>
-          <p class="notice-detail-date">답변일 | {{ answer.createDt }}</p>
+        <div class="notice-detail-meta detail-meta-line">
+          <p class="notice-detail-writer">
+            <span class="detail-meta-label">작성자</span> {{ answer.ansrUserNm || answer.ansrUserId }}
+          </p>
+          <span
+            class="detail-meta-divider"
+            aria-hidden="true"
+          />
+          <p class="notice-detail-date"><span class="detail-meta-label">답변일</span> {{ answer.createDt }}</p>
         </div>
       </header>
       <InqAnsrComposer
@@ -39,9 +50,43 @@
       <!-- eslint-enable vue/no-v-html -->
     </article>
 
-    <!-- 관리자 답변 등록창 — 항상 띄워 두고, 저장은 패널 하단 저장 버튼에서 한다 -->
+    <!-- 등록된 답변이 없어도 "관리자 답변" 박스를 그린다 — 관리 권한이면 등록창, 아니면 빈 상태 -->
+    <article
+      v-if="!answers.length"
+      class="inq-answer-entry"
+    >
+      <header class="notice-detail-header inq-answer-head">
+        <h3 class="inq-section-heading inq-answer-title">
+          <i
+            class="icon-admin-reply-bubble size-20"
+            aria-hidden="true"
+          />
+          관리자 답변
+        </h3>
+      </header>
+      <!-- 관리자 답변 등록창 — 저장은 패널 하단 저장 버튼에서 한다 -->
+      <InqAnsrComposer
+        v-if="isDraftVisible"
+        class="inq-answer-inline-editor"
+        placeholder="답변 내용을 입력하세요"
+        :text="answerDraft ?? ''"
+        :mention-path="mentionPath"
+        :disabled="saving"
+        plain-text
+        hide-actions
+        skip-auto-scroll
+        @update:text="(value) => $emit('update:answerDraft', value)"
+      />
+      <UiEmpty
+        v-else
+        class="inq-answer-empty"
+        title="등록된 답변이 없습니다."
+      />
+    </article>
+
+    <!-- 답변이 이미 있을 때 추가 답변 등록창 -->
     <InqAnsrComposer
-      v-if="isDraftVisible"
+      v-else-if="isDraftVisible"
       class="inq-answer-editor"
       title="답변 등록"
       placeholder="답변 내용을 입력하세요"

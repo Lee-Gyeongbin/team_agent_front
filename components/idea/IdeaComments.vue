@@ -2,28 +2,28 @@
   <section class="idea-comment-thread">
     <div class="inq-thread-wrap">
       <!-- 댓글·답글 입력창은 드로어 하단(IdeaDetailPanel footer)에 고정 — 스크롤과 관계없이 항상 보인다 -->
-      <!-- 답글 버튼을 누르면 같은 자리가 '답글 작성'으로 바뀌고, 취소·등록하면 '댓글 작성'으로 돌아온다 (작성 중이던 댓글은 유지) -->
+      <!-- 답글 달기·수정을 누르면 같은 자리가 '답글 작성'·'댓글 수정'으로 바뀌고, 취소·등록하면 '댓글 작성'으로 돌아온다 (작성 중이던 댓글은 유지) -->
       <Teleport
         defer
         to="#idea-comment-dock"
       >
         <InqAnsrComposer
           v-if="canComment"
-          :key="replyTarget?.commentId ?? 'new'"
+          :key="composer ? `${composer.mode}-${composer.target.commentId}` : 'new'"
           class="board-comment-dock-composer"
-          :class="{ 'is-reply': replyTarget }"
-          :title="replyTarget ? `↳ ${writer(replyTarget)}님에게 답글` : '댓글 작성'"
-          :text="replyTarget ? text : newCommentText"
+          :class="{ 'is-reply': replyTarget || editParent }"
+          :title="dockTitle"
+          :text="composer ? text : newCommentText"
           :disabled="busy"
-          :save-disabled="!(replyTarget ? text : newCommentText).trim()"
-          :placeholder="replyTarget ? `${writer(replyTarget)}님에게 답글을 입력하세요` : '댓글을 입력하세요'"
-          save-label="등록"
+          :save-disabled="!canSaveDockComment"
+          :placeholder="dockPlaceholder"
+          :save-label="editTarget ? '수정' : '등록'"
           plain-text
           mention-path="/idea/mention/users.do"
-          :hide-cancel="!replyTarget"
+          :hide-cancel="!composer"
           skip-auto-scroll
-          @update:text="replyTarget ? (text = $event) : (newCommentText = $event)"
-          @save="submitComment(!replyTarget)"
+          @update:text="composer ? (text = $event) : (newCommentText = $event)"
+          @save="submitComment(!composer)"
           @cancel="resetComposer"
         />
       </Teleport>
@@ -32,38 +32,93 @@
         ref="commentsList"
         class="inq-answer-list"
       >
-        <h4 ref="commentsHeading" class="inq-sub-title" tabindex="-1">
+        <!-- "아이디어 내용"과 같은 소제목 (왼쪽 테마색 막대) -->
+        <h4 ref="commentsHeading" class="inq-section-heading" tabindex="-1">
           댓글<span v-if="commentCount > 0" class="idea-comment-count"> [{{ commentCount }}]</span>
         </h4>
-        <p v-if="loadError" role="status">
+        <p v-if="loadError" class="idea-comment-note" role="status">
           {{ loadError }}
           <UiButton size="xs" variant="outline" @click="loadComments">다시 불러오기</UiButton>
         </p>
-        <p v-else-if="loading && !comments.length" role="status">댓글을 불러오는 중입니다.</p>
-        <p v-else-if="!comments.length">등록된 댓글이 없습니다.</p>
-        <template v-for="({ comment, depth }, index) in orderedComments" :key="comment.commentId">
-          <hr v-if="depth === 0 && index > 0" class="inq-comment-divider" />
+        <p v-else-if="loading && !comments.length" class="idea-comment-note" role="status">댓글을 불러오는 중입니다.</p>
+        <p v-else-if="!comments.length" class="idea-comment-note">등록된 댓글이 없습니다.</p>
+        <template v-for="{ comment, depth } in orderedComments" :key="comment.commentId">
           <article
-            v-if="composer?.mode !== 'edit' || composer.target.commentId !== comment.commentId"
             :id="`idea-comment-${comment.commentId}`"
             class="inq-cmt"
-            :class="{ 'is-reply-target': replyTarget?.commentId === comment.commentId }"
+            :class="{
+              'is-reply-target': composer?.target.commentId === comment.commentId,
+              'is-mine': comment.createId === user?.userId,
+            }"
             :style="{ marginInlineStart: `${depth * 24}px` }"
           >
             <div class="inq-cmt-head">
+              <span class="idea-comment-avatar" aria-hidden="true">
+                <img
+                  v-if="comment.profileImgUrl && !brokenProfileUrls.has(comment.profileImgUrl)"
+                  :src="comment.profileImgUrl"
+                  alt=""
+                  @error="brokenProfileUrls.add(comment.profileImgUrl ?? '')"
+                />
+                <!-- 마이페이지 기본 프로필(.my-page-avatar-icon)과 같은 아이콘 -->
+                <i
+                  v-else
+                  class="icon-user size-14"
+                />
+              </span>
               <strong>{{ writer(comment) }}</strong>
               <span class="inq-cmt-date">{{ comment.createDt }}</span>
+              <UiDropdownMenu
+                v-if="canComment && comment.createId === user?.userId"
+                :items="commentMenuItems"
+                align="end"
+                content-class="idea-comment-menu-content"
+                @select="(value) => onCommentMenuSelect(value, comment)"
+              >
+                <template #trigger>
+                  <UiButton
+                    class="idea-comment-menu"
+                    icon-only
+                    variant="ghost"
+                    size="xs"
+                    aria-label="댓글 관리"
+                    :disabled="busy"
+                  >
+                    <template #icon-left>
+                      <i class="icon icon-add-dot size-20" aria-hidden="true" />
+                    </template>
+                  </UiButton>
+                </template>
+              </UiDropdownMenu>
             </div>
-            <button
-              v-if="comment.parentId"
-              type="button"
-              class="inq-cmt-to"
-              @click="scrollToComment(comment.parentId)"
-            >
-              → {{ writer(commentsById.get(comment.parentId)) }}님에게 답변
-            </button>
-            <!-- eslint-disable-next-line vue/no-v-html -- sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
-            <div class="inq-rich inq-comment-content" v-html="highlightInqMentions(commentHtml(comment))" />
+            <div class="idea-comment-body">
+              <button
+                v-if="depth === 2 && comment.parentId && !startsWithParentMention(comment)"
+                type="button"
+                class="inq-cmt-to"
+                :aria-label="`${writer(commentsById.get(comment.parentId))}님의 상위 댓글로 이동`"
+                @click="scrollToComment(comment.parentId)"
+              >
+                @{{ writer(commentsById.get(comment.parentId)) }}
+              </button>
+              <!-- eslint-disable-next-line vue/no-v-html -- sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
+              <!-- 본문 앞 대댓글 표시(.idea-comment-reply-marker)를 누르면 상위 댓글로 이동해 깜빡인다 -->
+              <div
+                class="inq-rich inq-comment-content"
+                @click="onReplyMarker($event, comment)"
+                @keydown.enter="onReplyMarker($event, comment)"
+                v-html="commentBodyHtml(comment)"
+              />
+              <button
+                v-if="canComment"
+                type="button"
+                class="idea-comment-reply"
+                :disabled="busy"
+                @click="startComposer('reply', comment)"
+              >
+                답글 달기
+              </button>
+            </div>
             <button
               v-if="commentPreviews.get(comment.commentId)?.isLong"
               type="button"
@@ -73,30 +128,7 @@
             >
               {{ expandedIds.has(comment.commentId) ? '접기' : '자세히 보기' }}
             </button>
-            <div v-if="canComment" class="inq-cmt-actions">
-              <UiButton size="xs" variant="outline" :disabled="busy" @click="startComposer('reply', comment)">답글</UiButton>
-              <template v-if="comment.createId === user?.userId">
-                <UiButton size="xs" variant="outline" :disabled="busy" @click="startComposer('edit', comment)">수정</UiButton>
-                <UiButton size="xs" variant="danger-line" :disabled="busy" @click="removeComment(comment)">삭제</UiButton>
-              </template>
-            </div>
           </article>
-          <!-- 댓글 수정 입력창만 원래 자리에 연다 (답글은 하단 입력창에서 작성) -->
-          <InqAnsrComposer
-            v-if="canComment && composer?.mode === 'edit' && composer.target.commentId === comment.commentId"
-            class="inq-composer-inline"
-            :style="{ marginInlineStart: `${depth * 24}px` }"
-            title="댓글 수정"
-            :text="text"
-            :disabled="busy"
-            :save-disabled="!text"
-            placeholder="댓글을 수정하세요"
-            plain-text
-            mention-path="/idea/mention/users.do"
-            @update:text="text = $event"
-            @save="submitComment(false)"
-            @cancel="resetComposer"
-          />
         </template>
       </div>
     </div>
@@ -104,13 +136,13 @@
 </template>
 
 <script setup lang="ts">
-import { UiButton } from '@leechanyong/ispark-ui'
+import { UiButton, UiDropdownMenu } from '@leechanyong/ispark-ui'
 import { useIdeaApi } from '~/composables/idea/useIdeaApi'
 import { openConfirm } from '~/composables/useDialog'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import type { IdeaComment, IdeaResult } from '~/types/idea'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
-import { highlightInqMentions, toHtmlPreview } from '~/utils/inq/inqUtil'
+import { highlightInqMentions, splitInqMentions, toHtmlPreview } from '~/utils/inq/inqUtil'
 
 const props = defineProps<{ ideaId: string; commentCount: number; jumpToComments: boolean; targetCommentId?: string }>()
 const emit = defineEmits<{ 'comment-count': [ideaId: string, count: number] }>()
@@ -154,6 +186,8 @@ const commentPreviews = computed(
   () => new Map(comments.value.map((c) => [c.commentId, toHtmlPreview(sanitizeMyDocPreviewHtml(c.content))])),
 )
 const expandedIds = ref(new Set<string>())
+/** 불러오기 실패한 프로필 사진 URL — 기본 아이콘으로 대신 보여 준다 */
+const brokenProfileUrls = ref(new Set<string>())
 const commentHtml = (comment: IdeaComment) => {
   const view = commentPreviews.value.get(comment.commentId)
   if (!view) return ''
@@ -185,6 +219,7 @@ const orderedComments = computed(() => {
 })
 
 const writer = (comment?: IdeaComment) => comment?.createNm || '사용자'
+
 const scrollToComment = (id: string, blink = false) => {
   const target = document.getElementById(`idea-comment-${id}`)
   if (!target) return
@@ -228,14 +263,81 @@ async function loadComments() {
 /** 답글 대상 댓글 — 하단 입력창이 '답글 작성'으로 바뀌고, 대상 댓글은 테두리로 표시된다 */
 const replyTarget = computed(() => (composer.value?.mode === 'reply' ? composer.value.target : null))
 
+const mentionToken = (target: IdeaComment) => `@${writer(target)}(${target.createId})`
+
+/** 수정 대상 댓글 — 하단 입력창이 '댓글 수정'으로 바뀌고, 대상 댓글은 테두리로 표시된다 */
+const editTarget = computed(() => (composer.value?.mode === 'edit' ? composer.value.target : null))
+
+/** 답글의 답글 앞 대댓글 표시(@이름(아이디))는 서버가 붙인다 — 수정 입력창에서는 빼고 본문만 보여 준다 */
+const editMention = computed(() => {
+  const target = editTarget.value
+  if (!target || !editParent.value) return ''
+  const token = mentionToken(editParent.value)
+  return target.content.startsWith(token) ? token : ''
+})
+
+/** 수정하는 글이 답글이면 그 상위 댓글 — 답글 수정은 답글 작성 창, 댓글 수정은 댓글 작성 창과 같은 모양으로 연다 */
+const editParent = computed(() => commentsById.value.get(editTarget.value?.parentId ?? '') ?? null)
+const dockReplyTo = computed(() => replyTarget.value ?? editParent.value)
+
+const dockTitle = computed(() => (dockReplyTo.value ? `↳ ${writer(dockReplyTo.value)}님에게 답글` : '댓글 작성'))
+
+const dockPlaceholder = computed(() =>
+  dockReplyTo.value ? `${writer(dockReplyTo.value)}님에게 답글을 입력하세요` : '댓글을 입력하세요',
+)
+
+const canSaveDockComment = computed(() => Boolean((composer.value ? text.value : newCommentText.value).trim()))
+
+function startsWithParentMention(comment: IdeaComment) {
+  const parent = commentsById.value.get(comment.parentId ?? '')
+  if (!import.meta.client || !parent) return false
+  const doc = new DOMParser().parseFromString(commentHtml(comment), 'text/html')
+  const [part] = splitInqMentions(doc.body.textContent?.trimStart() ?? '')
+  return part?.isMention && part.text === mentionToken(parent)
+}
+
+/** 본문 표시용 HTML — 멘션은 하이라이트하되, 앞에 붙은 대댓글 표시(상위 작성자)는 멘션이 아니므로 배경 없이 글자색만 준다 */
+function commentBodyHtml(comment: IdeaComment) {
+  const html = highlightInqMentions(commentHtml(comment))
+  if (!startsWithParentMention(comment)) return html
+  const body = new DOMParser().parseFromString(html, 'text/html').body
+  const marker = body.querySelector('.inq-mention')
+  if (marker) {
+    marker.className = 'idea-comment-reply-marker'
+    // 상위 댓글로 이동하는 링크 역할 — 클릭·Enter는 onReplyMarker가 받는다
+    marker.setAttribute('role', 'button')
+    marker.setAttribute('tabindex', '0')
+    marker.setAttribute('aria-label', `${writer(commentsById.value.get(comment.parentId ?? ''))}님의 상위 댓글로 이동`)
+  }
+  return body.innerHTML
+}
+
+/** 본문 앞 대댓글 표시를 누르면 상위 댓글로 스크롤하고 깜빡인다 (본문 앞에 표시가 없는 예전 글의 .inq-cmt-to 버튼과 같은 동작) */
+function onReplyMarker(event: MouseEvent | KeyboardEvent, comment: IdeaComment) {
+  if (!comment.parentId || !(event.target as HTMLElement).closest('.idea-comment-reply-marker')) return
+  event.preventDefault()
+  scrollToComment(comment.parentId)
+}
+
+const commentMenuItems = [
+  { value: 'edit', label: '수정' },
+  { value: 'delete', label: '삭제', color: 'danger' as const },
+]
+
+function onCommentMenuSelect(value: string, comment: IdeaComment) {
+  if (busy.value) return
+  if (value === 'edit') startComposer('edit', comment)
+  if (value === 'delete') void removeComment(comment)
+}
+
 function startComposer(mode: 'reply' | 'edit', target: IdeaComment) {
-  // 같은 댓글의 답글 버튼을 다시 누르면 답글 작성을 취소한다
+  // 같은 댓글의 답글 달기를 다시 누르면 답글 작성을 취소한다
   if (mode === 'reply' && replyTarget.value?.commentId === target.commentId) {
     resetComposer()
     return
   }
   composer.value = { mode, target }
-  text.value = mode === 'edit' ? target.content : ''
+  text.value = mode === 'edit' ? target.content.slice(editMention.value.length).trimStart() : ''
 }
 
 function resetComposer() {
@@ -250,6 +352,7 @@ async function submitComment(isNew: boolean) {
   try {
     const current = isNew ? null : composer.value
     const result = await saveIdeaComment(props.ideaId, {
+      // 본문만 보낸다 — 답글의 답글 앞 대댓글 표시는 서버가 붙인다
       content,
       commentId: current?.mode === 'edit' ? current.target.commentId : undefined,
       parentId: current?.mode === 'reply' ? current.target.commentId : undefined,

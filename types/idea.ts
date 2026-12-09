@@ -11,6 +11,8 @@ export interface IdeaComment {
   content: string
   createId: string
   createNm: string | null
+  /** 작성자 프로필 사진 URL (없으면 빈 문자열) */
+  profileImgUrl?: string
   createDt: string
 }
 
@@ -61,6 +63,8 @@ export interface IdeaDetail extends IdeaListItem {
   /** 서식 에디터 HTML */
   content: string
   likedYn: 'Y' | 'N'
+  /** 로그인 사용자가 관리자 역할인지 — 관리자는 남의 글도 삭제할 수 있다 */
+  adminYn?: 'Y' | 'N'
   fileList: IdeaFile[]
 }
 

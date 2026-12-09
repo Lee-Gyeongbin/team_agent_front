@@ -121,11 +121,14 @@
       :jump-to-comments="jumpToIdeaComments"
       :target-comment-id="targetCommentId"
       :is-mine="selectedIdea ? isMyIdea(selectedIdea) : false"
+      :has-prev="hasPrevIdea"
+      :has-next="hasNextIdea"
+      @move="onMoveIdeaDetail"
       @like="toggleIdeaLike"
       @comment-count="updateIdeaCommentCount"
       @edit="onEditIdea"
       @delete="handleDeleteIdea"
-      @close="targetCommentId = undefined; onCloseIdeaDetail()"
+      @close="onCloseIdeaDetailPanel"
     />
     <IdeaFormPanel
       :is-open="isIdeaFormPanelOpen"
@@ -174,6 +177,9 @@ const {
   handleRefreshIdea,
   onOpenIdeaDetail,
   onCloseIdeaDetail,
+  hasPrevIdea,
+  hasNextIdea,
+  onMoveIdea,
   onRegisterIdea,
   onEditIdea,
   onCloseIdeaForm,
@@ -187,14 +193,23 @@ const route = useRoute()
 const router = useRouter()
 const targetCommentId = ref<string>()
 
+// 알림으로 연 댓글 위치는 그 글에서만 쓰고, 다른 글로 옮기거나 닫으면 지운다
+const onMoveIdeaDetail = (step: -1 | 1) => {
+  targetCommentId.value = undefined
+  onMoveIdea(step)
+}
+
+const onCloseIdeaDetailPanel = () => {
+  targetCommentId.value = undefined
+  onCloseIdeaDetail()
+}
+
 const openIdeaByRefId = async () => {
   const { refId, commentId, ...query } = route.query
   if (typeof refId !== 'string' || !refId) return
   await router.replace({ query })
   await onOpenIdeaDetail({ ideaId: refId }, !commentId)
-  targetCommentId.value = selectedIdea.value?.ideaId === refId && typeof commentId === 'string'
-    ? commentId
-    : undefined
+  targetCommentId.value = selectedIdea.value?.ideaId === refId && typeof commentId === 'string' ? commentId : undefined
 }
 
 watch(() => route.query.refId, openIdeaByRefId)
