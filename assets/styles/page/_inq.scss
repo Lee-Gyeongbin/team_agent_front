@@ -110,6 +110,11 @@
   }
 }
 
+// 목록 비밀글 제목 앞 자물쇠 (문의하기·문의하기 관리)
+.notice-title-btn .inq-secret-icon {
+  flex-shrink: 0;
+}
+
 // 상세 박스 소제목 (관리자 답변) — 왼쪽 테마색 세로줄
 .inq-detail-panel,
 .inq-manage-detail-panel,
@@ -192,7 +197,6 @@
 .inq-detail-panel,
 .inq-manage-detail-panel,
 .idea-comment-thread {
-  .inq-masked-note,
   .inq-agent-note {
     @include typo($body-medium, $color-text-secondary);
   }

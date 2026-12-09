@@ -117,6 +117,17 @@
                   class="notice-title-btn"
                   @click.stop="onOpenInqManageDetail(row as InqRow)"
                 >
+                  <!-- 비밀글 — 제목 앞 자물쇠 -->
+                  <UiIcon
+                    v-if="(row as InqRow).secretYn === 'Y'"
+                    class="inq-secret-icon"
+                    name="lock"
+                    size="14"
+                    :stroke-width="1.5"
+                    color="muted"
+                    role="img"
+                    aria-label="비밀글"
+                  />
                   <span class="notice-title-text">{{ getInqTitleLabel(row as InqRow) }}</span>
                 </button>
               </template>

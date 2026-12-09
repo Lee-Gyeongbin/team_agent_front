@@ -21,16 +21,12 @@
         :inq="inq"
         :files="files"
         :status-flag="statusFlag"
-        :is-masked="isMasked"
         :fetch-preview="fetchPreview"
         @download-file="(file) => $emit('download-file', file)"
       />
 
       <!-- 관리자 답변 박스는 항상 그리고, 답변 내용은 답변완료일 때만 보여준다 (답변완료 → 접수로 되돌리면 빈 상태) -->
-      <InqAnswerList
-        v-if="!isMasked"
-        :answers="statusFlag === 'DONE' ? answers : []"
-      />
+      <InqAnswerList :answers="statusFlag === 'DONE' ? answers : []" />
     </div>
 
     <template
@@ -72,8 +68,6 @@ const props = defineProps<{
   answers: InqAnsr[]
   /** 현재 문의 처리상태의 배지 구분값 — 배지 색 */
   statusFlag: string | null
-  /** 비밀글이라 본문을 볼 수 없는 상태 */
-  isMasked: boolean
   /** 본인 글 수정·삭제 가능 여부 */
   canEdit: boolean
   /** 첨부파일 미리보기 URL 발급 */

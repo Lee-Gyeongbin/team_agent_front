@@ -28,7 +28,7 @@
         </UiBadge>
       </div>
       <p
-        v-if="!isMasked && inq.agentNm"
+        v-if="inq.agentNm"
         class="notice-detail-meta"
       >
         에이전트: {{ inq.agentNm }}
@@ -43,59 +43,51 @@
       </div>
     </div>
 
-    <p
-      v-if="isMasked"
-      class="inq-masked-note"
-    >
-      비밀글입니다. 작성자와 관리자 권한자만 열람할 수 있습니다.
-    </p>
-    <template v-else>
-      <div class="notice-detail-body">
-        <!-- eslint-disable vue/no-v-html — sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
-        <div
-          class="notice-content-box inq-rich"
-          v-html="contentHtml"
-        />
-        <!-- eslint-enable vue/no-v-html -->
-      </div>
+    <div class="notice-detail-body">
+      <!-- eslint-disable vue/no-v-html — sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
+      <div
+        class="notice-content-box inq-rich"
+        v-html="contentHtml"
+      />
+      <!-- eslint-enable vue/no-v-html -->
+    </div>
 
-      <p
-        v-if="files.length"
-        class="inq-sub-title"
+    <p
+      v-if="files.length"
+      class="inq-sub-title"
+    >
+      첨부파일 {{ files.length }}개
+    </p>
+    <ul
+      v-if="files.length"
+      class="inq-file-list"
+    >
+      <li
+        v-for="file in files"
+        :key="file.inqFileId"
       >
-        첨부파일 {{ files.length }}개
-      </p>
-      <ul
-        v-if="files.length"
-        class="inq-file-list"
-      >
-        <li
-          v-for="file in files"
-          :key="file.inqFileId"
+        <button
+          type="button"
+          class="inq-file-btn"
+          @click="previewFile = file"
         >
-          <button
-            type="button"
-            class="inq-file-btn"
-            @click="previewFile = file"
-          >
-            {{ file.fileNm }}
-          </button>
-          <span class="inq-file-size">{{ formatFileSize(file.fileSize) }}</span>
-          <button
-            type="button"
-            class="inq-file-download"
-            title="다운로드"
-            aria-label="다운로드"
-            @click="$emit('download-file', file)"
-          >
-            <UiIcon
-              name="download"
-              size="16"
-            />
-          </button>
-        </li>
-      </ul>
-    </template>
+          {{ file.fileNm }}
+        </button>
+        <span class="inq-file-size">{{ formatFileSize(file.fileSize) }}</span>
+        <button
+          type="button"
+          class="inq-file-download"
+          title="다운로드"
+          aria-label="다운로드"
+          @click="$emit('download-file', file)"
+        >
+          <UiIcon
+            name="download"
+            size="16"
+          />
+        </button>
+      </li>
+    </ul>
 
     <slot />
 
@@ -122,8 +114,6 @@ const props = defineProps<{
   files: InqFile[]
   /** 현재 문의 처리상태의 배지 구분값 — 배지 색 */
   statusFlag: string | null
-  /** 비밀글이라 본문을 볼 수 없는 상태 */
-  isMasked?: boolean
   /** 첨부파일 미리보기 URL 발급 — 사용자·관리자 화면의 API가 달라 부모에서 받는다 */
   fetchPreview: (inqFileId: string) => Promise<InqFilePreviewResponse>
 }>()

@@ -95,8 +95,6 @@ export const useInqStore = () => {
   /** 메뉴 기능 권한(등록·수정·삭제) */
   const hasFunc = computed(() => canFunc(INQ_MENU_PATH))
   const isOwner = computed(() => !!selectedInq.value && selectedInq.value.crtrId === userId.value)
-  /** 비밀글이라 본문을 볼 수 없는 상태 */
-  const isMasked = computed(() => selectedInq.value?.maskedYn === 'Y')
   /** 본인 글 + 처리상태가 '문의'(관리자 답변 전)일 때만 수정·삭제 — 접수·답변완료 이후는 불가 */
   const canEditInq = computed(
     () =>
@@ -164,6 +162,11 @@ export const useInqStore = () => {
   const handleSelectInqDetail = async (inqId: string) => {
     try {
       const res = await fetchSelectInqDetail(inqId)
+      // 비밀글은 작성자 본인·관리자만 열람 — 서버가 가린(masked) 글이면 상세를 열지 않고 안내한다 (목록·알림 공통)
+      if (res.data?.maskedYn === 'Y') {
+        openToast({ message: '비밀글은 작성자와 관리자만 확인할 수 있습니다.', type: 'warning' })
+        return
+      }
       selectedInq.value = res.data
       inqFiles.value = res.files ?? []
       inqAnswers.value = res.answers ?? []
@@ -336,7 +339,6 @@ export const useInqStore = () => {
     selectedInq,
     inqFiles,
     orderedAnswers,
-    isMasked,
     canEditInq,
     onOpenInqDetail,
     onCloseInqDetail,
