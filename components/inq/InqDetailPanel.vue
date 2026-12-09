@@ -11,10 +11,6 @@
     <template #header>
       <DetailDrawerHeader
         title="문의 상세"
-        :show-nav="Boolean(inq)"
-        :has-prev="hasPrev"
-        :has-next="hasNext"
-        @move="(step) => $emit('move', step)"
       />
     </template>
     <div
@@ -81,14 +77,10 @@ const props = defineProps<{
   canEdit: boolean
   /** 첨부파일 미리보기 URL 발급 */
   fetchPreview: (inqFileId: string) => Promise<InqFilePreviewResponse>
-  /** 목록에서 위(이전글)·아래(다음글) 글이 있는지 */
-  hasPrev: boolean
-  hasNext: boolean
 }>()
 
 defineEmits<{
   close: []
-  move: [step: -1 | 1]
   edit: []
   delete: []
   'download-file': [file: InqFile]

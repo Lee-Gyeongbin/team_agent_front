@@ -1,8 +1,6 @@
 <template>
   <!-- 제목·작성 정보·본문·첨부를 한 상자로 묶는다 -->
   <div class="idea-detail-card">
-    <!-- 문의하기 상세의 "문의내역"과 같은 소제목 -->
-    <h3 class="inq-section-heading">아이디어 내용</h3>
     <div class="notice-detail-header">
       <div class="idea-detail-title-row">
         <UiBadge

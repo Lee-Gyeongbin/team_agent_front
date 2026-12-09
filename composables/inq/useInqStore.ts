@@ -7,7 +7,6 @@ import { useFileStore } from '~/composables/com/useFileStore'
 import { formatChatStoreFileNameBase } from '~/utils/global/dateUtil'
 import { getChatAttachmentExtension } from '~/utils/chat/chatAttachmentDisplayUtil'
 import { getInqErrorMessage, getInqOrderNo, toInqOptions } from '~/utils/inq/inqUtil'
-import { useDetailNav } from '~/composables/com/useDetailNav'
 
 const {
   fetchSelectInqCodeInfo,
@@ -179,21 +178,6 @@ export const useInqStore = () => {
     await handleSelectInqDetail(row.inqId)
   }
 
-  // 이전글·다음글
-  const {
-    hasPrev: hasPrevInq,
-    hasNext: hasNextInq,
-    onMove: onMoveInq,
-  } = useDetailNav({
-    list: inqList,
-    currentPage,
-    totalPages,
-    selectedId: () => selectedInq.value?.inqId,
-    getId: (item) => item.inqId,
-    reloadList: handleSelectInqList,
-    openDetail: (item) => onOpenInqDetail(item),
-  })
-
   const onCloseInqDetail = () => {
     isDetailOpen.value = false
   }
@@ -355,9 +339,6 @@ export const useInqStore = () => {
     isMasked,
     canEditInq,
     onOpenInqDetail,
-    hasPrevInq,
-    hasNextInq,
-    onMoveInq,
     onCloseInqDetail,
     onDeleteInq,
     onDownloadInqFile,

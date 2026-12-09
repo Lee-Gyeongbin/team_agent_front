@@ -1,7 +1,6 @@
 import type { ComputedRef } from 'vue'
 import { useAgentApi } from '~/composables/agent/useAgentApi'
 import { useAuth } from '~/composables/com/useAuth'
-import { useDetailNav } from '~/composables/com/useDetailNav'
 import { useIdeaApi } from '~/composables/idea/useIdeaApi'
 import { openConfirm } from '~/composables/useDialog'
 import { openToast } from '~/composables/useToast'
@@ -212,21 +211,6 @@ const onOpenIdeaDetail = async (idea: Pick<IdeaListItem, 'ideaId'>, jumpToCommen
   isIdeaDetailPanelOpen.value = true
 }
 
-// 이전글·다음글
-const {
-  hasPrev: hasPrevIdea,
-  hasNext: hasNextIdea,
-  onMove: onMoveIdea,
-} = useDetailNav({
-  list: userList.ideaList,
-  currentPage: userList.currentPage,
-  totalPages: userList.totalPages,
-  selectedId: () => selectedIdea.value?.ideaId,
-  getId: (item) => item.ideaId,
-  reloadList: userList.handleSelectIdeaList,
-  openDetail: (item) => onOpenIdeaDetail(item),
-})
-
 const onCloseIdeaDetail = () => {
   isIdeaDetailPanelOpen.value = false
 }
@@ -325,9 +309,6 @@ export const useIdeaStore = () => {
     handleRefreshIdea: userList.handleRefresh,
     onOpenIdeaDetail,
     onCloseIdeaDetail,
-    hasPrevIdea,
-    hasNextIdea,
-    onMoveIdea,
     onRegisterIdea,
     onEditIdea,
     onCloseIdeaForm,

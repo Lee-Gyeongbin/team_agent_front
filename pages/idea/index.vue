@@ -121,9 +121,6 @@
       :jump-to-comments="jumpToIdeaComments"
       :target-comment-id="targetCommentId"
       :is-mine="selectedIdea ? isMyIdea(selectedIdea) : false"
-      :has-prev="hasPrevIdea"
-      :has-next="hasNextIdea"
-      @move="onMoveIdeaDetail"
       @like="toggleIdeaLike"
       @comment-count="updateIdeaCommentCount"
       @edit="onEditIdea"
@@ -177,9 +174,6 @@ const {
   handleRefreshIdea,
   onOpenIdeaDetail,
   onCloseIdeaDetail,
-  hasPrevIdea,
-  hasNextIdea,
-  onMoveIdea,
   onRegisterIdea,
   onEditIdea,
   onCloseIdeaForm,
@@ -193,11 +187,7 @@ const route = useRoute()
 const router = useRouter()
 const targetCommentId = ref<string>()
 
-// 알림으로 연 댓글 위치는 그 글에서만 쓰고, 다른 글로 옮기거나 닫으면 지운다
-const onMoveIdeaDetail = (step: -1 | 1) => {
-  targetCommentId.value = undefined
-  onMoveIdea(step)
-}
+// 알림으로 연 댓글 위치는 그 글에서만 쓰고, 닫으면 지운다
 
 const onCloseIdeaDetailPanel = () => {
   targetCommentId.value = undefined

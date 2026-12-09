@@ -3,7 +3,6 @@
     class="inq-pane-top inq-detail-section"
     aria-label="문의내역"
   >
-    <h3 class="inq-section-heading">문의내역</h3>
     <div class="notice-detail-header">
       <h4 class="inq-detail-title">{{ inq.title }}</h4>
       <div class="notice-detail-flag-group flex items-center">

@@ -2,7 +2,6 @@ import type { InqAnsr, InqComposer, InqFile, InqItem, InqManageSaveField, InqRow
 import { INQ_MANAGE_MENU_PATH } from '~/types/inq'
 import { useInqManageApi } from '~/composables/inq-manage/useInqManageApi'
 import { useFileStore } from '~/composables/com/useFileStore'
-import { useDetailNav } from '~/composables/com/useDetailNav'
 import {
   getInqErrorMessage,
   getInqOrderNo,
@@ -176,21 +175,6 @@ export const useInqManageStore = () => {
   const onOpenInqManageDetail = async (row: Pick<InqRow, 'inqId'>) => {
     await handleSelectInqManageDetail(row.inqId, true)
   }
-
-  // 이전글·다음글 — 다른 문의를 열면 작성 중인 답변 입력은 비워진다 (목록에서 다른 행을 연 것과 같음)
-  const {
-    hasPrev: hasPrevInq,
-    hasNext: hasNextInq,
-    onMove: onMoveInq,
-  } = useDetailNav({
-    list: inqList,
-    currentPage,
-    totalPages,
-    selectedId: () => selectedInq.value?.inqId,
-    getId: (item) => item.inqId,
-    reloadList: handleSelectInqManageList,
-    openDetail: (item) => onOpenInqManageDetail(item),
-  })
 
   const onCloseInqManageDetail = () => {
     isDetailOpen.value = false
@@ -401,9 +385,6 @@ export const useInqManageStore = () => {
     canSaveStatus,
     hasFunc,
     onOpenInqManageDetail,
-    hasPrevInq,
-    hasNextInq,
-    onMoveInq,
     onCloseInqManageDetail,
     onDeleteInqManage,
     onChangeAnswerDraft,

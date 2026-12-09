@@ -32,10 +32,6 @@
         ref="commentsList"
         class="inq-answer-list"
       >
-        <!-- "아이디어 내용"과 같은 소제목 (왼쪽 테마색 막대) -->
-        <h4 ref="commentsHeading" class="inq-section-heading" tabindex="-1">
-          댓글<span v-if="commentCount > 0" class="idea-comment-count"> [{{ commentCount }}]</span>
-        </h4>
         <p v-if="loadError" class="idea-comment-note" role="status">
           {{ loadError }}
           <UiButton size="xs" variant="outline" @click="loadComments">다시 불러오기</UiButton>
@@ -150,7 +146,6 @@ const { user } = useAuth()
 const { canFunc } = usePermission()
 const { fetchIdeaComments, saveIdeaComment, deleteIdeaComment } = useIdeaApi()
 const comments = ref<IdeaComment[]>([])
-const commentsHeading = ref<HTMLElement | null>(null)
 const commentsList = ref<HTMLElement | null>(null)
 const initialCommentsLoaded = ref(false)
 watch(
@@ -162,7 +157,6 @@ watch(
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         const offset = list.getBoundingClientRect().top - drawerBody.getBoundingClientRect().top
-        commentsHeading.value?.focus({ preventScroll: true })
         drawerBody.scrollTop += offset - 6
       })
     })

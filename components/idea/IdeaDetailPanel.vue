@@ -13,10 +13,6 @@
     <template #header>
       <DetailDrawerHeader
         title="아이디어 상세"
-        :show-nav="Boolean(idea)"
-        :has-prev="hasPrev"
-        :has-next="hasNext"
-        @move="(step) => $emit('move', step)"
       />
     </template>
     <!-- 댓글+답글이 2개 이하면 본문 높이 제한 없이 전체 표시 -->
@@ -86,9 +82,6 @@ interface Props {
   jumpToComments: boolean
   targetCommentId?: string
   isMine: boolean
-  /** 목록에서 위(이전글)·아래(다음글) 글이 있는지 */
-  hasPrev: boolean
-  hasNext: boolean
 }
 
 const props = defineProps<Props>()
@@ -101,7 +94,6 @@ defineEmits<{
   'comment-count': [ideaId: string, count: number]
   edit: []
   delete: []
-  move: [step: -1 | 1]
 }>()
 
 // 열릴 때마다 1/2 너비를 기본 선택 (헤더의 가운데 버튼이 선택된 상태)

@@ -455,7 +455,6 @@
 
   .inq-detail-title {
     @include typo($body-xlarge-bold, $color-text-primary);
-    font-size: $font-size-2xl;
     margin: 0 0 $spacing-sm;
     overflow-wrap: anywhere;
   }
