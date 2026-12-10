@@ -46,8 +46,14 @@
               'is-reply-target': composer?.target.commentId === comment.commentId,
               'is-mine': comment.createId === user?.userId,
             }"
-            :style="{ marginInlineStart: `${depth * 24}px` }"
+            :style="{ marginInlineStart: `${depth * 24}px`, '--idea-comment-indent': `${depth * 24}px` }"
           >
+            <!-- 답글 표시 — 상자 왼쪽 들여쓴 자리에 작은 L자 -->
+            <span
+              v-if="depth > 0"
+              class="idea-comment-elbow"
+              aria-hidden="true"
+            />
             <div class="inq-cmt-head">
               <span class="idea-comment-avatar" aria-hidden="true">
                 <img

@@ -276,14 +276,114 @@
       }
     }
 
-    // 답글 작성 중인 대상 댓글 — 깜빡임 강조(.is-blinking)와 같은 진한 파란 테두리를 작성이 끝날 때까지 유지
-    // 내가 단 댓글·답글 — 옅은 음영으로 구분
-    .inq-cmt.is-mine {
-      background: $color-surface;
+    // 댓글 칸 배경 — 답글도 들여쓴 자리까지 왼쪽으로 늘려 구분선과 같은 전체 길이로 칠한다
+    //   내가 단 댓글·답글은 옅은 음영으로 구분
+    .inq-cmt {
+      --idea-comment-row-bg: transparent;
+      isolation: isolate;
+      background: transparent;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        left: calc(var(--idea-comment-indent, 0px) * -1);
+        z-index: -1;
+        background-color: var(--idea-comment-row-bg);
+        pointer-events: none;
+      }
     }
 
+    .inq-cmt.is-mine {
+      --idea-comment-row-bg: #{$color-surface};
+    }
+
+    // 상위 댓글로 이동했을 때 깜빡임 — 네모 테두리 대신 댓글 칸 전체 배경색을 깜빡인다 (_inq.scss 테두리 깜빡임 대체)
+    .inq-cmt.is-blinking,
+    .inq-cmt.is-blinking-short {
+      animation: none;
+    }
+
+    .inq-cmt.is-blinking::before {
+      animation: idea-comment-row-blink 1s ease-in-out 3;
+    }
+
+    .inq-cmt.is-blinking-short::before {
+      animation: idea-comment-row-blink 1s ease-in-out 2;
+    }
+
+    // 원래 칸 색 → 연한 테마색 → 원래 칸 색 — 마지막에 서서히 돌아와 클래스가 빠질 때 뚝 끊기지 않는다
+    @keyframes idea-comment-row-blink {
+      0%, 100% { background-color: var(--idea-comment-row-bg); }
+      50% { background-color: var(--color-primary-bg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .inq-cmt.is-blinking,
+      .inq-cmt.is-blinking-short {
+        box-shadow: none;
+      }
+
+      .inq-cmt.is-blinking::before,
+      .inq-cmt.is-blinking-short::before {
+        animation: none;
+        background-color: var(--color-primary-bg);
+      }
+    }
+
+    // 답글 작성 중인 대상 댓글 — 네모 테두리 대신 칸 전체를 깜빡임과 같은 연한 테마색으로 작성이 끝날 때까지 칠해 둔다
     .inq-cmt.is-reply-target {
-      box-shadow: inset 0 0 0 2px var(--color-primary);
+      --idea-comment-row-bg: var(--color-primary-bg);
+      box-shadow: none;
+    }
+
+    // 댓글 구분 — 네모 상자 대신 댓글 사이 가로선으로 나눈다
+    // 답글이 들여써져도 선은 들여쓴 만큼 왼쪽으로 늘려 모든 구분선을 같은 길이로 맞춘다
+    $idea-comment-pad-y: 12px;
+
+    .inq-answer-list {
+      gap: 0;
+    }
+
+    .inq-cmt {
+      position: relative;
+      padding-block: $idea-comment-pad-y;
+      border: 0;
+      border-radius: 0;
+
+      &:not(:last-of-type)::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: calc(var(--idea-comment-indent, 0px) * -1);
+        border-bottom: 1px solid $color-border;
+        pointer-events: none;
+      }
+    }
+
+    // 답글 표시 — 10×10px L자(선 1.5px, 회청색), 꺾이는 모서리는 살짝 둥글게
+    //  - 가로획 중심을 아바타 세로 중앙에 맞추고, 아바타(상자 왼쪽 + 좌우 패딩 16px) 앞 7px에서 끝난다
+    //  - 위치는 상단 패딩 기준으로 고정 — 본문이 여러 줄이어도 프로필 첫 줄을 따라간다
+    //  - 위 구분선·윗 댓글과 닿지 않게 짧게 둔다 (윗 끝이 행 위쪽에서 약 17px 아래)
+    $idea-comment-elbow-size: 10px;
+    $idea-comment-elbow-line: 1.5px;
+    $idea-comment-elbow-gap: 7px;
+    $idea-comment-elbow-color: #94a3b8;
+
+    .idea-comment-elbow {
+      position: absolute;
+      top: calc(
+        #{$idea-comment-pad-y} + var(--idea-comment-avatar-size) / 2 + #{$idea-comment-elbow-line} / 2 -
+          #{$idea-comment-elbow-size}
+      );
+      left: calc(#{$spacing-md} - #{$idea-comment-elbow-gap} - #{$idea-comment-elbow-size});
+      width: $idea-comment-elbow-size;
+      height: $idea-comment-elbow-size;
+      border-left: $idea-comment-elbow-line solid $idea-comment-elbow-color;
+      border-bottom: $idea-comment-elbow-line solid $idea-comment-elbow-color;
+      border-bottom-left-radius: 3px;
+      pointer-events: none;
     }
 
     .inq-rich.inq-comment-content {
