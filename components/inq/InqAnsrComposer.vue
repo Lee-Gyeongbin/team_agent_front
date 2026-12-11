@@ -100,7 +100,7 @@
           </li>
         </ul>
       </div>
-      <div v-if="plainText" class="inq-composer-count">
+      <div v-if="plainText && !hideCount" class="inq-composer-count">
         {{ plainTextLength.toLocaleString('ko-KR') }}/{{ MAX_COMMENT_LENGTH.toLocaleString('ko-KR') }}자
       </div>
     </slot>
@@ -151,6 +151,8 @@ const props = defineProps<{
   /** 관리자 답변 신규 등록 입력창 */
   isNew?: boolean
   hideCancel?: boolean
+  /** 글자수(n/3,000자) 표시 숨김 — placeholder 등으로 한도를 안내할 때 */
+  hideCount?: boolean
   /** 취소·저장 버튼 숨김 — 저장을 바깥(패널 하단 등)에서 할 때 */
   hideActions?: boolean
   disabled?: boolean

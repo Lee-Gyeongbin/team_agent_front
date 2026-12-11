@@ -31,28 +31,6 @@
   color: $color-error;
 }
 
-// 댓글 ⋯ 메뉴는 body 포털 — popper 래퍼 기본 z-index($z-dropdown)가 드로어($z-side-panel) 아래라 가려진다
-[data-radix-popper-content-wrapper]:has(.idea-comment-menu-content) {
-  z-index: $z-dialog-global !important;
-}
-
-// 수정·삭제 두 항목뿐이라 기본 크기(폭 240px·항목 40px)를 줄인다
-.ui-dropdown-content.idea-comment-menu-content {
-  width: auto;
-  min-width: 88px;
-  padding: $spacing-xs 0;
-
-  .ui-dropdown-item {
-    height: 32px;
-    min-height: 32px;
-    padding: 0 12px;
-
-    .ui-dropdown-item-label {
-      text-align: center;
-    }
-    @include typo($body-small);
-  }
-}
 
 // ===================================
 // 드로어 공통 — 본문이 남는 높이를 채우도록 세로 flex (목업 .mock-drawer-body)
@@ -122,7 +100,7 @@
     width: 100%;
     height: auto;
     min-height: 120px;
-    max-height: 510px;
+    max-height: 300px;
     box-sizing: border-box;
     padding: $spacing-sm;
     background: #fff;
@@ -214,10 +192,11 @@
       @include typo($body-small, $color-text-secondary);
     }
 
-    .idea-comment-menu,
-    // 답글 달기는 댓글이 여러 줄이어도 마지막 줄 글자선에 맞춘다
-    .idea-comment-reply {
+    // 수정·삭제·답글 달기는 댓글이 여러 줄이어도 마지막 줄 글자선에 맞춘다
+    .idea-comment-actions {
+      display: flex;
       flex-shrink: 0;
+      gap: $spacing-xs;
       margin-inline-start: auto;
       align-self: last baseline;
     }
@@ -433,6 +412,14 @@
     gap: 6px;
   }
 
+  // 추천한 상태 — 꽉 찬 색 반전 대신 테마색 테두리·글자 + 옅은 배경 (hover도 같은 단계 특이도로 유지)
+  .idea-detail-like-row .idea-detail-like-button.ui-button.is-liked,
+  .idea-detail-like-row .idea-detail-like-button.ui-button.is-liked:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-bg);
+    color: var(--color-primary);
+  }
+
   // 읽기 전용 첨부 목록
   .idea-file-list-ro {
     margin-top: 0;
@@ -539,31 +526,19 @@
 // IdeaComments가 Teleport로 IdeaDetailPanel footer(#idea-comment-dock)에 넣는다 — 스크롤과 관계없이 항상 하단에 보인다
 // (댓글 영역 밖이라 .idea-comment-thread 하위 입력창 스타일이 적용되지 않으므로 여기서 지정)
 // ===================================
-// 입력창이 있을 때 하단 영역 위쪽에 그림자 — 스크롤되는 본문과 고정된 하단 영역을 구분
-// (ispark .ui-drawer-footer[data-v]와 같은 특이도 — main.scss가 뒤에 로드되어 이김)
-.ui-drawer-footer:has(.board-comment-dock-composer) {
-  box-shadow: 0 -6px 16px rgba($color-text-dark, 0.16);
-}
-
 .board-comment-dock {
   // 댓글 권한이 없어 입력창이 없으면 자리도 차지하지 않는다
   &:empty {
     display: none;
   }
 
-  // "댓글 작성" 영역 — 옅은 회색 둥근 상자 (수정·삭제 버튼 줄은 상자 밖 흰 배경)
-  // 제목 한 줄, 입력창 한 줄, 글자수·등록 버튼 한 줄
+  // 한 줄 입력 + 등록 버튼 (그림자·배경 상자 없음). 답글·수정 중에만 위에 대상 안내 제목이 붙는다
   .board-comment-dock-composer {
-    padding: $spacing-sm $spacing-md;
-    border: 1px solid $color-border;
-    border-radius: $border-radius-lg;
-    background: $color-background;
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
       'title title'
-      'input input'
-      'count actions';
+      'input actions';
     align-items: center;
     gap: $spacing-xs $spacing-sm;
   }
@@ -588,15 +563,11 @@
   // block — inline이면 글자 기준선 아래 여백이 생겨 흰 배경이 입력칸 아래로 삐져나온다
   .inq-composer-text {
     display: block;
+    height: 40px;
   }
 
   .board-comment-dock-composer.is-reply .inq-composer-text:focus {
     outline: none;
-  }
-
-  .inq-composer-count {
-    grid-area: count;
-    @include typo($body-small, $color-text-secondary);
   }
 
   .inq-cmt-actions {

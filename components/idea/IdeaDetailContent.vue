@@ -53,7 +53,8 @@
     <div class="idea-detail-like-row">
       <UiButton
         class="idea-detail-like-button"
-        :variant="idea.likedYn === 'Y' ? 'primary' : 'outline'"
+        :class="{ 'is-liked': idea.likedYn === 'Y' }"
+        variant="outline"
         size="lg"
         :aria-pressed="idea.likedYn === 'Y'"
         @click="$emit('like')"

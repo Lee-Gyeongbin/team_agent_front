@@ -13,6 +13,7 @@
           class="board-comment-dock-composer"
           :class="{ 'is-reply': replyTarget || editParent }"
           :title="dockTitle"
+          hide-count
           :text="composer ? text : newCommentText"
           :disabled="busy"
           :save-disabled="!canSaveDockComment"
@@ -70,28 +71,6 @@
               </span>
               <strong>{{ writer(comment) }}</strong>
               <span class="inq-cmt-date">{{ comment.createDt }}</span>
-              <UiDropdownMenu
-                v-if="canComment && comment.createId === user?.userId"
-                :items="commentMenuItems"
-                align="end"
-                content-class="idea-comment-menu-content"
-                @select="(value) => onCommentMenuSelect(value, comment)"
-              >
-                <template #trigger>
-                  <UiButton
-                    class="idea-comment-menu"
-                    icon-only
-                    variant="ghost"
-                    size="xs"
-                    aria-label="댓글 관리"
-                    :disabled="busy"
-                  >
-                    <template #icon-left>
-                      <i class="icon icon-add-dot size-20" aria-hidden="true" />
-                    </template>
-                  </UiButton>
-                </template>
-              </UiDropdownMenu>
             </div>
             <div class="idea-comment-body">
               <button
@@ -111,15 +90,38 @@
                 @keydown.enter="onReplyMarker($event, comment)"
                 v-html="commentBodyHtml(comment)"
               />
-              <button
+              <!-- 본인 댓글·답글이면 수정·삭제를 답글 달기 옆에 바로 노출 -->
+              <div
                 v-if="canComment"
-                type="button"
-                class="idea-comment-reply"
-                :disabled="busy"
-                @click="startComposer('reply', comment)"
+                class="idea-comment-actions"
               >
-                답글 달기
-              </button>
+                <template v-if="comment.createId === user?.userId">
+                  <button
+                    type="button"
+                    class="idea-comment-reply"
+                    :disabled="busy"
+                    @click="startComposer('edit', comment)"
+                  >
+                    수정
+                  </button>
+                  <button
+                    type="button"
+                    class="idea-comment-reply"
+                    :disabled="busy"
+                    @click="removeComment(comment)"
+                  >
+                    삭제
+                  </button>
+                </template>
+                <button
+                  type="button"
+                  class="idea-comment-reply"
+                  :disabled="busy"
+                  @click="startComposer('reply', comment)"
+                >
+                  답글 달기
+                </button>
+              </div>
             </div>
             <button
               v-if="commentPreviews.get(comment.commentId)?.isLong"
@@ -138,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { UiButton, UiDropdownMenu } from '@leechanyong/ispark-ui'
+import { UiButton } from '@leechanyong/ispark-ui'
 import { useIdeaApi } from '~/composables/idea/useIdeaApi'
 import { openConfirm } from '~/composables/useDialog'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
@@ -280,10 +282,14 @@ const editMention = computed(() => {
 const editParent = computed(() => commentsById.value.get(editTarget.value?.parentId ?? '') ?? null)
 const dockReplyTo = computed(() => replyTarget.value ?? editParent.value)
 
-const dockTitle = computed(() => (dockReplyTo.value ? `↳ ${writer(dockReplyTo.value)}님에게 답글` : '댓글 작성'))
+// 새 댓글은 제목 없이 한 줄 입력창만 — 답글·수정 중일 때만 대상을 안내한다
+const dockTitle = computed(() => {
+  if (dockReplyTo.value) return `↳ ${writer(dockReplyTo.value)}님에게 답글`
+  return editTarget.value ? '댓글 수정' : undefined
+})
 
-const dockPlaceholder = computed(() =>
-  dockReplyTo.value ? `${writer(dockReplyTo.value)}님에게 답글을 입력하세요` : '댓글을 입력하세요',
+const dockPlaceholder = computed(
+  () => `${dockReplyTo.value ? `${writer(dockReplyTo.value)}님에게 답글을 입력하세요` : '댓글을 입력하세요'} (최대 3,000자)`,
 )
 
 const canSaveDockComment = computed(() => Boolean((composer.value ? text.value : newCommentText.value).trim()))
@@ -317,17 +323,6 @@ function onReplyMarker(event: MouseEvent | KeyboardEvent, comment: IdeaComment) 
   if (!comment.parentId || !(event.target as HTMLElement).closest('.idea-comment-reply-marker')) return
   event.preventDefault()
   scrollToComment(comment.parentId)
-}
-
-const commentMenuItems = [
-  { value: 'edit', label: '수정' },
-  { value: 'delete', label: '삭제', color: 'danger' as const },
-]
-
-function onCommentMenuSelect(value: string, comment: IdeaComment) {
-  if (busy.value) return
-  if (value === 'edit') startComposer('edit', comment)
-  if (value === 'delete') void removeComment(comment)
 }
 
 function startComposer(mode: 'reply' | 'edit', target: IdeaComment) {
