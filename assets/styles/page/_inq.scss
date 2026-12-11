@@ -488,7 +488,7 @@
     // 답변이 길어 스크롤돼도 머리띠는 박스 상단에 고정 (문의내역 박스의 제목·작성자 줄처럼)
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: $z-sticky;
     background: color-mix(in srgb, var(--color-primary) 7%, #fff);
 
     .notice-detail-meta {
@@ -508,7 +508,7 @@
     gap: 6px;
     @include typo($body-xlarge-bold, $color-text-primary);
 
-    .icon-admin-reply-bubble {
+    .inq-answer-icon {
       color: var(--color-primary);
     }
   }

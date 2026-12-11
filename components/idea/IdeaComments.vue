@@ -33,13 +33,35 @@
         ref="commentsList"
         class="inq-answer-list"
       >
-        <p v-if="loadError" class="idea-comment-note" role="status">
+        <p
+          v-if="loadError"
+          class="idea-comment-note"
+          role="status"
+        >
           {{ loadError }}
-          <UiButton size="xs" variant="outline" @click="loadComments">다시 불러오기</UiButton>
+          <UiButton
+            size="xs"
+            variant="outline"
+            @click="loadComments"
+          >
+            다시 불러오기
+          </UiButton>
         </p>
-        <p v-else-if="loading && !comments.length" class="idea-comment-note" role="status">댓글을 불러오는 중입니다.</p>
-        <p v-else-if="!comments.length" class="idea-comment-note">등록된 댓글이 없습니다.</p>
-        <template v-for="{ comment, depth } in orderedComments" :key="comment.commentId">
+        <p
+          v-else-if="loading && !comments.length"
+          class="idea-comment-note"
+          role="status"
+        >
+          댓글을 불러오는 중입니다.
+        </p>
+        <UiEmpty
+          v-else-if="!comments.length"
+          title="등록된 댓글이 없습니다."
+        />
+        <template
+          v-for="{ comment, depth } in orderedComments"
+          :key="comment.commentId"
+        >
           <article
             :id="`idea-comment-${comment.commentId}`"
             class="inq-cmt"
@@ -56,7 +78,10 @@
               aria-hidden="true"
             />
             <div class="inq-cmt-head">
-              <span class="idea-comment-avatar" aria-hidden="true">
+              <span
+                class="idea-comment-avatar"
+                aria-hidden="true"
+              >
                 <img
                   v-if="comment.profileImgUrl && !brokenProfileUrls.has(comment.profileImgUrl)"
                   :src="comment.profileImgUrl"
@@ -64,9 +89,10 @@
                   @error="brokenProfileUrls.add(comment.profileImgUrl ?? '')"
                 />
                 <!-- 마이페이지 기본 프로필(.my-page-avatar-icon)과 같은 아이콘 -->
-                <i
+                <UiIcon
                   v-else
-                  class="icon-user size-14"
+                  name="user"
+                  size="14"
                 />
               </span>
               <strong>{{ writer(comment) }}</strong>
@@ -96,31 +122,31 @@
                 class="idea-comment-actions"
               >
                 <template v-if="comment.createId === user?.userId">
-                  <button
-                    type="button"
-                    class="idea-comment-reply"
+                  <UiButton
+                    variant="ghost"
+                    size="xxs"
                     :disabled="busy"
                     @click="startComposer('edit', comment)"
                   >
                     수정
-                  </button>
-                  <button
-                    type="button"
-                    class="idea-comment-reply"
+                  </UiButton>
+                  <UiButton
+                    variant="ghost"
+                    size="xxs"
                     :disabled="busy"
                     @click="removeComment(comment)"
                   >
                     삭제
-                  </button>
+                  </UiButton>
                 </template>
-                <button
-                  type="button"
-                  class="idea-comment-reply"
+                <UiButton
+                  variant="ghost"
+                  size="xxs"
                   :disabled="busy"
                   @click="startComposer('reply', comment)"
                 >
                   답글 달기
-                </button>
+                </UiButton>
               </div>
             </div>
             <button
@@ -140,7 +166,7 @@
 </template>
 
 <script setup lang="ts">
-import { UiButton } from '@leechanyong/ispark-ui'
+import { UiButton, UiIcon } from '@leechanyong/ispark-ui'
 import { useIdeaApi } from '~/composables/idea/useIdeaApi'
 import { openConfirm } from '~/composables/useDialog'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
@@ -157,7 +183,7 @@ const comments = ref<IdeaComment[]>([])
 const commentsList = ref<HTMLElement | null>(null)
 const initialCommentsLoaded = ref(false)
 watch(
-  () => props.jumpToComments && initialCommentsLoaded.value ? commentsList.value : null,
+  () => (props.jumpToComments && initialCommentsLoaded.value ? commentsList.value : null),
   (list, _previousList, onCleanup) => {
     const drawerBody = list?.closest<HTMLElement>('.ui-drawer-body')
     if (!list || !drawerBody) return
@@ -232,7 +258,7 @@ const scrollToComment = (id: string, blink = false) => {
 }
 
 watch(
-  () => initialCommentsLoaded.value ? props.targetCommentId : undefined,
+  () => (initialCommentsLoaded.value ? props.targetCommentId : undefined),
   (id, _oldId, onCleanup) => {
     if (!id) return
     let frame = requestAnimationFrame(() => {
@@ -289,7 +315,8 @@ const dockTitle = computed(() => {
 })
 
 const dockPlaceholder = computed(
-  () => `${dockReplyTo.value ? `${writer(dockReplyTo.value)}님에게 답글을 입력하세요` : '댓글을 입력하세요'} (최대 3,000자)`,
+  () =>
+    `${dockReplyTo.value ? `${writer(dockReplyTo.value)}님에게 답글을 입력하세요` : '댓글을 입력하세요'} (최대 3,000자)`,
 )
 
 const canSaveDockComment = computed(() => Boolean((composer.value ? text.value : newCommentText.value).trim()))

@@ -201,24 +201,6 @@
       align-self: last baseline;
     }
 
-    .idea-comment-reply {
-      @include typo($body-small, $color-text-secondary);
-      padding: 2px $spacing-xs;
-      border: 0;
-      background: none;
-      cursor: pointer;
-      white-space: nowrap;
-
-      &:hover:not(:disabled) {
-        text-decoration: underline;
-      }
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: default;
-      }
-    }
-
     .idea-comment-body {
       display: flex;
       align-items: baseline;
@@ -563,7 +545,8 @@
   // block — inline이면 글자 기준선 아래 여백이 생겨 흰 배경이 입력칸 아래로 삐져나온다
   .inq-composer-text {
     display: block;
-    height: 40px;
+    height: $height-xlg;
+    padding-block: $spacing-xs;
   }
 
   .board-comment-dock-composer.is-reply .inq-composer-text:focus {

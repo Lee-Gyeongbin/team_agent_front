@@ -12,9 +12,10 @@
       <!-- 옅은 테마색 머리띠 — 아이콘 + "관리자 답변" + 작성자·답변일 -->
       <header class="notice-detail-header inq-answer-head">
         <h3 class="inq-section-heading inq-answer-title">
-          <i
-            class="icon-admin-reply-bubble size-20"
-            aria-hidden="true"
+          <UiIcon
+            class="inq-answer-icon"
+            name="message-circle-reply"
+            size="20"
           />
           관리자 답변
         </h3>
@@ -57,9 +58,10 @@
     >
       <header class="notice-detail-header inq-answer-head">
         <h3 class="inq-section-heading inq-answer-title">
-          <i
-            class="icon-admin-reply-bubble size-20"
-            aria-hidden="true"
+          <UiIcon
+            class="inq-answer-icon"
+            name="message-circle-reply"
+            size="20"
           />
           관리자 답변
         </h3>
@@ -103,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import { UiIcon } from '@leechanyong/ispark-ui'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import type { InqAnsr, InqComposer } from '~/types/inq'
 import { SECRET_NOTICE, highlightInqMentions, toInqAnswerHtml } from '~/utils/inq/inqUtil'
