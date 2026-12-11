@@ -143,147 +143,941 @@
 }
 
 // ===================================
-// 홈 페이지
+// 홈 페이지 — 리뉴얼 목업(TeamAgent_AI_Renewal.html) CSS 값 그대로 이식
+// 토큰: utils/_variables.scss 의 $renewal-*
+// 목업 원문이 px·weight 단위라 typo 프리셋 대신 목업 값을 직접 쓴다
 // ===================================
 
-// 풀너비 기준 래퍼 — .content 영역을 가득 채우며 화살표 버튼의 absolute 기준점
+// 풀너비 래퍼 — 홈에서만 바탕색·글로우
 .chat-page-wrap {
   position: relative;
   width: 100%;
+  min-height: 100%;
+  background: $renewal-bg-page;
+  letter-spacing: -0.01em;
 
-  // 드래그 진행 중 — 텍스트 선택 방지 (커서는 테마 섹션에서 처리)
-  &.is-theme-dragging {
-    user-select: none;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: $renewal-glow;
+  }
+
+  > .chat-index {
+    position: relative;
+    z-index: 1;
   }
 }
 
+// 위치: 목업 .home 과 동일 — 세로 가운데 정렬이 아니라 상단 여백으로 배치
+// 기본 50vh-150px · 에이전트 패널 열림 50vh-220px · 데이터분석 가이드 50vh-300px
 .chat-index {
+  --home-top: calc(50vh - 150px);
+  --home-top-min: calc(#{$renewal-topbar-h} + 24px);
+
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: calc(100vh - #{$header-height});
-  padding: 30px 16px;
-  // 배경은 .layout-default 전체 그라데이션을 투과 — 독립 배경 없음
+  padding: max(var(--home-top-min), calc(var(--home-top) - #{$header-height})) 16px 96px; // 좌우 16px: .s-center(max 792px) 안에서 입력창 760px 확보
   background: transparent;
+  transition: padding-top 0.5s $renewal-ease;
 
-  .chat-index-header {
-    margin-bottom: 27px;
+  &:has(.chat-home-agent-panel) {
+    --home-top: calc(50vh - 220px);
   }
 
-  .chat-index-title {
-    font-size: 2.25rem;
-    font-weight: $font-weight-bold;
-    line-height: 150%;
-    color: $color-text-primary;
-    margin-bottom: 8px;
-    color: #2d3139;
+  &:has(.chat-home-qguide) {
+    --home-top: calc(50vh - 300px);
   }
 
-  .chat-index-description {
-    font-size: $font-size-2xl;
-    font-weight: $font-weight-semibold;
-    color: #2d3139;
+  .chat-index-main {
+    width: min(100%, 760px);
   }
 
   .chat-index-input-wrapper {
     position: relative;
     z-index: 1;
     width: 100%;
-    margin-bottom: 40px;
+  }
+}
+
+// 인사 문구 (목업 .hero)
+.chat-home-hero {
+  margin: 0 0 28px;
+  font-size: 32px;
+  font-weight: $font-weight-semibold;
+  line-height: 1.35;
+  letter-spacing: -0.9px;
+  color: $renewal-text-heading;
+  text-align: center;
+  word-break: keep-all;
+}
+
+// ===================================
+// 대화 방식 전환 (목업 .modes / .mode-btn)
+// ===================================
+.chat-home-mode-grp {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.chat-home-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: $font-weight-medium;
+  color: $renewal-text-sub;
+  transition:
+    background 0.15s,
+    color 0.15s;
+
+  svg {
+    width: 15px;
+    height: 15px;
   }
 
-  // 에이전트 카드 그리드 (기존 — 하위 호환)
-  .chat-index-card-grp {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    width: $chat-max-width;
-    // 카드 140px * 3행 + gap 12px * 2 = 444px
-    max-height: calc(140px * 3 + 12px * 2);
-    overflow-y: auto;
-    @include custom-scrollbar;
+  &:hover {
+    background: color-mix(in srgb, #{$renewal-bg-elevated} 70%, transparent);
+    color: $renewal-text;
+  }
 
-    // 4열 배치: (768 - 12*3) / 4 = 183px
-    .chat-index-card {
-      width: calc((100% - 12px * 3) / 4);
+  &.is-active {
+    background: $renewal-bg-elevated;
+    font-weight: $font-weight-semibold;
+    color: $renewal-text-heading;
+    box-shadow: $renewal-shadow-seg;
+  }
+}
+
+// ===================================
+// 분류 탭 (목업 .pills / .pill — 홈 패널 · 전체 보기 모달 공통)
+// ===================================
+.chat-home-pill-grp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chat-home-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: $font-weight-medium;
+  line-height: 1;
+  color: $renewal-text-sub;
+
+  .count {
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+    transform: translateY(1px);
+  }
+
+  &:hover {
+    background: $renewal-bg-hover;
+    color: $renewal-text;
+  }
+
+  &.is-active {
+    background: color-mix(in srgb, var(--color-primary) 11%, #fff);
+    font-weight: $font-weight-semibold;
+    color: var(--color-primary-dark);
+  }
+}
+
+// 목업 .link-btn
+.chat-home-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: $renewal-text-sub;
+  white-space: nowrap;
+
+  &:hover {
+    background: $renewal-bg-hover;
+    color: $renewal-text;
+  }
+}
+
+// ===================================
+// 에이전트 패널 (목업 .agent-panel)
+// ===================================
+.chat-home-agent-panel {
+  width: min(100%, 760px);
+  margin: 18px auto 0;
+  padding: 16px;
+  border: 1px solid $renewal-border;
+  border-radius: 22px;
+  background: color-mix(in srgb, #{$renewal-bg-elevated} 78%, transparent);
+  backdrop-filter: blur(10px);
+  animation: chat-home-panel-in 0.45s $renewal-ease 0.06s both;
+
+  .chat-home-agent-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .chat-home-agent-panel-desc {
+    padding: 6px 4px 12px;
+    font-size: 12px;
+    color: $renewal-text-muted;
+  }
+}
+
+@keyframes chat-home-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// 3열 카드 그리드 (목업 .agent-grid)
+.chat-home-agent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  @include mobile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// 에이전트 카드 (목업 .agent-card)
+.chat-home-agent-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid $renewal-border;
+  border-radius: 14px;
+  background: $renewal-bg-elevated;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+
+  &:hover {
+    border-color: $renewal-border-strong;
+    transform: translateY(-1px);
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 11%, #fff);
+  }
+
+  &.is-skeleton {
+    min-height: 62px;
+    border-color: $renewal-divider;
+    background: $renewal-bg-subtle;
+    cursor: default;
+    animation: chat-home-skeleton 1.2s ease-in-out infinite alternate;
+
+    &:hover {
+      transform: none;
+    }
+  }
+
+  .agent-dot {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: $renewal-bg-subtle;
+    color: $renewal-text-sub;
+
+    i {
+      width: 18px;
+      height: 18px;
     }
 
-    // 3개 이하: flex 균등 분배
-    &.is-few {
-      .chat-index-card {
-        width: auto;
-        flex: 1;
+    // 분류별 색 (목업 .cat-KM / .cat-WORK / .cat-LIFE)
+    &.type-km {
+      background: $renewal-cat-km-bg;
+      color: $renewal-cat-km-fg;
+    }
+
+    &.type-work {
+      background: $renewal-cat-work-bg;
+      color: $renewal-cat-work-fg;
+    }
+
+    &.type-life {
+      background: $renewal-cat-life-bg;
+      color: $renewal-cat-life-fg;
+    }
+  }
+
+  .agent-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .agent-name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: $font-weight-semibold;
+    line-height: 1.5;
+    color: $renewal-text-heading;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .agent-desc {
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.5;
+    color: $renewal-text-muted;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+@keyframes chat-home-skeleton {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.5;
+  }
+}
+
+// 하단 안내 문구 (목업 .home-foot .disclaimer)
+.chat-home-disclaimer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  padding: 28px 0 14px;
+  background: linear-gradient(to bottom, transparent, #{$renewal-bg-page} 60%);
+  font-size: 12px;
+  color: $renewal-text-muted;
+  text-align: center;
+  pointer-events: none;
+}
+
+// 낮은 화면 대응 (목업 @media max-height 값 그대로)
+@media (max-height: 780px) {
+  .chat-index {
+    --home-top-min: calc(#{$renewal-topbar-h} + 8px);
+    padding-bottom: 64px;
+
+    &:has(.chat-home-agent-panel) {
+      --home-top: calc(50vh - 260px);
+    }
+
+    &:has(.chat-home-qguide) {
+      --home-top: calc(50vh - 330px);
+    }
+  }
+
+  .chat-home-hero {
+    margin-bottom: 18px;
+    font-size: 27px;
+  }
+
+  .chat-home-mode-grp {
+    margin-top: 10px;
+  }
+
+  .chat-home-agent-panel {
+    margin-top: 12px;
+    padding: 12px;
+
+    .chat-home-agent-panel-head {
+      margin-bottom: 10px;
+    }
+
+    .chat-home-agent-panel-desc {
+      display: none;
+    }
+  }
+
+  .chat-home-agent-grid {
+    gap: 6px;
+  }
+
+  .chat-home-agent-card {
+    gap: 10px;
+    padding: 9px 10px;
+
+    .agent-dot {
+      width: 32px;
+      height: 32px;
+    }
+  }
+}
+
+@media (max-height: 660px) {
+  .chat-home-hero {
+    margin-bottom: 14px;
+    font-size: 24px;
+  }
+
+  .chat-home-agent-card {
+    padding: 8px 10px;
+
+    .agent-dot {
+      width: 28px;
+      height: 28px;
+    }
+
+    .agent-desc {
+      display: none;
+    }
+  }
+}
+
+// ===================================
+// 에이전트 전체 보기 모달 (목업 .modal)
+// ===================================
+.chat-agent-picker {
+  display: flex;
+  flex-direction: column;
+  height: min(86vh, 684px);
+  margin: 0 -22px -22px;
+
+  .chat-agent-picker-tools {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 20px 12px;
+    border-bottom: 1px solid $renewal-divider;
+  }
+
+  .chat-agent-picker-search {
+    min-width: 260px;
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+
+  .chat-agent-picker-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding: 14px 18px 18px;
+    background: $renewal-modal-well;
+    overflow-y: auto;
+    @include custom-scrollbar;
+  }
+
+  .chat-agent-picker-section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 2px 10px;
+    font-size: 14px;
+    font-weight: $font-weight-bold;
+    letter-spacing: -0.2px;
+    color: $renewal-text-heading;
+
+    .count {
+      font-size: 12px;
+      font-weight: $font-weight-semibold;
+      color: $renewal-text-muted;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .desc {
+      margin-left: 2px;
+      font-size: 12.5px;
+      font-weight: $font-weight-normal;
+      color: $renewal-text-muted;
+    }
+  }
+}
+
+// ===================================
+// T2S 질의 가이드 + 입력창 한 카드 (목업 .composer.is-guide / .qhelp)
+// ChatHomeQueryGuide 가 있을 때 바깥 래퍼가 카드가 되고, 입력창은 테두리 없이 아랫부분이 된다
+// ===================================
+.chat-index-input-wrapper:has(> .chat-home-qguide) {
+  border: 1px solid $renewal-border;
+  border-radius: 24px;
+  background: $renewal-bg-elevated;
+  box-shadow: $renewal-shadow-composer;
+  transition: border-color 0.2s;
+
+  &:focus-within {
+    border-color: color-mix(in srgb, var(--color-primary) 35%, #{$renewal-border});
+  }
+
+  .chat-input .chat-input-inner.is-compact {
+    grid-template-columns: 40px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'ctx ctx ctx ctx'
+      'input input input input'
+      'plus . model send'
+      'files files files files';
+    padding: 0 12px 10px;
+    border: 0;
+    border-radius: 0 0 24px 24px;
+    background: transparent;
+    box-shadow: none;
+
+    .chat-search-mode {
+      padding: 14px 8px 2px;
+    }
+
+    .chat-input-top .inp-chat-search.ui-textarea.inp {
+      min-height: 48px;
+      padding: 8px;
+    }
+
+    // 확인 후 분석 (목업 .composer.is-guide .send / .send.ready)
+    .chat-input-bottom-right .btn-chat-send.ui-button.variant-primary.size-btn-xlg.is-validate-mode {
+      width: auto;
+      min-width: 0;
+      height: 40px;
+      padding: 0 16px 0 14px;
+      border-radius: 999px;
+      background: var(--color-primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+
+      &:hover:not(:disabled) {
+        background: var(--color-primary-hover);
+      }
+
+      &.is-disabled,
+      &:disabled {
+        background: color-mix(in srgb, var(--color-primary) 11%, #fff);
+        color: var(--color-primary-dark);
+        opacity: 0.55;
       }
     }
   }
+}
 
-  // 테마 캐러셀 래퍼 — 홈 스코프 내 최대 폭 제한
-  .chat-theme-carousel {
-    width: $chat-max-width;
+.chat-home-qguide {
+  padding: 16px 20px;
+  border-bottom: 1px solid $renewal-divider;
+  border-radius: 23px 23px 0 0;
+  animation: chat-home-fade-up 0.35s $renewal-ease both;
+
+  &.is-collapsed {
+    padding: 12px 20px;
+    background: color-mix(in srgb, var(--color-primary) 3%, transparent);
+
+    .chat-home-qguide-toggle svg {
+      transform: rotate(180deg);
+    }
   }
 }
 
-// ===================================
-// 테마 캐러셀 좌우 화살표 (에이전트 목록 바로 좌/우)
-// ===================================
-
-// 테마 영역(탭·카드·화살표)만 grab — 페이지 전체 스와이프 방지
-.chat-index-theme-section {
+.chat-home-qguide-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  cursor: grab;
+  gap: 10px;
+  min-width: 0;
+  min-height: 28px;
+  cursor: pointer;
+  outline: none;
 
-  .chat-page-wrap.is-theme-dragging &,
-  .is-theme-dragging & {
-    cursor: grabbing;
-  }
-
-  // 클릭 가능한 요소 위에서는 pointer 커서로 재정의
-  button:not(.chat-index-theme-arrow),
-  a,
-  [role='tab'],
-  [role='button'] {
-    cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 8px;
   }
 }
 
-.chat-index-theme-arrow {
-  flex-shrink: 0;
-  display: flex;
+.chat-home-qguide-title {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
-  border: none;
-  font-size: 2rem;
-  font-weight: 300;
-  line-height: 1;
-  color: $color-text-muted;
-  cursor: pointer; // 클릭 커서 — 드래그 핸들이 아닌 클릭 버튼
-  pointer-events: auto; // 래퍼의 pointer-events: none 재정의
-  user-select: none;
-  transition:
-    color $transition-fast,
-    opacity $transition-fast;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: $renewal-text-heading;
+  white-space: nowrap;
 
-  &:hover:not(:disabled) {
+  svg {
     color: var(--color-primary);
   }
+}
 
-  &:disabled {
-    opacity: 0.2;
-    cursor: default;
-    pointer-events: none;
+.chat-home-qguide-sub {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: $renewal-text-muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.is-ok {
+    color: var(--color-primary-dark);
+  }
+}
+
+.chat-home-qguide-prog {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid $renewal-border;
+  border-radius: 999px;
+  background: $renewal-bg-subtle;
+  font-size: 12px;
+  font-weight: 600;
+  color: $renewal-text-sub;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+
+  .n {
+    font-weight: 500;
+    color: $renewal-text-muted;
   }
 
-  @include mobile {
-    width: 40px;
-    height: 40px;
+  &.is-ok {
+    border-color: color-mix(in srgb, var(--color-primary) 24%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 11%, #fff);
+    color: var(--color-primary-dark);
   }
+
+  &.is-warn {
+    border-color: color-mix(in srgb, #{$renewal-warn} 30%, transparent);
+    background: color-mix(in srgb, #{$renewal-warn} 12%, #fff);
+    color: $renewal-warn-text;
+  }
+}
+
+.chat-home-qguide-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  border-radius: 8px;
+  color: $renewal-text-sub;
+
+  svg {
+    transition: transform 0.2s;
+  }
+
+  &:hover {
+    background: $renewal-bg-hover;
+  }
+}
+
+.chat-home-qguide-row {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.chat-home-qguide-plus {
+  flex: none;
+  align-self: center;
+  font-size: 12px;
+  color: $renewal-text-muted;
+}
+
+.chat-home-qguide-cell {
+  display: grid;
+  flex: 1 1 0;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px dashed $renewal-border-strong;
+  border-radius: 11px;
+  background: $renewal-bg-elevated;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+
+  &.is-required {
+    flex-grow: 1.35;
+    border-style: solid;
+    border-color: $renewal-border;
+  }
+
+  &.is-met {
+    border: 1px solid color-mix(in srgb, var(--color-primary) 34%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 5%, #fff);
+
+    .chat-home-qguide-cell-value {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+    }
+  }
+}
+
+.chat-home-qguide-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: $renewal-text-heading;
+  white-space: nowrap;
+}
+
+.chat-home-qguide-badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16px;
+
+  &.type-no {
+    background: color-mix(in srgb, #{$renewal-warn} 16%, #fff);
+    color: $renewal-warn-text;
+  }
+
+  &.type-ok {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  &.type-opt {
+    background: $renewal-bg-subtle;
+    font-weight: 600;
+    color: $renewal-text-muted;
+  }
+}
+
+.chat-home-qguide-cell-value {
+  overflow: hidden;
+  font-size: 13px;
+  color: $renewal-text-placeholder;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  em {
+    font-style: normal;
+    opacity: 0.85;
+  }
+}
+
+.chat-home-qguide-ex {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 10px;
+  background: $renewal-bg-subtle;
+  font-size: 12.5px;
+  color: $renewal-text-sub;
+}
+
+.chat-home-qguide-ex-label {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary) 18%, #fff);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.chat-home-qguide-ex-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  b {
+    font-weight: 600;
+    color: $renewal-text-heading;
+  }
+}
+
+.chat-home-qguide-ex-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+  border-radius: 999px;
+  background: $renewal-bg-elevated;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 11%, #fff);
+  }
+}
+
+// ===================================
+// 추천 질문 (목업 .sugg)
+// ===================================
+.chat-home-sugg {
+  display: grid;
+  gap: 2px;
+  width: min(100%, 600px);
+  margin: 22px auto 0;
+}
+
+.chat-home-sugg-title {
+  padding: 0 14px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: $renewal-text-muted;
+}
+
+.chat-home-sugg-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 14px;
+  color: $renewal-text;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  svg {
+    flex: none;
+    color: $renewal-text-muted;
+    transition:
+      transform 0.15s,
+      color 0.15s;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, #{$renewal-bg-elevated} 72%, transparent);
+
+    svg {
+      color: $renewal-text-sub;
+      transform: translateX(2px);
+    }
+  }
+}
+
+.chat-home-sugg-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes chat-home-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ===================================
+// 글자 세부값 목업 맞춤
+// - 목업은 버튼·입력에도 본문 자간(-0.01em)을 물려받음 (기존 reset 은 normal)
+// ===================================
+.chat-page-wrap,
+.chat-agent-picker-modal {
+  button,
+  input,
+  textarea {
+    letter-spacing: inherit;
+  }
+}
+
+.chat-home-sugg-item {
+  font-weight: 400;
+}
+
+.chat-index .chat-input .chat-input-inner.is-compact {
+  .chat-input-top .inp-chat-search.ui-textarea.inp {
+    font-weight: 400;
+  }
+
+  // 에이전트 칩 글자는 칩 값(13px/600/진한 테마색)을 그대로 따름
+  .chat-search-mode .chat-search-mode-tag span {
+    font: inherit;
+    color: inherit;
+  }
+
+  .chat-search-mode .ref-select .ui-multi-select-trigger.size-xlg.radius-base {
+    font-weight: 400;
+
+    .ui-multi-select-value {
+      font-weight: 400;
+    }
+  }
+
+  .btn-chat-send .btn-chat-send-label {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 21px;
+  }
+}
+
+// 확인 후 분석 — 비활성일 때 글자는 흐린 회색 (목업 .send.blocked)
+.chat-index-input-wrapper:has(> .chat-home-qguide)
+  .chat-input
+  .chat-input-inner.is-compact
+  .chat-input-bottom-right
+  .btn-chat-send.ui-button.variant-primary.size-btn-xlg.is-validate-mode:disabled {
+  color: $renewal-text-muted;
 }

@@ -183,8 +183,8 @@ $breakpoint-lg: 1024px; // 유일한 분기점: PC(1024~) / 모바일+태블릿(
 // ===================================
 // 레이아웃
 // ===================================
-$sidebar-width: 260px;
-$sidebar-width-collapsed: 52px;
+$sidebar-width: 272px; // 리뉴얼 목업
+$sidebar-width-collapsed: 68px; // 리뉴얼 목업
 $header-height: 48px;
 $chat-input-height: 64px;
 $chat-max-width: 768px;
@@ -235,3 +235,57 @@ $z-incident-error: 510; // 장애 오류 모달(네트워크/시스템/DB) — T
 $transition-fast: 150ms ease;
 $transition-base: 200ms ease;
 $transition-slow: 300ms ease;
+
+// ===================================
+// 리뉴얼 목업 토큰 (TeamAgent_AI_Renewal.html · 라이트 테마)
+// 홈 화면(pages/chat/index.vue)과 한 줄 입력창(ChatInput compact)에서만 사용
+// ===================================
+$renewal-bg-page: #fbfcfe;
+$renewal-bg-elevated: #fff;
+$renewal-bg-hover: rgba(30, 52, 84, 0.06);
+$renewal-bg-press: rgba(30, 52, 84, 0.1);
+$renewal-bg-subtle: #f2f5f9;
+$renewal-modal-well: #f5f7fa;
+$renewal-border: #e3e8ef;
+$renewal-border-strong: #d2dae5;
+$renewal-divider: #edf0f4;
+$renewal-text-heading: #1e2124;
+$renewal-text: #353c48;
+$renewal-text-sub: #566071;
+$renewal-text-muted: #7a8597;
+$renewal-text-placeholder: #8b95a5;
+$renewal-shadow-composer:
+  0 1px 3px rgba(41, 70, 109, 0.06),
+  0 8px 28px rgba(72, 117, 167, 0.08);
+$renewal-shadow-pop:
+  0 14px 44px rgba(28, 45, 72, 0.16),
+  0 2px 6px rgba(28, 45, 72, 0.06);
+$renewal-shadow-seg: 0 1px 4px rgba(40, 64, 98, 0.1);
+$renewal-glow:
+  radial-gradient(
+    ellipse 40% 34% at 50% 50%,
+    rgba(183, 206, 250, 0.62) 0%,
+    rgba(207, 222, 252, 0.42) 36%,
+    rgba(228, 234, 252, 0.2) 64%,
+    transparent 100%
+  ),
+  radial-gradient(ellipse 26% 22% at 60% 58%, rgba(214, 204, 250, 0.32) 0%, transparent 100%);
+$renewal-cat-km-fg: #4b61cf;
+$renewal-cat-km-bg: #eceffe;
+$renewal-cat-work-fg: #2a76c9;
+$renewal-cat-work-bg: #e6f1fc;
+$renewal-cat-life-fg: #0d8a89;
+$renewal-cat-life-bg: #e2f4f3;
+$renewal-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+$renewal-topbar-h: 52px;
+
+// 리뉴얼 — 사이드바·헤더 (TeamAgent_AI_Renewal.html)
+$renewal-sidebar-bg: #fff;
+$renewal-sidebar-border: #eef1f5;
+$renewal-side-hover: #f0f4f8;
+$renewal-side-press: #e9eef6;
+$renewal-side-label: #444746;
+$renewal-side-count-bg: #dce5f2;
+$renewal-danger: #d93d42;
+$renewal-warn: #f0a020;
+$renewal-warn-text: #b86e00;

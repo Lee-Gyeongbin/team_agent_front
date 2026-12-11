@@ -6,6 +6,19 @@
     <!-- 사이드바 펼침/접힘 (기본: 패널 막대, 호버: > / <) -->
     <div class="sidebar-top">
       <button
+        v-if="isExpanded"
+        type="button"
+        class="sidebar-brand"
+        aria-label="TeamAgent 홈"
+        @click="navigateTo('/')"
+      >
+        <img
+          class="sidebar-brand-logo"
+          src="~/assets/icons/svg/logo-teamagent.svg"
+          alt="TeamAgent"
+        />
+      </button>
+      <button
         type="button"
         class="sidebar-btn sidebar-toggle-btn"
         :title="isExpanded ? '사이드바 닫기 (Ctrl + .)' : '사이드바 펼치기 (Ctrl + .)'"
@@ -23,6 +36,53 @@
     <!-- 통합 네비게이션: 접힘/펼침 모두 동일 마크업, CSS로 표시 제어 -->
     <nav class="sidebar-nav">
       <div class="sidebar-nav-top">
+        <!-- 고정 메뉴: 새 채팅 / 에이전트 (리뉴얼 목업) -->
+        <button
+          type="button"
+          class="sidebar-nav-item is-strong"
+          :title="!isExpanded ? '새 채팅' : undefined"
+          @click="onClickNewChat"
+        >
+          <UiIcon
+            name="square-pen"
+            size="18"
+            class="sidebar-nav-icon"
+          />
+          <span class="sidebar-nav-label">새 채팅</span>
+        </button>
+        <button
+          type="button"
+          class="sidebar-nav-item"
+          :class="{ 'is-active': isHomeActive }"
+          :title="!isExpanded ? '홈' : undefined"
+          @click="navigateTo('/chat')"
+        >
+          <UiIcon
+            name="house"
+            size="18"
+            class="sidebar-nav-icon"
+          />
+          <span class="sidebar-nav-label">홈</span>
+        </button>
+        <button
+          type="button"
+          class="sidebar-nav-item"
+          :class="{ 'is-active': isAgentPickerOpen }"
+          :title="!isExpanded ? '에이전트' : undefined"
+          @click="isAgentPickerOpen = true"
+        >
+          <UiIcon
+            name="sparkles"
+            size="18"
+            class="sidebar-nav-icon"
+          />
+          <span class="sidebar-nav-label">에이전트</span>
+          <span
+            v-if="chatIndexAgents.length"
+            class="sidebar-nav-count"
+            >{{ chatIndexAgents.length }}</span
+          >
+        </button>
         <button
           v-for="item in topNavItems"
           :key="item.menuId"
@@ -207,30 +267,51 @@
         </div>
       </section>
 
-      <!-- 하단: 설정 트리거 (아이콘 + 텍스트, 접힘 시 아이콘만) -->
-      <div
-        v-if="bottomMenu"
-        class="sidebar-nav-bottom"
-      >
-        <SidebarMenuDropdown
-          v-model:open="isSettingsDropdownOpen"
-          :items="bottomMenu.children ?? []"
-        >
-          <template #trigger>
-            <button
-              class="sidebar-nav-item sidebar-settings-trigger"
-              :class="{ 'is-active': isBottomMenuActive || isSettingsDropdownOpen }"
-              :title="!isExpanded ? bottomMenu.menuName : undefined"
-            >
-              <i class="sidebar-icon sidebar-nav-icon size-20 icon-sidebar-settings" />
-              <span class="sidebar-nav-label">{{ bottomMenu.menuName }}</span>
-              <i class="sidebar-icon icon-arrow-right size-16 sidebar-settings-arrow" />
-            </button>
-          </template>
-        </SidebarMenuDropdown>
+      <!-- 하단: 내 정보 줄 (아바타 · 이름 · 부서 · 설정) -->
+      <div class="sidebar-nav-bottom">
+        <div class="sidebar-me-row">
+          <span
+            class="app-avatar size-sm"
+            :title="!isExpanded ? userDisplayName : undefined"
+            >{{ userInitial }}</span
+          >
+          <span class="sidebar-me">
+            <strong>{{ userDisplayName }}</strong>
+            <small v-if="user?.orgNm">{{ user.orgNm }}</small>
+          </span>
+          <SidebarMenuDropdown
+            v-if="bottomMenu"
+            v-model:open="isSettingsDropdownOpen"
+            :items="bottomMenu.children ?? []"
+          >
+            <template #trigger>
+              <button
+                type="button"
+                class="sidebar-me-btn"
+                :class="{ 'is-active': isBottomMenuActive || isSettingsDropdownOpen }"
+                :title="bottomMenu.menuName"
+                :aria-label="bottomMenu.menuName"
+              >
+                <UiIcon
+                  name="settings"
+                  size="18"
+                />
+              </button>
+            </template>
+          </SidebarMenuDropdown>
+        </div>
       </div>
     </nav>
   </aside>
+
+  <!-- 에이전트 전체 보기 (홈 화면과 같은 모달) -->
+  <ChatAgentPickerModal
+    :is-open="isAgentPickerOpen"
+    :agents="chatIndexAgents"
+    :selected-agent-id="null"
+    @close="isAgentPickerOpen = false"
+    @select="onSelectPickerAgent"
+  />
 
   <!-- 첨부파일 공유 옵션 모달 -->
   <UiModal
@@ -285,8 +366,11 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from 'radix-vue'
+import { UiIcon } from '@leechanyong/ispark-ui'
 import type { MenuItem } from '~/types/menu'
 import type { ChatRoom } from '~/types/chat'
+import type { Agent } from '~/types/agent'
+import { chatIndexAgents, handleSelectChatIndexAgents } from '~/composables/chat/useChatAgentRegistry'
 import { normalizeChatRoomId, parseChatRoomIdFromChatPath } from '~/utils/chat/chatRoomIdUtil'
 const {
   chatRoomList,
@@ -545,7 +629,32 @@ onUnmounted(() => {
   resetSearchHistoryLoadMoreUi()
 })
 
-const isExpanded = ref(false)
+/** 사이드바 펼침 상태 기억 (리뉴얼: 기본 펼침) */
+const SIDEBAR_EXPANDED_STORAGE_KEY = 'ta-sidebar-expanded'
+const isExpanded = ref(import.meta.client ? localStorage.getItem(SIDEBAR_EXPANDED_STORAGE_KEY) !== 'N' : true)
+const isAgentPickerOpen = ref(false)
+
+const { user } = useAuth()
+const userDisplayName = computed(() => user.value?.userNm || '사용자')
+const userInitial = computed(() => userDisplayName.value.charAt(0))
+
+const isHomeActive = computed(() => route.path === '/chat' || route.path === '/chat/')
+
+/** 새 채팅 — 홈으로 가면서 입력·에이전트 선택을 비운다 (홈이 new 쿼리를 받아 초기화) */
+function onClickNewChat() {
+  navigateTo({ path: '/chat', query: { new: String(Date.now()) } })
+}
+
+/** 에이전트 선택 → 홈으로 이동해 입력창에 적용 (홈이 agentId 쿼리를 받아 선택) */
+function onSelectPickerAgent(agent: Agent) {
+  isAgentPickerOpen.value = false
+  navigateTo({ path: '/chat', query: { agentId: agent.agentId } })
+}
+
+// 에이전트 개수 표시용 — 목록은 중복 요청 방지되는 공용 로더 사용
+onMounted(() => {
+  void handleSelectChatIndexAgents()
+})
 const isSearchHistoryOpen = ref(true)
 const isSettingsDropdownOpen = ref(false)
 /** 검색기록 항목 중 '더보기' 드롭다운이 열린 roomId (normalize된 문자열) */
@@ -562,7 +671,8 @@ const activeRoomId = computed(() => parseChatRoomIdFromChatPath(route.path))
 watch(
   isExpanded,
   (val) => {
-    document.documentElement.style.setProperty('--sidebar-width', val ? `${260}px` : `${64}px`)
+    document.documentElement.style.setProperty('--sidebar-width', val ? `${272}px` : `${68}px`)
+    if (import.meta.client) localStorage.setItem(SIDEBAR_EXPANDED_STORAGE_KEY, val ? 'Y' : 'N')
   },
   { immediate: true },
 )

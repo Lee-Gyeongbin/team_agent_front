@@ -1,60 +1,49 @@
 @use '../utils/variables' as *;
 @use '../utils/mixins' as *;
 
+// 리뉴얼 헤더 (TeamAgent_AI_Renewal.html .topbar)
+// 로고는 사이드바로 이동, 테두리 없이 페이지 바탕과 이어짐.
+// 오른쪽: 즉시번역 · 알림 · 아바타(계정 메뉴)
 .app-header {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   flex-shrink: 0;
   height: $header-height;
-  padding: 0 $spacing-md;
+  padding: 0 14px 0 20px;
   z-index: $z-header;
-  // 테마 색상 변수가 있을 때 사이드바와 동일한 미세 틴트 적용, 없으면 흰색 폴백
-  background-color: var(--chat-theme-sidebar-bg-base, #fff);
-  border-bottom: 1px solid $color-border;
-  isolation: isolate;
+  background-color: $renewal-bg-page;
+  letter-spacing: -0.01em;
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-color: var(--chat-theme-sidebar-bg-overlay, transparent);
-    opacity: var(--chat-theme-sidebar-bg-overlay-opacity, 0);
-    transform-origin: bottom center;
-    transform: scaleY(var(--chat-theme-sidebar-bg-overlay-scale, 0));
-    transition: transform 1000ms ease-in-out;
-  }
-
-  > * {
-    position: relative;
-    z-index: 1;
+  button {
+    letter-spacing: inherit;
   }
 
   .header-title-wrap {
     display: flex;
     align-items: center;
     gap: $spacing-sm;
-  }
-
-  .header-logo {
-    height: 22px;
-    width: auto;
+    min-width: 0;
   }
 
   .header-page-title {
-    @include typo($body-xlarge-bold);
-    color: $color-text-heading;
+    padding: 5px 9px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: $renewal-text-heading;
+    @include ellipsis(1);
   }
 
   .header-actions {
     display: flex;
     align-items: center;
-    gap: $spacing-xs;
+    gap: 4px;
   }
 
+  // 즉시번역·알림 패널이 쓰는 아이콘 버튼
   .header-btn {
     position: relative;
     display: flex;
@@ -65,21 +54,17 @@
     border: none;
     border-radius: $border-radius-full;
     background-color: transparent;
-    color: #58616a;
+    color: $renewal-text-sub;
     cursor: pointer;
     transition: background-color $transition-fast;
 
     &:hover {
-      background-color: #e6e8ea;
+      background-color: $renewal-bg-hover;
     }
 
     &.is-active {
-      background-color: var(--color-primary);
-      color: #fff;
-
-      &:hover {
-        background-color: var(--color-primary-hover);
-      }
+      background-color: $renewal-bg-press;
+      color: $renewal-text-heading;
     }
   }
 
@@ -93,62 +78,177 @@
     border-radius: $border-radius-full;
     background-color: $color-error;
   }
+}
 
-  // 테마 피커
-  .theme-picker-wrap {
-    position: relative;
+// 아바타 (헤더 · 사이드바 내 정보 줄 공용)
+.app-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: $border-radius-full;
+  background: color-mix(in srgb, var(--color-primary) 18%, #fff);
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+
+  &.size-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
   }
 
-  .theme-trigger-btn {
-    &.is-active {
-      background-color: #e6e8ea;
-      color: #58616a;
+  &.size-lg {
+    width: 40px;
+    height: 40px;
+    font-size: 15px;
+  }
+}
+
+.header-avatar-btn {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: box-shadow $transition-fast;
+
+  &:hover,
+  &[data-state='open'] {
+    box-shadow: 0 0 0 4px $renewal-bg-hover;
+  }
+}
+
+// 계정 메뉴 (radix 포탈 → 최상위 선택자)
+.header-account-menu {
+  width: 290px;
+  padding: 8px;
+  border: 1px solid $renewal-border;
+  border-radius: 18px;
+  background: $renewal-bg-elevated;
+  box-shadow: $renewal-shadow-pop;
+  z-index: $z-dropdown;
+  letter-spacing: -0.01em;
+
+  button {
+    letter-spacing: inherit;
+  }
+
+  &[data-state='open'] {
+    animation: header-pop-in 0.16s $renewal-ease;
+  }
+
+  .header-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 12px;
+  }
+
+  .header-account-copy {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+
+    strong {
+      font-size: 14px;
+      font-weight: 700;
+      color: $renewal-text-heading;
+    }
+
+    small {
+      font-size: 12px;
+      color: $renewal-text-muted;
+      @include ellipsis(1);
     }
   }
 
-  .theme-current-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: $border-radius-full;
-    border: 2px solid rgba(0, 0, 0, 0.12);
-    flex-shrink: 0;
+  .header-menu-div {
+    height: 1px;
+    margin: 6px 4px;
+    background: $renewal-divider;
   }
 
-  .theme-picker {
-    position: absolute;
-    top: calc(100% + #{$spacing-xs});
-    right: 0;
+  .header-menu-label {
+    padding: 8px 10px 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: $renewal-text-muted;
+  }
+
+  .header-swatch-grp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 2px 10px 8px;
+  }
+
+  // 배경·글자색 모두 테마색 → 선택 링이 currentColor로 테마색을 따라감
+  .header-swatch {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    width: fit-content;
-    padding: $spacing-sm;
-    background: #fff;
-    border: 1px solid $color-border;
-    border-radius: $border-radius-base;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-    z-index: $z-dropdown;
-  }
-
-  .theme-color-btn {
-    flex: 0 0 auto;
-    width: 20px;
-    height: 20px;
-    border: 1px solid transparent;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
     border-radius: $border-radius-full;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
     cursor: pointer;
-    transition: transform 0.2s ease;
 
-    &:hover {
-      transform: scale(1.1);
+    svg {
+      color: #fff;
     }
 
-    &.is-active {
-      border-color: #0f172a;
+    &[aria-pressed='true'] {
+      box-shadow:
+        0 0 0 2px $renewal-bg-elevated,
+        0 0 0 4px currentColor;
     }
   }
 
-  .header-logo {
+  .header-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 500;
+    color: $renewal-text-heading;
     cursor: pointer;
+    outline: none;
+
+    svg {
+      color: $renewal-text-sub;
+    }
+
+    &:hover,
+    &[data-highlighted] {
+      background: $renewal-bg-hover;
+    }
+
+    &.type-danger,
+    &.type-danger svg {
+      color: $renewal-danger;
+    }
+  }
+}
+
+@keyframes header-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

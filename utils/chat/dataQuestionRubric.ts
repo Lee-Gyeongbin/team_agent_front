@@ -66,6 +66,60 @@ export const FORMULA_DISPLAY_ORDER: FormulaDisplayKey[] = [
 export const FORMULA_EXAMPLE_QUESTION =
   '2025년 3월 동안 광고 매출액을 채널별 합계로 집계하고, 전월 대비 증감 추이를 분석해줘'
 
+/** 홈 질의 가이드 칸 — 짧은 라벨 (리뉴얼 목업) */
+export const FORMULA_SHORT_LABELS: Record<FormulaDisplayKey, string> = {
+  period: '기간',
+  metric: '무엇을',
+  groupBy: '구분 단위',
+  calculationAnalysis: '계산·분석',
+  comparison: '비교 기준',
+}
+
+/** 홈 질의 가이드 칸이 비었을 때 보여 줄 예 — FORMULA_EXAMPLE_QUESTION 에서 뽑은 값 */
+export const FORMULA_EXAMPLE_VALUES: Record<FormulaDisplayKey, string> = {
+  period: '2025년 3월',
+  metric: '광고 매출액',
+  groupBy: '채널별',
+  calculationAnalysis: '합계',
+  comparison: '전월 대비',
+}
+
+/** FORMULA_EXAMPLE_QUESTION 을 요소별로 나눈 것 — 요소 부분만 굵게 표시 */
+export const FORMULA_EXAMPLE_PARTS: { text: string; isKey: boolean }[] = [
+  { text: '2025년 3월', isKey: true },
+  { text: ' 동안 ', isKey: false },
+  { text: '광고 매출액', isKey: true },
+  { text: '을 ', isKey: false },
+  { text: '채널별', isKey: true },
+  { text: ' ', isKey: false },
+  { text: '합계', isKey: true },
+  { text: '로 집계하고, ', isKey: false },
+  { text: '전월 대비', isKey: true },
+  { text: ' 증감 추이를 분석해줘', isKey: false },
+]
+
+/**
+ * 판별 규칙(CRITERIA)에 걸린 글자를 요소별로 모은다 — 홈 질의 가이드 칸에 '알아들은 값'으로 표시.
+ * 지표(metric)는 단어 목록 없이 판별하므로 값을 뽑지 않는다 (충족 여부만 표시).
+ */
+export const extractFormulaValues = (text: string): Partial<Record<FormulaDisplayKey, string>> => {
+  const trimmed = text.trim()
+  if (!trimmed) return {}
+  const collect = (key: QuestionCriterionKey): string[] => {
+    const def = CRITERIA.find((c) => c.key === key)
+    if (!def) return []
+    const re = new RegExp(def.detect.source, 'g')
+    return [...trimmed.matchAll(re)].map((m) => m[0].trim()).filter(Boolean)
+  }
+  const join = (list: string[]) => [...new Set(list)].join(', ')
+  return {
+    period: join(collect('period')),
+    groupBy: join(collect('groupBy')),
+    calculationAnalysis: join([...collect('calculation'), ...collect('analysis')]),
+    comparison: join(collect('comparison')),
+  }
+}
+
 export const buildFormulaItems = (score: QuestionScore): FormulaDisplayItem[] => {
   const criteriaMap = new Map(score.criteria.map((c) => [c.key, c]))
 

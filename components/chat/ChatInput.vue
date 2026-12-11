@@ -61,7 +61,12 @@
     <slot name="above-input" />
     <div
       class="chat-input-inner"
-      :class="{ 'is-active': modelValue.trim(), 'is-dragging': isDragging, 'is-disabled': props.disabled }"
+      :class="{
+        'is-active': modelValue.trim(),
+        'is-dragging': isDragging,
+        'is-disabled': props.disabled,
+        'is-compact': props.compact,
+      }"
       @dragenter.prevent="onAttachDragEnter"
       @dragover.prevent="onAttachDragOver"
       @dragleave.prevent="onAttachDragLeave"
@@ -175,6 +180,14 @@
                 class="btn-chat-send-spinner"
                 aria-hidden="true"
               />
+              <!-- 홈(compact): 목업처럼 '확인 후 분석' 글자 버튼 -->
+              <template v-else-if="isValidateMode && props.compact">
+                <UiIcon
+                  name="sparkles"
+                  size="16"
+                />
+                <span class="btn-chat-send-label">확인 후 분석</span>
+              </template>
               <i
                 v-else-if="isValidateMode"
                 class="icon-sidebar-database size-20"
@@ -239,7 +252,7 @@
 </template>
 
 <script setup lang="ts">
-import { UiTooltip } from '@leechanyong/ispark-ui'
+import { UiIcon, UiTooltip } from '@leechanyong/ispark-ui'
 import { getChatAttachmentExtension, getChatFileIconClass } from '~/utils/chat/chatAttachmentDisplayUtil'
 import { buildStopPayload } from '~/utils/chat/chatSocketPayloadUtil'
 import { useChatSocket } from '~/composables/chat/useChatSocket'
@@ -372,6 +385,8 @@ const inputPlaceholder = computed(() => {
 interface Props {
   modelValue: string
   disabled?: boolean
+  /** 한 줄 알약형 배치 (홈 화면 전용 — 리뉴얼 목업 기준) */
+  compact?: boolean
 }
 
 const emit = defineEmits<{
@@ -380,6 +395,7 @@ const emit = defineEmits<{
 
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
+  compact: false,
 })
 
 const attachInputRef = ref<HTMLInputElement | null>(null)

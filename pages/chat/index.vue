@@ -1,64 +1,125 @@
 <template>
-  <div
-    ref="chatPageRef"
-    class="chat-page-wrap"
-  >
+  <div class="chat-page-wrap">
     <div
       class="chat-index s-center"
-      :class="{
-        'is-survey-mode':
-          isSurveyVisible ||
-          isGenderStepVisible ||
-          isRecommendVisible ||
-          isTranslateVisible ||
-          isAutoRecommendVisible ||
-          isNewsCuratorVisible,
-      }"
-      :style="activeThemeStyle"
+      :class="{ 'is-survey-mode': isSurveyMode }"
     >
       <div class="chat-index-main">
-        <!-- 헤더 (설문 모드에서 숨김) -->
-        <div
-          v-if="
-            !isSurveyVisible &&
-            !isGenderStepVisible &&
-            !isRecommendVisible &&
-            !isTranslateVisible &&
-            !isAutoRecommendVisible &&
-            !isNewsCuratorVisible
-          "
-          class="chat-index-header"
+        <!-- 인사 (설문 모드에서 숨김) -->
+        <h1
+          v-if="!isSurveyMode"
+          class="chat-home-hero"
           data-aos="fade-up"
         >
-          <h1 class="chat-index-title f-center">TeamAgent</h1>
-          <p class="chat-index-description f-center">{{ greetingText }}</p>
-        </div>
+          {{ greetingText }}
+        </h1>
 
         <!-- 채팅 입력창 (설문 진행 중 비활성화, 데이터분석 모드는 잠금 제외) -->
         <div
           class="chat-index-input-wrapper"
-          :class="{
-            'is-survey-locked':
-              isSurveyVisible ||
-              isGenderStepVisible ||
-              isRecommendVisible ||
-              isTranslateVisible ||
-              isAutoRecommendVisible ||
-              isNewsCuratorVisible,
-          }"
+          :class="{ 'is-survey-locked': isSurveyMode }"
           data-aos="fade-up"
           data-aos-delay="200"
         >
-          <DataQuestionGuide
-            :theme-icon-class-nm="selectedChatThemeAgent?.iconClassNm ?? 'icon-chart-ai'"
-            :theme-color-hex="selectedChatThemeAgent?.colorHex ?? ''"
-          />
-          <ChatInput v-model="chatMessage">
+          <!-- T2S 질의 가이드: 입력창과 한 카드로 묶임 (_home.scss :has 규칙) -->
+          <ChatHomeQueryGuide />
+          <ChatInput
+            v-model="chatMessage"
+            compact
+          >
             <template #above-input>
               <ChatInputGuide />
             </template>
           </ChatInput>
         </div>
+
+        <template v-if="!isSurveyMode">
+          <!-- 대화 방식 전환 -->
+          <div
+            class="chat-home-mode-grp"
+            role="group"
+            aria-label="대화 방식"
+            data-aos="fade-up"
+            data-aos-delay="300"
+          >
+            <button
+              type="button"
+              class="chat-home-mode-btn"
+              :class="{ 'is-active': homeMode === 'general' }"
+              :aria-pressed="homeMode === 'general'"
+              @click="homeMode = 'general'"
+            >
+              일반 대화
+            </button>
+            <button
+              type="button"
+              class="chat-home-mode-btn"
+              :class="{ 'is-active': homeMode === 'agent' }"
+              :aria-pressed="homeMode === 'agent'"
+              @click="onClickAgentMode"
+            >
+              <UiIcon
+                name="sparkles"
+                size="16"
+              />
+              에이전트
+            </button>
+          </div>
+
+          <!-- 일반 대화: 추천 질문 -->
+          <div
+            v-if="homeMode === 'general'"
+            class="chat-home-sugg"
+          >
+            <button
+              v-for="item in GENERAL_HOME_SUGGESTIONS"
+              :key="item.text"
+              type="button"
+              class="chat-home-sugg-item"
+              @click="onFillSuggestion(item.text)"
+            >
+              <UiIcon
+                :name="item.icon ?? 'sparkles'"
+                size="17"
+              />
+              <span class="chat-home-sugg-text">{{ item.text }}</span>
+            </button>
+          </div>
+
+          <!-- 에이전트를 고른 상태: 그 에이전트 추천 질문 ('에이전트' 버튼을 다시 누르면 카드 패널) -->
+          <div
+            v-else-if="isAgentSuggestionMode"
+            class="chat-home-sugg"
+          >
+            <template v-if="agentSuggestions.length">
+              <div class="chat-home-sugg-title">{{ selectedChatThemeAgent?.agentNm }} 추천 질문</div>
+              <button
+                v-for="text in agentSuggestions"
+                :key="text"
+                type="button"
+                class="chat-home-sugg-item"
+                @click="onFillSuggestion(text)"
+              >
+                <UiIcon
+                  name="arrow-right"
+                  size="17"
+                />
+                <span class="chat-home-sugg-text">{{ text }}</span>
+              </button>
+            </template>
+          </div>
+
+          <!-- 에이전트 모드: 최근 사용 · 분류별 카드 -->
+          <ChatHomeAgentPanel
+            v-else
+            :agents="chatIndexAgents"
+            :recent-agents="recentAgents"
+            :selected-agent-id="selectedChatAgentId"
+            :is-loading="isLoadingChatIndexAgents"
+            @select="onClickChatIndexAgent"
+            @open-all="isAgentPickerOpen = true"
+          />
+        </template>
       </div>
 
       <!-- 설문 에이전트 (svcTy C + subCfg SURVEY) -->
@@ -106,62 +167,14 @@
         @close="handleCloseNewsCurator"
         @submit="handleIndexNewsCuratorSubmit"
       />
-      <!-- 에이전트 카드 (설문 모드 아닐 때) -->
-      <template
-        v-if="
-          !isSurveyVisible &&
-          !isGenderStepVisible &&
-          !isRecommendVisible &&
-          !isTranslateVisible &&
-          !isAutoRecommendVisible &&
-          !isNewsCuratorVisible
-        "
-      >
-        <div
-          class="chat-index-theme-section"
-          :aria-hidden="!showThemeArrows || undefined"
-        >
-          <button
-            v-show="showThemeArrows"
-            type="button"
-            class="chat-index-theme-arrow chat-index-theme-arrow--prev"
-            :disabled="activeThemeIndex === 0"
-            aria-label="이전 테마"
-            @click="moveToPrevTheme"
-          >
-            ‹
-          </button>
-          <!-- 테마 캐러셀 (4테마 에이전트) -->
-          <ChatThemeCarousel
-            v-if="isLoadingChatIndexAgents || hasThemeAgents"
-            v-model:active-key="activeThemeKey"
-            :agents="chatIndexAgents"
-            :selected-agent-id="selectedChatAgentId"
-            :is-loading="isLoadingChatIndexAgents"
-            data-aos="fade-up"
-            data-aos-delay="400"
-            @select="onClickChatIndexAgent"
-          />
-          <p
-            v-else
-            class="chat-index-agent-hint f-center"
-            data-aos="fade-up"
-            data-aos-delay="400"
-          >
-            사용 가능한 에이전트가 없습니다. 에이전트 관리에서 등록해 주세요.
-          </p>
-          <button
-            v-show="showThemeArrows"
-            type="button"
-            class="chat-index-theme-arrow chat-index-theme-arrow--next"
-            :disabled="activeThemeIndex === visibleThemes.length - 1"
-            aria-label="다음 테마"
-            @click="moveToNextTheme"
-          >
-            ›
-          </button>
-        </div>
-      </template>
+      <!-- 에이전트 전체 보기 -->
+      <ChatAgentPickerModal
+        :is-open="isAgentPickerOpen"
+        :agents="chatIndexAgents"
+        :selected-agent-id="selectedChatAgentId"
+        @close="isAgentPickerOpen = false"
+        @select="onSelectPickerAgent"
+      />
       <!-- 메일 브리핑 로그인 모달 -->
       <MailLoginModal
         :is-open="isLoginModalOpen"
@@ -177,6 +190,12 @@
         @hide="hideFeatureNoticeForever"
       />
     </div>
+    <p
+      v-if="!isSurveyMode"
+      class="chat-home-disclaimer"
+    >
+      TeamAgent는 실수할 수 있습니다. 중요한 정보는 원문을 확인하세요.
+    </p>
   </div>
 </template>
 
@@ -186,19 +205,14 @@ import { parseRecommendConfigFromAgent } from '~/utils/chat/recommendAgentUtil'
 import { parseTranslateConfigFromAgent } from '~/utils/chat/translateAgentUtil'
 import { parseCurationConfigFromAgent } from '~/utils/chat/newsCuratorUtil'
 import { parseAutoRecommendConfigFromAgent } from '~/utils/chat/autoRecommendUtil'
-import {
-  CHAT_THEMES,
-  groupAgentsByTheme,
-  getVisibleThemes,
-  getInitialThemeKey,
-  findThemeByKey,
-} from '~/utils/chat/chatThemeUtil'
+import { UiIcon } from '@leechanyong/ispark-ui'
+import { AGENT_HOME_SUGGESTIONS, GENERAL_HOME_SUGGESTIONS } from '~/utils/chat/chatHomeSuggestions'
 import { useMailStore } from '~/composables/mail/useMailStore'
 import { useDataQuestionGate } from '~/composables/chat/useDataQuestionGate'
 import { useChatFeatureNotice } from '~/composables/chat/useChatFeatureNotice'
 import type { Agent } from '~/types/agent'
 
-const { chatMessage, selectChatRoomList, selectModelOptions, resetChatRoom } = useChatRooms()
+const { chatMessage, chatRoomList, selectChatRoomList, selectModelOptions, resetChatRoom } = useChatRooms()
 const { resetGate } = useDataQuestionGate()
 const {
   selectedChatAgentId,
@@ -236,152 +250,68 @@ const {
   hideForever: hideFeatureNoticeForever,
   initFeatureNotice,
 } = useChatFeatureNotice()
-const THEME_BG_FADE_MS = 1000
-let themeBgFadeTimer: ReturnType<typeof window.setTimeout> | null = null
+// ===== 홈 화면 상태 =====
 
-// ===== 테마 캐러셀 상태 =====
-
-/** 풀너비 페이지 래퍼 ref — 드래그 및 화살표 버튼 기준점 */
-const chatPageRef = ref<HTMLElement | null>(null)
-
-/** 현재 활성 테마 키 */
-const activeThemeKey = ref(CHAT_THEMES[0].key)
-
-/** 테마별로 그룹핑된 에이전트 */
-const groupedAgents = computed(() => groupAgentsByTheme(chatIndexAgents.value))
-
-/** 에이전트가 있는 테마만 (로딩 중에는 전체) */
-const visibleThemes = computed(() =>
-  isLoadingChatIndexAgents.value ? CHAT_THEMES : getVisibleThemes(groupedAgents.value),
-)
-
-/** 활성 테마 인덱스 (visibleThemes 기준) */
-const activeThemeIndex = computed(() => visibleThemes.value.findIndex((t) => t.key === activeThemeKey.value))
-
-const moveToPrevTheme = () => {
-  if (activeThemeIndex.value > 0) activeThemeKey.value = visibleThemes.value[activeThemeIndex.value - 1].key
-}
-
-const moveToNextTheme = () => {
-  if (activeThemeIndex.value < visibleThemes.value.length - 1)
-    activeThemeKey.value = visibleThemes.value[activeThemeIndex.value + 1].key
-}
-
-/** 4테마 중 에이전트가 1개 이상 있으면 true */
-const hasThemeAgents = computed(() => getVisibleThemes(groupedAgents.value).length > 0)
-
-/** 화살표 버튼 표시 여부 — v-show 전용 (v-if 사용 시 DOM 동적 추가/제거로 Nuxt 루트 경고 발생) */
-const showThemeArrows = computed(
+/** 설문·추천·번역 등 에이전트 카드가 홈을 차지한 상태 */
+const isSurveyMode = computed(
   () =>
-    (isLoadingChatIndexAgents.value || hasThemeAgents.value) &&
-    !isSurveyVisible.value &&
-    !isGenderStepVisible.value &&
-    !isRecommendVisible.value &&
-    !isTranslateVisible.value &&
-    !isAutoRecommendVisible.value &&
-    !isNewsCuratorVisible.value,
+    isSurveyVisible.value ||
+    isGenderStepVisible.value ||
+    isRecommendVisible.value ||
+    isTranslateVisible.value ||
+    isAutoRecommendVisible.value ||
+    isNewsCuratorVisible.value,
 )
 
-/** 활성 테마 CSS 변수 스타일 — .chat-index 스코프에 주입 (primary 계열 변수) */
-const activeThemeStyle = computed(() => {
-  const theme = findThemeByKey(activeThemeKey.value)
-  if (!theme) return undefined
-  return {
-    '--color-primary': theme.primary,
-    '--color-primary-hover': theme.primaryHover,
-    '--color-primary-dark': theme.primaryDark,
-    '--color-primary-dark-hover': theme.primaryDarkHover,
-    '--color-primary-rgb': theme.primaryRgb,
-    '--color-primary-bg': theme.primaryBg,
+/** 대화 방식 — 일반 대화 / 에이전트 */
+const homeMode = ref<'general' | 'agent'>('general')
+
+/** 에이전트 전체 보기 모달 */
+const isAgentPickerOpen = ref(false)
+
+/** 최근 사용 에이전트 최대 개수 (3열 × 2행) */
+const RECENT_AGENT_LIMIT = 6
+
+/** 채팅방 목록(최근 생성 순)에서 뽑은 최근 사용 에이전트 — 현재 사용 가능한 것만 */
+const recentAgents = computed<Agent[]>(() => {
+  const agentMap = new Map(chatIndexAgents.value.map((agent) => [agent.agentId, agent]))
+  const rooms = [...chatRoomList.value].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
+  const result: Agent[] = []
+  for (const room of rooms) {
+    const agent = room.agentId ? agentMap.get(room.agentId) : undefined
+    if (agent && !result.includes(agent)) result.push(agent)
+    if (result.length >= RECENT_AGENT_LIMIT) break
   }
+  return result
 })
 
-/** document.documentElement에 테마 배경 CSS 변수를 전역 적용한다 */
-const applyGlobalThemeBg = (themeKey: string) => {
-  const theme = findThemeByKey(themeKey)
-  const root = document.documentElement
-  if (!theme) return
+/** 에이전트를 고른 뒤 카드 패널을 다시 펼쳤는지 */
+const isAgentPanelOpen = ref(false)
 
-  const nextBg = theme.bgGradient
-  const nextSidebarBg = theme.sidebarBg
+/** 입력창 쪽에서 에이전트를 고르면 에이전트 모드로 맞추고, 패널은 접어 추천 질문을 보여 준다 */
+watch(selectedChatAgentId, (agentId) => {
+  if (agentId) homeMode.value = 'agent'
+  isAgentPanelOpen.value = false
+})
 
-  const currentBg = root.style.getPropertyValue('--chat-theme-bg-base').trim()
-  const currentSidebarBg = root.style.getPropertyValue('--chat-theme-sidebar-bg-base').trim()
+const isAgentSuggestionMode = computed(() => !!selectedChatAgentId.value && !isAgentPanelOpen.value)
+const agentSuggestions = computed(() => AGENT_HOME_SUGGESTIONS[selectedChatAgentId.value ?? ''] ?? [])
 
-  // 첫 적용은 즉시 반영 (초기 진입 시 깜빡임 방지)
-  if (!currentBg && !currentSidebarBg) {
-    root.style.setProperty('--chat-theme-bg-base', nextBg)
-    root.style.setProperty('--chat-theme-sidebar-bg-base', nextSidebarBg)
-    root.style.setProperty('--chat-theme-bg-overlay-opacity', '0')
-    root.style.setProperty('--chat-theme-bg-overlay-scale', '0')
-    root.style.setProperty('--chat-theme-sidebar-bg-overlay-opacity', '0')
-    root.style.setProperty('--chat-theme-sidebar-bg-overlay-scale', '0')
+/** '에이전트' 버튼 — 에이전트를 고른 상태에서 다시 누르면 카드 패널 열기/닫기 */
+const onClickAgentMode = () => {
+  if (homeMode.value === 'agent' && selectedChatAgentId.value) {
+    isAgentPanelOpen.value = !isAgentPanelOpen.value
     return
   }
-
-  // 동일 테마 재적용은 무시
-  if (currentBg === nextBg && currentSidebarBg === nextSidebarBg) return
-
-  // 새 테마는 base에 즉시 반영하고, 이전 테마를 overlay로 올려 위에서 아래로 걷어낸다.
-  // 반투명 그라데이션끼리 겹쳐 진해지는 현상을 방지한다.
-  root.style.setProperty('--chat-theme-bg-base', nextBg)
-  root.style.setProperty('--chat-theme-sidebar-bg-base', nextSidebarBg)
-  root.style.setProperty('--chat-theme-bg-overlay', currentBg)
-  root.style.setProperty('--chat-theme-sidebar-bg-overlay', currentSidebarBg)
-  root.style.setProperty('--chat-theme-bg-overlay-opacity', '1')
-  root.style.setProperty('--chat-theme-sidebar-bg-overlay-opacity', '1')
-  root.style.setProperty('--chat-theme-bg-overlay-scale', '1')
-  root.style.setProperty('--chat-theme-sidebar-bg-overlay-scale', '1')
-
-  // transition 트리거를 위해 reflow 보장 후 scale 축소
-  void root.offsetHeight
-  root.style.setProperty('--chat-theme-bg-overlay-scale', '0')
-  root.style.setProperty('--chat-theme-sidebar-bg-overlay-scale', '0')
-
-  if (themeBgFadeTimer) window.clearTimeout(themeBgFadeTimer)
-  themeBgFadeTimer = window.setTimeout(() => {
-    root.style.setProperty('--chat-theme-bg-overlay-opacity', '0')
-    root.style.setProperty('--chat-theme-bg-overlay-scale', '0')
-    root.style.setProperty('--chat-theme-sidebar-bg-overlay-opacity', '0')
-    root.style.setProperty('--chat-theme-sidebar-bg-overlay-scale', '0')
-    themeBgFadeTimer = null
-  }, THEME_BG_FADE_MS)
+  homeMode.value = 'agent'
 }
 
-const clearGlobalThemeBg = () => {
-  const root = document.documentElement
-  if (themeBgFadeTimer) {
-    window.clearTimeout(themeBgFadeTimer)
-    themeBgFadeTimer = null
-  }
-  root.style.removeProperty('--chat-theme-bg-base')
-  root.style.removeProperty('--chat-theme-bg-overlay')
-  root.style.removeProperty('--chat-theme-bg-overlay-opacity')
-  root.style.removeProperty('--chat-theme-bg-overlay-scale')
-  root.style.removeProperty('--chat-theme-sidebar-bg-base')
-  root.style.removeProperty('--chat-theme-sidebar-bg-overlay')
-  root.style.removeProperty('--chat-theme-sidebar-bg-overlay-opacity')
-  root.style.removeProperty('--chat-theme-sidebar-bg-overlay-scale')
+/** 추천 질문 → 입력창에 채우고 포커스 */
+const onFillSuggestion = async (text: string) => {
+  chatMessage.value = text
+  await nextTick()
+  document.querySelector<HTMLTextAreaElement>('.chat-index textarea.inp-chat-search')?.focus()
 }
-
-/** 에이전트 로드 완료 후 에이전트가 있는 첫 테마로 이동 */
-watch(
-  () => isLoadingChatIndexAgents.value,
-  (loading) => {
-    if (!loading) {
-      activeThemeKey.value = getInitialThemeKey(groupedAgents.value)
-    }
-  },
-)
-
-/** activeThemeKey 변경 시 전역 배경 즉시 반영 */
-watch(
-  activeThemeKey,
-  (key) => {
-    applyGlobalThemeBg(key)
-  },
-  { immediate: true },
-)
 
 /** guideTpCd '001' 인사 멘트 — 있으면 content의 {{userName}} 치환, 없으면 기존 텍스트 */
 const greetingText = computed(() => {
@@ -389,7 +319,7 @@ const greetingText = computed(() => {
   if (greetGuide?.content) {
     return greetGuide.content.replace('{{userName}}', user.value?.userNm ?? '')
   }
-  return (user.value?.userNm ? user.value.userNm + '님, ' : '') + '어떤게 궁금하세요?'
+  return (user.value?.userNm ? user.value.userNm + '님, ' : '') + '무엇부터 시작할까요?'
 })
 
 /** 카드 클릭 분기: 메일(svcTy=A)은 인증 확인 후 이동 or 로그인 모달, 그 외는 기존 에이전트 선택 */
@@ -404,6 +334,45 @@ const onClickChatIndexAgent = async (agent: Agent) => {
     return
   }
   void selectChatIndexAgent(agent)
+}
+
+/** 사이드바 '에이전트' 모달에서 고른 경우 → /chat?agentId=... 로 들어온다. 선택 후 쿼리는 지운다 */
+const route = useRoute()
+const applyAgentFromQuery = async () => {
+  const agentId = String(route.query.agentId ?? '').trim()
+  if (!agentId) return
+  if (!chatIndexAgents.value.length) await handleSelectChatIndexAgents()
+  await navigateTo({ path: '/chat', query: {} }, { replace: true })
+  const agent = chatIndexAgents.value.find((a) => a.agentId === agentId)
+  if (agent) await onClickChatIndexAgent(agent)
+}
+/** 사이드바 '새 채팅' → /chat?new=... : 입력·에이전트 선택을 비우고 일반 대화로 */
+const resetHomeForNewChat = async () => {
+  if (!route.query.new) return
+  chatMessage.value = ''
+  if (selectedChatThemeAgent.value) await selectChatIndexAgent(selectedChatThemeAgent.value)
+  homeMode.value = 'general'
+  isAgentPanelOpen.value = false
+  await navigateTo({ path: '/chat', query: {} }, { replace: true })
+}
+watch(
+  () => route.query.new,
+  (value) => {
+    if (value && isMountedChatIndex.value) void resetHomeForNewChat()
+  },
+)
+
+watch(
+  () => route.query.agentId,
+  (agentId) => {
+    if (agentId && isMountedChatIndex.value) void applyAgentFromQuery()
+  },
+)
+
+/** 전체 보기 모달에서 선택 → 모달 닫고 기존 카드 클릭과 동일하게 처리 */
+const onSelectPickerAgent = (agent: Agent) => {
+  isAgentPickerOpen.value = false
+  void onClickChatIndexAgent(agent)
 }
 
 /** 로그인 성공 → 메일 대시보드로 이동 */
@@ -457,6 +426,9 @@ onMounted(async () => {
   initFeatureNotice()
   // 채팅소켓 시작
   startChatSocket()
+  // 사이드바에서 에이전트를 고르고 들어온 경우 / 새 채팅으로 들어온 경우
+  await applyAgentFromQuery()
+  await resetHomeForNewChat()
 })
 
 onUnmounted(() => {
@@ -464,9 +436,6 @@ onUnmounted(() => {
 })
 
 onBeforeRouteLeave((to) => {
-  // 페이지 전환 시작 전에 테마 CSS 변수를 즉시 제거 — 사이드바/헤더 색상 원복
-  // onUnmounted는 전환 애니메이션 종료 후 호출되어 늦으므로 여기서 처리
-  clearGlobalThemeBg()
   if (!String(to.path).startsWith('/chat')) {
     stopChatSocket()
   }
@@ -474,12 +443,6 @@ onBeforeRouteLeave((to) => {
 </script>
 
 <style lang="scss" scoped>
-.chat-index-agent-hint {
-  margin-top: $spacing-lg;
-  @include typo($body-small);
-  color: $color-text-muted;
-}
-
 .chat-index-main {
   position: relative;
   width: 100%;
@@ -500,8 +463,9 @@ onBeforeRouteLeave((to) => {
     justify-content: center;
   }
 
+  // 입력창 바로 아래 대화 방식 버튼 (간격은 .chat-home-mode-grp margin-top)
   .chat-index-input-wrapper {
-    margin-bottom: $spacing-md;
+    margin-bottom: 0;
   }
 }
 

@@ -8,6 +8,7 @@ import {
   buildDataQuestionThemeStyle,
   buildFormulaItems,
   countRequiredMissing,
+  extractFormulaValues,
   FORMULA_EXAMPLE_QUESTION,
   resolveDataQuestionThemeIconClass,
   scoreFromText,
@@ -565,6 +566,11 @@ export const useDataQuestionGuide = (props: DataQuestionGuideProps) => {
     showDiagnosis.value && !isReadyPass.value ? countRequiredMissing(formulaScore.value) : 0,
   )
 
+  /** 홈 질의 가이드용 — 칸별로 알아들은 값과 필수 충족 개수 */
+  const formulaValues = computed(() => extractFormulaValues(formulaTextSource.value))
+  const requiredFormulaItems = computed(() => formulaItems.value.filter((item) => item.required))
+  const requiredMetCount = computed(() => requiredFormulaItems.value.filter((item) => item.met).length)
+
   const onApplyFormulaExample = () => {
     applySuggestedQuestion(FORMULA_EXAMPLE_QUESTION)
   }
@@ -581,6 +587,9 @@ export const useDataQuestionGuide = (props: DataQuestionGuideProps) => {
     isReadyPass,
     summaryLabel,
     formulaItems,
+    formulaValues,
+    requiredFormulaCount: computed(() => requiredFormulaItems.value.length),
+    requiredMetCount,
     formulaExampleQuestion: FORMULA_EXAMPLE_QUESTION,
     alwaysCollapsed,
     onToggleGuide,

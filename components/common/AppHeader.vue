@@ -1,12 +1,6 @@
 <template>
   <header class="app-header">
     <div class="header-title-wrap">
-      <img
-        class="header-logo"
-        src="~/assets/icons/svg/logo-teamagent.svg"
-        alt="TeamAgent"
-        @click="navigateTo('/')"
-      />
       <span
         v-if="currentPageTitle"
         class="header-page-title"
@@ -14,65 +8,97 @@
       >
     </div>
     <div class="header-actions">
-      <!-- 테마 색상 -->
-      <div class="theme-picker-wrap">
-        <button
-          class="header-btn theme-trigger-btn"
-          :class="{ 'is-active': isThemePickerOpen }"
-          title="테마 색상"
-          @click="toggleThemePicker"
-        >
-          <span
-            class="theme-current-dot"
-            :style="{ backgroundColor: currentThemeColor?.primary }"
-          />
-        </button>
-        <!-- 테마 팔레트 드롭다운 -->
-        <div
-          v-if="isThemePickerOpen"
-          class="theme-picker"
-        >
-          <button
-            v-for="theme in themeColors"
-            :key="theme.key"
-            class="theme-color-btn"
-            :class="{ 'is-active': currentThemeKey === theme.key }"
-            :style="{ backgroundColor: theme.primary }"
-            :title="theme.name"
-            @click="onSelectTheme(theme)"
-          />
-        </div>
-      </div>
-
       <!-- 즉시번역 설정 -->
       <AppInstantTranslatePanel />
 
       <!-- 알림 -->
       <AppNotificationPanel />
 
-      <!-- 유저 프로필 -->
-      <button
-        class="header-btn"
-        :title="user?.userNm + ' [' + user?.email + ']' || '로그인'"
-        @click="navigateTo('/my-page')"
-      >
-        <i class="icon-user size-20" />
-      </button>
-
-      <!-- 로그아웃 (로그인 세션 있을 때만 표시) -->
-      <button
-        v-if="isLoggedIn"
-        class="header-btn"
-        title="로그아웃"
-        @click="onClickLogout"
-      >
-        <i class="icon-logout size-20" />
-      </button>
+      <!-- 계정 메뉴: 내 정보 · 포인트 컬러 · 개인 설정 · 로그아웃 -->
+      <DropdownMenuRoot v-model:open="isAccountMenuOpen">
+        <DropdownMenuTrigger as-child>
+          <button
+            type="button"
+            class="app-avatar header-avatar-btn"
+            aria-label="계정 메뉴"
+            :title="userDisplayName"
+          >
+            {{ userInitial }}
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuContent
+            class="header-account-menu"
+            align="end"
+            :side-offset="8"
+            :collision-padding="8"
+          >
+            <div class="header-account">
+              <span class="app-avatar size-lg">{{ userInitial }}</span>
+              <div class="header-account-copy">
+                <strong>{{ userDisplayName }}</strong>
+                <small>{{ userSubText }}</small>
+              </div>
+            </div>
+            <div class="header-menu-div" />
+            <div class="header-menu-label">포인트 컬러</div>
+            <div class="header-swatch-grp">
+              <button
+                v-for="theme in themeColors"
+                :key="theme.key"
+                type="button"
+                class="header-swatch"
+                :style="{ backgroundColor: theme.primary, color: theme.primary }"
+                :title="theme.name"
+                :aria-label="theme.name"
+                :aria-pressed="currentThemeKey === theme.key"
+                @click="onSelectTheme(theme)"
+              >
+                <UiIcon
+                  v-if="currentThemeKey === theme.key"
+                  name="check"
+                  size="14"
+                />
+              </button>
+            </div>
+            <div class="header-menu-div" />
+            <DropdownMenuItem
+              class="header-menu-item"
+              @select="navigateTo('/my-page')"
+            >
+              <UiIcon
+                name="user"
+                size="18"
+              />
+              <span>개인 설정</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              v-if="isLoggedIn"
+              class="header-menu-item type-danger"
+              @select="onClickLogout"
+            >
+              <UiIcon
+                name="log-out"
+                size="18"
+              />
+              <span>로그아웃</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenuPortal>
+      </DropdownMenuRoot>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
+import {
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+} from 'radix-vue'
+import { UiIcon } from '@leechanyong/ispark-ui'
 import AppInstantTranslatePanel from '~/components/common/AppInstantTranslatePanel.vue'
 import type { ThemeColor } from '~/composables/useTheme'
 import type { MenuItem } from '~/types/menu'
@@ -105,30 +131,16 @@ const currentPageTitle = computed(() => {
   return result.name
 })
 
-// ── 테마 피커 ──────────────────────────────────────────
-const currentThemeColor = computed(() => themeColors.find((t) => t.key === currentThemeKey.value))
+// ── 계정 메뉴 (리뉴얼: 테마색·내 정보·로그아웃 통합) ─────
+const isAccountMenuOpen = ref(false)
+const userDisplayName = computed(() => user.value?.userNm || '사용자')
+const userInitial = computed(() => userDisplayName.value.charAt(0))
+const userSubText = computed(() => [user.value?.orgNm, user.value?.email].filter(Boolean).join(' · '))
 
-const isThemePickerOpen = ref(false)
-
-const toggleThemePicker = () => {
-  isThemePickerOpen.value = !isThemePickerOpen.value
-}
-
+// 색을 고른 뒤에도 메뉴는 열어 둔다 (목업 동작)
 const onSelectTheme = (theme: ThemeColor) => {
   applyTheme(theme)
-  isThemePickerOpen.value = false
 }
-
-// ── 외부 클릭 시 닫기 (테마 피커) ─────────────────────
-const onClickOutside = (e: MouseEvent) => {
-  const themeWrap = document.querySelector('.theme-picker-wrap')
-  if (themeWrap && !themeWrap.contains(e.target as Node)) {
-    isThemePickerOpen.value = false
-  }
-}
-
-onMounted(() => document.addEventListener('click', onClickOutside))
-onUnmounted(() => document.removeEventListener('click', onClickOutside))
 
 const onClickLogout = () => {
   logout()
