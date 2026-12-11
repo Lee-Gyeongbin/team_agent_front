@@ -80,7 +80,8 @@
       <UiEmpty
         v-else
         class="inq-answer-empty"
-        title="등록된 답변이 없습니다."
+        :class="{ 'inq-secret-empty': masked }"
+        :title="masked ? SECRET_NOTICE : '등록된 답변이 없습니다.'"
       />
     </article>
 
@@ -104,7 +105,7 @@
 <script setup lang="ts">
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import type { InqAnsr, InqComposer } from '~/types/inq'
-import { highlightInqMentions, toInqAnswerHtml } from '~/utils/inq/inqUtil'
+import { SECRET_NOTICE, highlightInqMentions, toInqAnswerHtml } from '~/utils/inq/inqUtil'
 
 const props = defineProps<{
   answers: InqAnsr[]
@@ -113,6 +114,8 @@ const props = defineProps<{
   /** 새 관리자 답변 입력값 — 넘기면(관리 권한일 때) 답변 등록창을 항상 띄운다 */
   answerDraft?: string | null
   canManage?: boolean
+  /** 열람 권한 없는 비밀글 — 빈 상태 문구 대신 열람 불가 안내 */
+  masked?: boolean
   saving?: boolean
   mentionPath?: string
 }>()

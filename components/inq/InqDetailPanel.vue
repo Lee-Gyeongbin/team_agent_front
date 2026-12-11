@@ -26,7 +26,10 @@
       />
 
       <!-- 관리자 답변 박스는 항상 그리고, 답변 내용은 답변완료일 때만 보여준다 (답변완료 → 접수로 되돌리면 빈 상태) -->
-      <InqAnswerList :answers="statusFlag === 'DONE' ? answers : []" />
+      <InqAnswerList
+        :answers="statusFlag === 'DONE' ? answers : []"
+        :masked="inq.maskedYn === 'Y'"
+      />
     </div>
 
     <template

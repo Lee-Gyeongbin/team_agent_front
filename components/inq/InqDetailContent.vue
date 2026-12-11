@@ -44,8 +44,15 @@
     </div>
 
     <div class="notice-detail-body">
+      <!-- 열람 권한 없는 비밀글 — 본문 자리에 안내 -->
+      <UiEmpty
+        v-if="inq.maskedYn === 'Y'"
+        class="inq-secret-empty"
+        :title="SECRET_NOTICE"
+      />
       <!-- eslint-disable vue/no-v-html — sanitizeMyDocPreviewHtml(DOMPurify) 적용 -->
       <div
+        v-else
         class="notice-content-box inq-rich"
         v-html="contentHtml"
       />
@@ -106,7 +113,7 @@ import { UiBadge, UiIcon } from '@leechanyong/ispark-ui'
 import ChatAttachmentPreviewModal from '~/components/chat/ChatAttachmentPreviewModal.vue'
 import type { InqFile, InqFilePreviewResponse, InqItem } from '~/types/inq'
 import { formatFileSize } from '~/utils/global/byteUtil'
-import { getInqStatusVariant } from '~/utils/inq/inqUtil'
+import { SECRET_NOTICE, getInqStatusVariant } from '~/utils/inq/inqUtil'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
 
 const props = defineProps<{

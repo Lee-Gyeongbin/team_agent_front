@@ -11,7 +11,10 @@ export const INQ_ANSWER_HTML_PREFIX = '<!-- inq-answer:html -->'
 
 export const isInqAnswerHtml = (content: string) => content.startsWith(INQ_ANSWER_HTML_PREFIX)
 
-export const toInqAnswerHtml = (content: string) =>
+/** 열람 권한 없는 비밀글 안내 — 본문·관리자 답변 자리에 공통으로 보여 준다 */
+export const SECRET_NOTICE = '비밀글입니다. 작성자와 관리자만 열람할 수 있어요.'
+
+export const toInqAnswerHtml =(content: string) =>
   sanitizeMyDocPreviewHtml(
     isInqAnswerHtml(content)
       ? content.slice(INQ_ANSWER_HTML_PREFIX.length)

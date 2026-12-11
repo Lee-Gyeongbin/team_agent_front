@@ -162,11 +162,7 @@ export const useInqStore = () => {
   const handleSelectInqDetail = async (inqId: string) => {
     try {
       const res = await fetchSelectInqDetail(inqId)
-      // 비밀글은 작성자 본인·관리자만 열람 — 서버가 가린(masked) 글이면 상세를 열지 않고 안내한다 (목록·알림 공통)
-      if (res.data?.maskedYn === 'Y') {
-        openToast({ message: '비밀글은 작성자와 관리자만 확인할 수 있습니다.', type: 'warning' })
-        return
-      }
+      // 비밀글은 작성자 본인·관리자만 열람 — 서버가 가린(masked) 글도 상세는 열고, 본문·답변 자리에 열람 불가 안내를 보여 준다 (목록·알림 공통)
       selectedInq.value = res.data
       inqFiles.value = res.files ?? []
       inqAnswers.value = res.answers ?? []
