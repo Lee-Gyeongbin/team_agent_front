@@ -43,7 +43,8 @@ export interface InqAnsr {
   depth: number
   sortOrd: number
   createDt: string
-  modifyDt: string
+  /** 수정일시 — 수정한 적 없으면 null (등록 시에는 채우지 않는다) */
+  modifyDt: string | null
 }
 
 /** 문의 첨부파일 [TB_INQ_FILE] */

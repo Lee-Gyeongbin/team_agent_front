@@ -14,6 +14,10 @@ export const isInqAnswerHtml = (content: string) => content.startsWith(INQ_ANSWE
 /** 열람 권한 없는 비밀글 안내 — 본문·관리자 답변 자리에 공통으로 보여 준다 */
 export const SECRET_NOTICE = '비밀글입니다. 작성자와 관리자만 열람할 수 있어요.'
 
+/** 수정 여부 — 수정일시가 작성일시보다 늦으면 수정됨 (옛 데이터는 등록 시 수정일시를 작성일시와 같게 넣어 둔 것이 있다) */
+export const isEditedAt = (createDt?: string | null, modifyDt?: string | null) =>
+  Boolean(createDt && modifyDt && modifyDt > createDt)
+
 export const toInqAnswerHtml =(content: string) =>
   sanitizeMyDocPreviewHtml(
     isInqAnswerHtml(content)

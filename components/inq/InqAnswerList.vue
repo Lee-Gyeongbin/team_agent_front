@@ -28,7 +28,10 @@
             class="detail-meta-divider"
             aria-hidden="true"
           />
-          <p class="notice-detail-date"><span class="detail-meta-label">답변일</span> {{ answer.createDt }}</p>
+          <p class="notice-detail-date">
+            <span class="detail-meta-label">답변일</span> {{ answer.createDt }}
+            <span v-if="isEditedAt(answer.createDt, answer.modifyDt)">(수정됨)</span>
+          </p>
         </div>
       </header>
       <InqAnsrComposer
@@ -108,7 +111,7 @@
 import { UiIcon } from '@leechanyong/ispark-ui'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import type { InqAnsr, InqComposer } from '~/types/inq'
-import { SECRET_NOTICE, highlightInqMentions, toInqAnswerHtml } from '~/utils/inq/inqUtil'
+import { SECRET_NOTICE, highlightInqMentions, isEditedAt, toInqAnswerHtml } from '~/utils/inq/inqUtil'
 
 const props = defineProps<{
   answers: InqAnsr[]
