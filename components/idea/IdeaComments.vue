@@ -97,6 +97,12 @@
               </span>
               <strong>{{ writer(comment) }}</strong>
               <span class="inq-cmt-date">{{ comment.createDt }}</span>
+              <span
+                v-if="isEditedAt(comment.createDt, comment.modifyDt)"
+                class="inq-cmt-date"
+              >
+                (수정됨)
+              </span>
             </div>
             <div class="idea-comment-body">
               <button
@@ -116,7 +122,7 @@
                 @keydown.enter="onReplyMarker($event, comment)"
                 v-html="commentBodyHtml(comment)"
               />
-              <!-- 본인 댓글·답글이면 수정·삭제를 답글 달기 옆에 바로 노출 -->
+              <!-- 본인 댓글·답글이면 삭제·수정을 답글 달기 옆에 바로 노출 (삭제와 답글 달기가 맞붙지 않게 수정을 사이에 둔다) -->
               <div
                 v-if="canComment"
                 class="idea-comment-actions"
@@ -126,17 +132,17 @@
                     variant="ghost"
                     size="xxs"
                     :disabled="busy"
-                    @click="startComposer('edit', comment)"
+                    @click="removeComment(comment)"
                   >
-                    수정
+                    삭제
                   </UiButton>
                   <UiButton
                     variant="ghost"
                     size="xxs"
                     :disabled="busy"
-                    @click="removeComment(comment)"
+                    @click="startComposer('edit', comment)"
                   >
-                    삭제
+                    수정
                   </UiButton>
                 </template>
                 <UiButton
@@ -172,7 +178,7 @@ import { openConfirm } from '~/composables/useDialog'
 import InqAnsrComposer from '~/components/inq/InqAnsrComposer.vue'
 import type { IdeaComment, IdeaResult } from '~/types/idea'
 import { sanitizeMyDocPreviewHtml } from '~/utils/myDocuments/myDocPreviewUtil'
-import { highlightInqMentions, splitInqMentions, toHtmlPreview } from '~/utils/inq/inqUtil'
+import { highlightInqMentions, isEditedAt, splitInqMentions, toHtmlPreview } from '~/utils/inq/inqUtil'
 
 const props = defineProps<{ ideaId: string; commentCount: number; jumpToComments: boolean; targetCommentId?: string }>()
 const emit = defineEmits<{ 'comment-count': [ideaId: string, count: number] }>()

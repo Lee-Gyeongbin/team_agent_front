@@ -181,7 +181,6 @@
 
   .idea-comment-thread {
     --idea-comment-avatar-size: 28px;
-    padding-bottom: 24px;
 
     .idea-comment-body,
     .inq-cmt-more {
@@ -545,8 +544,7 @@
   // block — inline이면 글자 기준선 아래 여백이 생겨 흰 배경이 입력칸 아래로 삐져나온다
   .inq-composer-text {
     display: block;
-    height: $height-xlg;
-    padding-block: $spacing-xs;
+    @include textarea-single-line($height-xlg);
   }
 
   .board-comment-dock-composer.is-reply .inq-composer-text:focus {

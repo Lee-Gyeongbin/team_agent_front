@@ -80,6 +80,13 @@
   -moz-appearance: none;
 }
 
+// 한 줄 입력용 textarea — 높이를 고정하고 위아래 여백을 계산해 글자·placeholder를 세로 중앙에 둔다
+// $height: 전체 높이(공통 높이 토큰 $height-*), $border: 한쪽 테두리 두께
+@mixin textarea-single-line($height, $border: 1px) {
+  height: $height;
+  padding-block: calc((#{$height} - #{$border * 2} - 1lh) / 2);
+}
+
 // hover/focus 접근성 버전
 @mixin hover {
   &:hover,

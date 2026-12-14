@@ -14,6 +14,7 @@ export interface IdeaComment {
   /** 작성자 프로필 사진 URL (없으면 빈 문자열) */
   profileImgUrl?: string
   createDt: string
+  modifyDt?: string | null
 }
 
 /** 첨부파일 1개당 최대 크기 (20MB) */
