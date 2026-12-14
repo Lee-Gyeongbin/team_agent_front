@@ -122,7 +122,7 @@
               </span>
             </span>
             <span class="doc-dataset-source-doc-file-name-wrap">
-              <span class="doc-dataset-source-doc-file-name">{{ item.fileName || item.docTitle || '-' }}</span>
+              <span class="doc-dataset-source-doc-file-name">{{ item.docTitle || item.fileName || '-' }}</span>
             </span>
             <span class="doc-dataset-source-doc-file-size">{{ item.fileSize ?? 0 }}MB</span>
           </div>
@@ -249,7 +249,7 @@ const filteredList = computed(() => {
     if (!isMatchedCategory) return false
     if (!searchKeyword.value) return true
     const keyword = searchKeyword.value.toLowerCase()
-    return String(d.fileName || d.docTitle || '')
+    return String(d.docTitle || d.fileName || '')
       .toLowerCase()
       .includes(keyword)
   })
