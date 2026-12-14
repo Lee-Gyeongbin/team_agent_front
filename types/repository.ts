@@ -46,6 +46,8 @@ export interface FileLibraryItem {
   categoryId?: string
   categoryName?: string
   secLvl?: string
+  docTitle?: string
+  docLang?: string
   docDesc?: string
   keywords?: string
   docSrc?: string
@@ -72,10 +74,24 @@ export interface FileLibrarySavePayload {
   fileType: string
   categoryId: string
   secLvl?: string
+  docTitle?: string
+  docLang?: string
   docDesc?: string
   keywords?: string
   docSrc?: string
 }
+
+/** 데이터셋 메뉴 경로 — 등록 모달의 데이터셋 선택은 이 메뉴의 기능 권한자만 */
+/** 등록 모달 — 파일을 연결할 데이터셋 선택지 (/dataset/selectDatasetList.do 응답 일부) */
+export interface DatasetLinkItem {
+  datasetId: string
+  dsNm: string
+  useYn: string
+  /** 001 대기 / 002 구축 중 / 003 구축 완료 / 005 재구축 필요 */
+  datasetBuildStatusCd: string
+}
+
+export const DOC_DATASET_MENU_PATH = '/doc-dataset'
 
 /** URL 항목 (TB_CNT_URL) */
 export interface UrlItem {

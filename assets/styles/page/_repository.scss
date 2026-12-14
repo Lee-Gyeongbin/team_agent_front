@@ -448,6 +448,19 @@
       @include ellipsis(1);
     }
 
+    .doc-name-stack {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .doc-sub-name {
+      min-width: 0;
+      @include typo($body-small, $color-text-muted);
+      @include ellipsis(1);
+    }
+
     .btn-doc-title {
       flex-shrink: 0;
       width: 20px;

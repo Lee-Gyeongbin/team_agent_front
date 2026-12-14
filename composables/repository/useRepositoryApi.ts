@@ -2,6 +2,7 @@ import type { ActionResponse } from '~/types/global'
 import type {
   CategoryItem,
   CategoryOrderSortItem,
+  DatasetLinkItem,
   FileLibraryItem,
   FileLibrarySavePayload,
   UrlItem,
@@ -72,17 +73,25 @@ export const useRepositoryApi = () => {
     return post<{ dataList: FileLibraryItem[]; totalCnt: number }>('/repository/selectDocFileLibraryList.do', params)
   }
 
-  /** 파일 관리 탭 — 업로드 완료 후 TB_DOC_FILE INSERT (배치) */
-  const fetchSaveFileLibraryBatch = async (dataList: FileLibrarySavePayload[]) => {
-    return post<{ successYn: boolean; returnMsg?: string; successCnt?: number }>('/repository/saveFileLibrary.do', {
-      dataList,
-    })
+  /** 파일 관리 탭 — 업로드 완료 후 TB_DOC_FILE INSERT (배치). datasetIdList가 있으면 해당 데이터셋에 연결 */
+  const fetchSaveFileLibraryBatch = async (dataList: FileLibrarySavePayload[], datasetIdList: string[] = []) => {
+    return post<{ successYn: boolean; returnMsg?: string; successCnt?: number; buildDatasetIdList?: string[] }>(
+      '/repository/saveFileLibrary.do',
+      { dataList, datasetIdList },
+    )
+  }
+
+  /** 등록 모달 — 연결할 데이터셋 목록 */
+  const fetchDatasetLinkList = async () => {
+    return post<{ dataList: DatasetLinkItem[] }>('/dataset/selectDatasetList.do', {})
   }
 
   const fetchUpdateFileLibrary = async (data: {
     docFileId: string
     categoryId: string
     secLvl?: string
+    docTitle?: string
+    docLang?: string
     docDesc?: string
     keywords?: string
     docSrc?: string
@@ -161,6 +170,7 @@ export const useRepositoryApi = () => {
     /** @deprecated 이름 통일용 별칭 — `fetchSelectDocFileLibraryList` 와 동일 */
     fetchFileLibraryList: fetchSelectDocFileLibraryList,
     fetchSaveFileLibraryBatch,
+    fetchDatasetLinkList,
     fetchUpdateFileLibrary,
     fetchDeleteFileLibrary,
     fetchSaveUseYnN,

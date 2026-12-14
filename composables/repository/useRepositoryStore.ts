@@ -15,6 +15,7 @@ const {
   fetchSaveDocumentFile,
   fetchSelectDocFileLibraryList,
   fetchSaveFileLibraryBatch,
+  fetchDatasetLinkList,
   fetchUpdateFileLibrary,
   fetchSaveUseYnN,
   fetchDeleteFileLibrary,
@@ -26,6 +27,9 @@ const isLoading = ref(false)
 const activeRepositoryTab = ref<'file' | 'url'>('file')
 
 const secLvlOptions = ref<{ label: string; value: string }[]>([])
+
+/** 등록 모달 — 연결할 데이터셋 선택지 (사용 중이고 구축 중이 아닌 것만) */
+const datasetLinkOptions = ref<{ label: string; value: string }[]>([])
 
 // ===== 파일 라이브러리 (파일 관리 탭) =====
 const fileSearchKeyword = ref('')
@@ -125,6 +129,8 @@ const performFileLibraryUpload = async (
   metadata?: {
     categoryId: string
     secLvl?: string
+    docTitle?: string
+    docLang?: string
     docDesc?: string
     keywords?: string
     docSrc?: string
@@ -157,6 +163,8 @@ const performFileLibraryUpload = async (
     fileType: file.type || 'application/octet-stream',
     categoryId,
     secLvl: String(metadata?.secLvl ?? ''),
+    docTitle: String(metadata?.docTitle ?? ''),
+    docLang: String(metadata?.docLang ?? ''),
     docDesc: String(metadata?.docDesc ?? ''),
     keywords: String(metadata?.keywords ?? ''),
     docSrc: String(metadata?.docSrc ?? ''),
@@ -164,10 +172,65 @@ const performFileLibraryUpload = async (
   return { ok: true, payload }
 }
 
+/** 구축 결과를 확인 중인 데이터셋 ID — 같은 데이터셋을 중복해서 확인하지 않는다 */
+const watchingBuildDatasetIds = new Set<string>()
+const BUILD_WATCH_INTERVAL_MS = 3000
+const BUILD_WATCH_MAX_MS = 10 * 60 * 1000
+
+/**
+ * 등록으로 시작된 데이터셋 구축 결과를 toast로 알린다.
+ * 서버가 구축 중(002)으로 표시한 뒤 응답하므로, 002에서 벗어나면 끝난 것이다 (003 성공 / 그 외 실패).
+ * 화면을 닫거나 새로고침하면 확인이 멈추고 toast는 뜨지 않는다 (구축은 서버에서 계속된다).
+ */
+const handleWatchDatasetBuild = (datasetIds: string[]) => {
+  const targets = datasetIds.filter((id) => !watchingBuildDatasetIds.has(id))
+  if (targets.length === 0) return
+  targets.forEach((id) => watchingBuildDatasetIds.add(id))
+  const deadline = Date.now() + BUILD_WATCH_MAX_MS
+
+  const tick = async () => {
+    try {
+      const res = await fetchDatasetLinkList()
+      for (const ds of res.dataList ?? []) {
+        if (!targets.includes(ds.datasetId) || !watchingBuildDatasetIds.has(ds.datasetId)) continue
+        if (ds.datasetBuildStatusCd === '002') continue
+        watchingBuildDatasetIds.delete(ds.datasetId)
+        if (ds.datasetBuildStatusCd === '003') {
+          openToast({ message: `'${ds.dsNm}' 데이터셋 구축이 완료되었습니다.`, type: 'success' })
+        } else {
+          openToast({
+            message: `'${ds.dsNm}' 데이터셋 구축에 실패했습니다. 데이터셋 화면에서 재구축해 주세요.`,
+            type: 'error',
+          })
+        }
+      }
+    } catch {
+      // 일시적인 조회 실패는 다음 주기에 다시 확인한다
+    }
+    if (targets.some((id) => watchingBuildDatasetIds.has(id)) && Date.now() < deadline) {
+      setTimeout(tick, BUILD_WATCH_INTERVAL_MS)
+    } else {
+      targets.forEach((id) => watchingBuildDatasetIds.delete(id))
+    }
+  }
+  setTimeout(tick, BUILD_WATCH_INTERVAL_MS)
+}
+
 /** 모달 등에서 선택한 여러 파일을 순차 업로드 (로딩·목록 갱신·요약 토스트 1회) */
 const handleSaveFileLibraryBatch = async (
   files: File[],
-  metadata?: { categoryId: string; secLvl?: string; docDesc?: string; keywords?: string; docSrc?: string },
+  metadata?: {
+    categoryId: string
+    secLvl?: string
+    docLang?: string
+    docDesc?: string
+    keywords?: string
+    docSrc?: string
+  },
+  /** 파일별 문서 제목 (files와 같은 순서) */
+  docTitles: string[] = [],
+  /** 연결할 데이터셋 ID (선택) */
+  datasetIds: string[] = [],
 ) => {
   if (files.length === 0) {
     openToast({ message: '업로드할 파일을 선택해 주세요.', type: 'warning' })
@@ -176,10 +239,15 @@ const handleSaveFileLibraryBatch = async (
   openLoading({ text: '파일을 업로드하는 중...' })
   let success = 0
   let firstFailMessage: string | null = null
+  let buildDatasetIds: string[] = []
   const uploadedPayloadList: FileLibrarySavePayload[] = []
   try {
-    for (const file of files) {
-      const result = await performFileLibraryUpload(file, metadata)
+    for (const [idx, file] of files.entries()) {
+      const result = await performFileLibraryUpload(file, {
+        ...metadata,
+        categoryId: metadata?.categoryId ?? '',
+        docTitle: docTitles[idx],
+      })
       if (result.ok) {
         uploadedPayloadList.push(result.payload)
       } else if (!firstFailMessage) {
@@ -187,8 +255,9 @@ const handleSaveFileLibraryBatch = async (
       }
     }
     if (uploadedPayloadList.length > 0) {
-      const saveRes = await fetchSaveFileLibraryBatch(uploadedPayloadList)
+      const saveRes = await fetchSaveFileLibraryBatch(uploadedPayloadList, datasetIds)
       if (saveRes.successYn) {
+        buildDatasetIds = saveRes.buildDatasetIdList ?? []
         const successCnt = Number(saveRes.successCnt ?? uploadedPayloadList.length)
         success = Number.isFinite(successCnt)
           ? Math.max(0, Math.min(uploadedPayloadList.length, Math.trunc(successCnt)))
@@ -201,7 +270,13 @@ const handleSaveFileLibraryBatch = async (
       }
     }
     if (success === files.length) {
-      openToast({ message: `${success}개 파일이 등록되었습니다.`, type: 'success' })
+      openToast({
+        message:
+          buildDatasetIds.length > 0
+            ? `${success}개 파일이 등록되었습니다. 데이터셋 구축 결과는 끝나는 대로 알려드립니다.`
+            : `${success}개 파일이 등록되었습니다.`,
+        type: 'success',
+      })
     } else if (success > 0) {
       openToast({
         message: `${success}개 등록됨 · ${files.length - success}개 실패${firstFailMessage ? ` (${firstFailMessage})` : ''}`,
@@ -211,10 +286,30 @@ const handleSaveFileLibraryBatch = async (
       openToast({ message: firstFailMessage ?? '파일 등록에 실패했습니다.', type: 'error' })
     }
     await handleSelectFileLibraryList()
+    handleWatchDatasetBuild(buildDatasetIds)
   } catch {
     openToast({ message: '파일 등록에 실패했습니다.', type: 'error' })
   } finally {
     closeLoading()
+  }
+}
+
+/**
+ * 등록 모달의 데이터셋 선택지 조회.
+ * 호출 전에 화면에서 '/doc-dataset' 기능 권한을 확인한다 (서버는 이 API의 권한을 검사하지 않는다).
+ * 구축 완료(003)가 아닌 데이터셋은 연결만 되고 자동 구축되지 않아 라벨로 구분한다.
+ */
+const handleSelectDatasetLinkOptions = async () => {
+  try {
+    const res = await fetchDatasetLinkList()
+    datasetLinkOptions.value = (res.dataList ?? [])
+      .filter((ds) => ds.useYn === 'Y' && !['002', 'BUILDING'].includes(ds.datasetBuildStatusCd))
+      .map((ds) => ({
+        label: ds.datasetBuildStatusCd === '003' ? ds.dsNm : `${ds.dsNm} (연결만)`,
+        value: ds.datasetId,
+      }))
+  } catch {
+    datasetLinkOptions.value = []
   }
 }
 
@@ -270,6 +365,8 @@ const handleUpdateFileLibrary = async (data: {
   docFileId: string
   categoryId: string
   secLvl?: string
+  docTitle?: string
+  docLang?: string
   docDesc?: string
   keywords?: string
   docSrc?: string
@@ -403,7 +500,13 @@ const startScrapingStream = (urlIdList?: string[]) => {
   isScrapingInProgress.value = true
 
   stream.addEventListener('progress', (e: MessageEvent) => {
-    const data = JSON.parse(e.data) as { urlId: string; urlAddr: string; status: string; current: number; total: number }
+    const data = JSON.parse(e.data) as {
+      urlId: string
+      urlAddr: string
+      status: string
+      current: number
+      total: number
+    }
     scrapingProgress.value = { current: data.current, total: data.total }
 
     // 목록 전체 재조회 없이 해당 row만 인메모리 업데이트 → 깜빡임 없음
@@ -554,6 +657,8 @@ export const useRepositoryStore = () => {
     filePreviewDocFileOptions,
     onCloseFilePreview,
     secLvlOptions,
+    datasetLinkOptions,
+    handleSelectDatasetLinkOptions,
     handleSelectCodeOptions,
     getDocIconClass,
     getDocIconName,

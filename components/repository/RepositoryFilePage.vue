@@ -4,7 +4,7 @@
       <UiInput
         v-model="fileSearchKeyword"
         type="search"
-        placeholder="파일명으로 검색..."
+        placeholder="제목 또는 파일명으로 검색..."
         class="document-search-input"
         @search="onFileSearch"
         @enter="onFileSearch"
@@ -194,30 +194,25 @@
                     @update:model-value="toggleSelectAllFiles"
                   />
                 </template>
-                <template #cell-fileName="{ row }">
+                <template #cell-docTitle="{ row }">
                   <div class="cell-document flex items-center doc-name-grp">
-                    <UiTooltip
-                      v-if="String(row.fileName ?? '').trim()"
-                      font-size="11px"
-                      side="bottom"
-                      align="start"
-                      :content="String(row.fileName ?? '')"
-                      content-class="repository-doc-title-tooltip"
-                    >
-                      <span
-                        class="doc-name"
-                        :class="{ 'doc-name-deleted': isShowDeletedFiles }"
+                    <div class="doc-name-stack">
+                      <UiTooltip
+                        font-size="11px"
+                        side="bottom"
+                        align="start"
+                        :content="docTitleText(row)"
+                        content-class="repository-doc-title-tooltip"
                       >
-                        {{ row.fileName }}
-                      </span>
-                    </UiTooltip>
-                    <span
-                      v-else
-                      class="doc-name"
-                      :class="{ 'doc-name-deleted': isShowDeletedFiles }"
-                    >
-                      {{ row.fileName }}
-                    </span>
+                        <span
+                          class="doc-name"
+                          :class="{ 'doc-name-deleted': isShowDeletedFiles }"
+                        >
+                          {{ docTitleText(row) }}
+                        </span>
+                      </UiTooltip>
+                      <span class="doc-sub-name">{{ row.fileName }}</span>
+                    </div>
                     <button
                       type="button"
                       class="btn-doc-title"
@@ -235,6 +230,9 @@
                       <i class="icon icon-download size-16"></i>
                     </button>
                   </div>
+                </template>
+                <template #cell-docLang="{ value }">
+                  <span class="repository-file-type">{{ docLangLabel(value) }}</span>
                 </template>
                 <template #cell-fileType="{ value }">
                   <span class="repository-file-type">{{ formatFileTypeLabel(String(value ?? '')) }}</span>
@@ -322,15 +320,21 @@
     <RepositoryFileFormModal
       v-model:form-category-id="formCategoryId"
       v-model:form-sec-lvl="formSecLvl"
+      v-model:form-doc-title="formDocTitle"
+      v-model:form-doc-lang="formDocLang"
+      v-model:file-titles="fileTitles"
       v-model:form-doc-desc="formDocDesc"
       v-model:form-keywords="formKeywords"
       v-model:form-doc-src="formDocSrc"
+      v-model:form-dataset-ids="formDatasetIds"
       v-model:file-upload-modal-files="fileUploadModalFiles"
       :is-open="isFormModalOpen"
       :editing-doc-file-id="editingDocFileId"
       :editing-file-name="editingFileName"
       :category-options="categoryOptions"
+      :dataset-options="datasetLinkOptions"
       :sec-lvl-options="secLvlOptions"
+      :doc-lang-options="docLangOptions"
       :file-upload-allowed-ext="FILE_UPLOAD_ALLOWED_EXT"
       :file-upload-max="FILE_UPLOAD_MAX"
       :file-upload-max-size="FILE_UPLOAD_MAX_SIZE"
@@ -364,6 +368,7 @@ import ChunkProfileBadge from '~/components/chunk-profile/ChunkProfileBadge.vue'
 import RepositoryChunkProfileModal from '~/components/repository/RepositoryChunkProfileModal.vue'
 import { usePermission } from '~/composables/com/usePermission'
 import { CHUNK_PROFILE_FILTER, CHUNK_PROFILE_MENU_PATH } from '~/types/chunk-profile'
+import { DOC_DATASET_MENU_PATH } from '~/types/repository'
 import type { ChunkProfCd } from '~/types/chunk-profile'
 import FilePreviewModal from '~/components/file/FilePreviewModal.vue'
 import CategoryTreeNode from '~/components/repository/CategoryTreeNode.vue'
@@ -401,6 +406,8 @@ const {
   chunkProfileSummary,
   handleSelectChunkProfileFilterInfo,
   onChangeChunkProfFilter,
+  datasetLinkOptions,
+  handleSelectDatasetLinkOptions,
 } = useRepositoryStore()
 
 const {
@@ -466,12 +473,19 @@ const editingDocFileId = ref('')
 const editingFileName = ref('')
 const formCategoryId = ref('')
 const formSecLvl = ref('001')
+const formDocTitle = ref('')
+const formDocLang = ref('')
+/** 등록 모달 — 첨부 파일별 문서 제목 (fileUploadModalFiles와 같은 순서) */
+const fileTitles = ref<string[]>([])
 const formDocDesc = ref('')
 const formKeywords = ref('')
 const formDocSrc = ref('')
+/** 등록 모달 — 파일을 연결할 데이터셋 ID (선택) */
+const formDatasetIds = ref<string[]>([])
 const fileUploadModalFiles = ref<File[]>([])
 const selectedFileIds = ref<string[]>([])
 const secLvlOptions = ref<{ label: string; value: string }[]>([{ label: '선택', value: '' }])
+const docLangOptions = ref<{ label: string; value: string }[]>([])
 
 // 확장자
 const FILE_UPLOAD_ALLOWED_EXT: string[] = ['txt', 'pptx', 'pdf', 'docx', 'hwp', 'doc', 'ppt', 'xls', 'hwpx', 'xlsx']
@@ -481,12 +495,13 @@ const fileAccept = '.txt,.pptx,.pdf,.docx,.hwp,.doc,.ppt,.xls,.hwpx,.xlsx'
 
 const baseFileTableColumns: TableColumn[] = [
   { key: 'select', label: '', width: '48px', align: 'center', headerAlign: 'center' },
-  { key: 'fileName', label: '파일명', width: 'auto', align: 'left', headerAlign: 'center' },
-  { key: 'fileSize', label: '크기', width: '100px', align: 'center', headerAlign: 'center' },
-  { key: 'fileType', label: '형식', width: '80px', align: 'center', headerAlign: 'center' },
-  { key: 'categoryName', label: '카테고리', width: '220px', align: 'left', headerAlign: 'center' },
+  { key: 'docTitle', label: '문서 제목', width: 'auto', align: 'left', headerAlign: 'center' },
+  { key: 'docLang', label: '언어', width: '100px', align: 'center', headerAlign: 'center' },
+  { key: 'fileSize', label: '크기', width: '80px', align: 'center', headerAlign: 'center' },
+  { key: 'fileType', label: '형식', width: '70px', align: 'center', headerAlign: 'center' },
+  { key: 'categoryName', label: '카테고리', width: '150px', align: 'left', headerAlign: 'center' },
   { key: 'createDt', label: '등록일', width: '120px', align: 'center', headerAlign: 'center' },
-  { key: 'ragUse', label: 'RAG사용', width: '90px', align: 'center', headerAlign: 'center' },
+  { key: 'ragUse', label: 'RAG사용', width: '80px', align: 'center', headerAlign: 'center' },
 ]
 
 // ===== 청킹 프로파일 =====
@@ -510,7 +525,7 @@ const fileTableColumns = computed<TableColumn[]>(() => {
   columns.splice(ragUseIndex, 0, {
     key: 'chunkProf',
     label: '청킹 프로파일',
-    width: '200px',
+    width: '170px',
     align: 'left',
     headerAlign: 'center',
   })
@@ -643,24 +658,64 @@ const formatFileSizeToMb = (value: unknown) => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
+/** 문서 언어 공통코드 그룹 */
+const DOC_LANG_CODE_GRP_ID = 'DC000002'
+
 const loadSecLvlOptions = async () => {
   const codes = await getCodes('DC000001')
   secLvlOptions.value = [{ label: '선택', value: '' }, ...codes.map((c) => ({ label: c.codeNm, value: c.codeId }))]
 }
+
+const loadDocLangOptions = async () => {
+  const codes = await getCodes(DOC_LANG_CODE_GRP_ID)
+  docLangOptions.value = codes.map((c) => ({ label: c.codeNm, value: c.codeId }))
+}
+
+/** 제목이 없는 행(기존 데이터·URL 수집)은 파일명을 대신 표시 */
+const docTitleText = (row: Record<string, unknown>) => String(row.docTitle ?? '').trim() || String(row.fileName ?? '')
+
+/** 쉼표로 이은 언어 코드 → 코드명 나열 */
+const docLangLabel = (value: unknown) => {
+  const labels = String(value ?? '')
+    .split(',')
+    .map((code) => docLangOptions.value.find((o) => o.value === code.trim())?.label)
+    .filter(Boolean)
+  return labels.length ? labels.join(', ') : '-'
+}
+
+/** 첨부 파일이 바뀌면 제목 배열을 맞춘다 — 이미 입력한 제목은 유지, 새 파일은 확장자 뺀 파일명이 기본값 */
+watch(fileUploadModalFiles, (files, prevFiles) => {
+  const prevTitles = fileTitles.value
+  // 파일을 붙이기 전에 미리 적어 둔 제목은 처음 첨부한 파일의 제목으로 쓴다
+  const typedTitle = prevFiles.length === 0 ? formDocTitle.value.trim() : ''
+  fileTitles.value = files.map((f, idx) => {
+    const prevIdx = prevFiles.indexOf(f)
+    if (prevIdx >= 0) return prevTitles[prevIdx] ?? ''
+    return idx === 0 && typedTitle ? typedTitle : f.name.replace(/\.[^./\\]+$/, '')
+  })
+  if (typedTitle && files.length) formDocTitle.value = ''
+})
 
 const resetForm = () => {
   editingDocFileId.value = ''
   editingFileName.value = ''
   formCategoryId.value = fileSelectedCategoryId.value
   formSecLvl.value = '001'
+  formDocTitle.value = ''
+  formDocLang.value = ''
+  fileTitles.value = []
   formDocDesc.value = ''
   formKeywords.value = ''
   formDocSrc.value = ''
+  formDatasetIds.value = []
   fileUploadModalFiles.value = []
 }
 
 const openRegisterModal = () => {
   resetForm()
+  // 데이터셋 선택은 /doc-dataset 기능 권한자만 (권한 없으면 목록 API가 403)
+  datasetLinkOptions.value = []
+  if (canFunc(DOC_DATASET_MENU_PATH)) void handleSelectDatasetLinkOptions()
   isFormModalOpen.value = true
 }
 
@@ -669,6 +724,8 @@ const openEditModal = (row: FileLibraryItem) => {
   editingFileName.value = String(row.fileName ?? '')
   formCategoryId.value = String(row.categoryId ?? '')
   formSecLvl.value = String(row.secLvl ?? '001')
+  formDocTitle.value = String(row.docTitle ?? '').trim() || String(row.fileName ?? '').replace(/\.[^./\\]+$/, '')
+  formDocLang.value = String(row.docLang ?? '')
   formDocDesc.value = String(row.docDesc ?? '')
   formKeywords.value = String(row.keywords ?? '')
   formDocSrc.value = String(row.docSrc ?? '')
@@ -684,6 +741,10 @@ const onSubmitForm = async () => {
     openToast({ message: '카테고리를 선택해 주세요.', type: 'warning' })
     return
   }
+  if (!formDocLang.value) {
+    openToast({ message: '언어를 하나 이상 선택해 주세요.', type: 'warning' })
+    return
+  }
   if (!formSecLvl.value) {
     openToast({ message: '보안등급을 선택해 주세요.', type: 'warning' })
     return
@@ -693,11 +754,18 @@ const onSubmitForm = async () => {
     return
   }
 
+  if (editingDocFileId.value ? !formDocTitle.value.trim() : fileTitles.value.some((t) => !t.trim())) {
+    openToast({ message: '문서 제목을 입력해 주세요.', type: 'warning' })
+    return
+  }
+
   if (editingDocFileId.value) {
     const ok = await handleUpdateFileLibrary({
       docFileId: editingDocFileId.value,
       categoryId: formCategoryId.value,
       secLvl: formSecLvl.value,
+      docTitle: formDocTitle.value.trim(),
+      docLang: formDocLang.value,
       docDesc: formDocDesc.value,
       keywords: formKeywords.value,
       docSrc: formDocSrc.value,
@@ -706,13 +774,19 @@ const onSubmitForm = async () => {
     return
   }
 
-  await handleSaveFileLibraryBatch(fileUploadModalFiles.value, {
-    categoryId: formCategoryId.value,
-    secLvl: formSecLvl.value,
-    docDesc: formDocDesc.value,
-    keywords: formKeywords.value,
-    docSrc: formDocSrc.value,
-  })
+  await handleSaveFileLibraryBatch(
+    fileUploadModalFiles.value,
+    {
+      categoryId: formCategoryId.value,
+      secLvl: formSecLvl.value,
+      docLang: formDocLang.value,
+      docDesc: formDocDesc.value,
+      keywords: formKeywords.value,
+      docSrc: formDocSrc.value,
+    },
+    fileTitles.value.map((t) => t.trim()),
+    formDatasetIds.value,
+  )
   closeFormModal()
 }
 
@@ -777,6 +851,7 @@ onMounted(async () => {
   await Promise.all([
     handleSelectCategoryList(),
     loadSecLvlOptions(),
+    loadDocLangOptions(),
     isChunkProfileVisible.value ? handleSelectChunkProfileFilterInfo() : Promise.resolve(),
   ])
 })
