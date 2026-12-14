@@ -55,6 +55,8 @@ export interface FileLibraryItem {
   createDt?: string
   useYn?: string
   dsNm?: string
+  /** 연결 데이터셋 ID (쉼표 구분) */
+  dsIds?: string
   /** 청킹 프로파일 배정 — 백엔드가 null 을 "" 로 보내므로 "" = 아직 판정 안 됨(미배정) */
   chunkProfId?: string
   /** 프로파일 문자 (T/F/D/S/N) */

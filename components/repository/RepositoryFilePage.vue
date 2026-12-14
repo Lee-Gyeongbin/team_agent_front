@@ -713,10 +713,14 @@ const resetForm = () => {
 
 const openRegisterModal = () => {
   resetForm()
-  // 데이터셋 선택은 /doc-dataset 기능 권한자만 (권한 없으면 목록 API가 403)
+  loadDatasetLinkOptions()
+  isFormModalOpen.value = true
+}
+
+// 데이터셋 선택은 /doc-dataset 기능 권한자만 (서버도 연결 변경 시 같은 권한을 검사)
+const loadDatasetLinkOptions = () => {
   datasetLinkOptions.value = []
   if (canFunc(DOC_DATASET_MENU_PATH)) void handleSelectDatasetLinkOptions()
-  isFormModalOpen.value = true
 }
 
 const openEditModal = (row: FileLibraryItem) => {
@@ -729,6 +733,10 @@ const openEditModal = (row: FileLibraryItem) => {
   formDocDesc.value = String(row.docDesc ?? '')
   formKeywords.value = String(row.keywords ?? '')
   formDocSrc.value = String(row.docSrc ?? '')
+  formDatasetIds.value = String(row.dsIds ?? '')
+    .split(',')
+    .filter(Boolean)
+  loadDatasetLinkOptions()
   isFormModalOpen.value = true
 }
 
@@ -769,6 +777,8 @@ const onSubmitForm = async () => {
       docDesc: formDocDesc.value,
       keywords: formKeywords.value,
       docSrc: formDocSrc.value,
+      // 선택지를 못 불러온 상태(권한 없음·조회 실패)에서는 연결을 바꾸지 않는다
+      datasetIdList: datasetLinkOptions.value.length > 0 ? formDatasetIds.value : undefined,
     })
     if (ok) closeFormModal()
     return

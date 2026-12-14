@@ -270,13 +270,7 @@ const handleSaveFileLibraryBatch = async (
       }
     }
     if (success === files.length) {
-      openToast({
-        message:
-          buildDatasetIds.length > 0
-            ? `${success}개 파일이 등록되었습니다. 데이터셋 구축 결과는 끝나는 대로 알려드립니다.`
-            : `${success}개 파일이 등록되었습니다.`,
-        type: 'success',
-      })
+      openToast({ message: `${success}개 파일이 등록되었습니다.`, type: 'success' })
     } else if (success > 0) {
       openToast({
         message: `${success}개 등록됨 · ${files.length - success}개 실패${firstFailMessage ? ` (${firstFailMessage})` : ''}`,
@@ -370,13 +364,16 @@ const handleUpdateFileLibrary = async (data: {
   docDesc?: string
   keywords?: string
   docSrc?: string
+  datasetIdList?: string[]
 }) => {
   openLoading({ text: '파일 정보를 수정하는 중...' })
   try {
     const res = await fetchUpdateFileLibrary(data)
     if (res.successYn) {
+      const buildDatasetIds = res.buildDatasetIdList ?? []
       openToast({ message: '파일 메타데이터가 수정되었습니다.', type: 'success' })
       await handleSelectFileLibraryList()
+      handleWatchDatasetBuild(buildDatasetIds)
       return true
     }
     openToast({ message: res.returnMsg ?? '파일 메타데이터 수정에 실패했습니다.', type: 'error' })

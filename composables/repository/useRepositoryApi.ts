@@ -96,8 +96,13 @@ export const useRepositoryApi = () => {
     keywords?: string
     docSrc?: string
     useYn?: 'Y' | 'N'
+    /** 연결할 데이터셋 전체 목록. 생략하면 연결을 바꾸지 않는다 */
+    datasetIdList?: string[]
   }) => {
-    return post<{ successYn: boolean; returnMsg?: string }>('/repository/updateFileLibrary.do', data)
+    return post<{ successYn: boolean; returnMsg?: string; buildDatasetIdList?: string[] }>(
+      '/repository/updateFileLibrary.do',
+      data,
+    )
   }
 
   const fetchDeleteFileLibrary = async (docFileIdList: string[]) => {

@@ -107,7 +107,7 @@
         />
       </div>
       <div
-        v-if="!editingDocFileId && datasetOptions.length"
+        v-if="datasetOptions.length"
         class="url-reg-field"
       >
         <label class="url-reg-label">데이터셋 연결</label>
