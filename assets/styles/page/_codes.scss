@@ -80,6 +80,11 @@
   min-height: 0;
 }
 
+// 공통코드 화면 — 좌·우 패널 높이를 같게 맞춘다 (권한관리 등 다른 화면의 .codes-split 은 그대로)
+.codes-index .codes-split {
+  align-items: stretch;
+}
+
 .codes-left {
   flex: 0 0 40%;
   min-width: 0;

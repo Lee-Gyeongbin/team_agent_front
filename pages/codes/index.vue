@@ -189,7 +189,7 @@
             item-key="codeId"
             drag-handle=".codes-drag-handle"
             sticky-header
-            max-height="calc(100vh - 280px)"
+            max-height="calc(100vh - 220px)"
             empty-text="조회된 공통코드가 없습니다."
             @reorder-end="handleUpdateSortOrder"
           >
@@ -235,7 +235,7 @@
             :columns="codesColumns"
             :data="tableData"
             sticky-header
-            max-height="calc(100vh - 280px)"
+            max-height="calc(100vh - 220px)"
             empty-text="조회된 공통코드가 없습니다."
           >
             <template #cell-useYn="{ value }">
