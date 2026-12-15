@@ -53,20 +53,6 @@
         <span class="card-grid-summary-sub">자동 재판정에서 제외</span>
       </div>
     </div>
-
-    <div class="card-grid-summary-item">
-      <div class="card-grid-summary-icon is-orange">
-        <UiIcon
-          name="database"
-          size="20"
-        />
-      </div>
-      <div class="card-grid-summary-info">
-        <span class="card-grid-summary-label">전환 전 데이터셋</span>
-        <span class="card-grid-summary-value">{{ summary?.legacyDsCnt || 0 }}</span>
-        <span class="card-grid-summary-sub">전체 재구축 시 프로파일 방식으로 전환</span>
-      </div>
-    </div>
   </div>
 </template>
 

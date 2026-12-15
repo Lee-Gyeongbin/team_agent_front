@@ -90,11 +90,8 @@
           벡터DB <strong>{{ dataset.vectorDbNm }}</strong>
         </span>
       </div>
-      <!-- 청킹 — 프로파일 방식('Y') / 전환 전(기존 청킹 설정) -->
-      <div
-        v-if="dataset.chunkProfUseYn === 'Y'"
-        class="card-grid-card-meta-row"
-      >
+      <!-- 청킹 — 문서마다 업로드 시 판정된 청킹 프로파일을 따른다 -->
+      <div class="card-grid-card-meta-row">
         <span class="card-grid-card-meta-item"> 청킹 <strong>문서 구조별 프로파일</strong> </span>
         <NuxtLink
           v-if="canReadChunkProfile"
@@ -104,23 +101,6 @@
           정책 보기
         </NuxtLink>
       </div>
-      <template v-else>
-        <div class="card-grid-card-meta-row">
-          <span class="card-grid-card-meta-item">
-            청킹 <strong>{{ dataset.chunkSize }} 토큰 / {{ dataset.chunkOverlap }} 오버랩</strong>
-          </span>
-          <span class="card-grid-card-meta-item">
-            <strong>{{ dataset.chunkAlgoNm }}</strong>
-          </span>
-          <UiBadge
-            variant="warning"
-            size="sm"
-          >
-            전환 전
-          </UiBadge>
-        </div>
-        <span class="doc-dataset-card-chunk-hint">전체 재구축 시 프로파일로 전환</span>
-      </template>
     </div>
 
     <!-- 하단 버튼 -->
@@ -182,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { UiBadge, UiToggle } from '@leechanyong/ispark-ui'
+import { UiToggle } from '@leechanyong/ispark-ui'
 import { computed } from 'vue'
 import { usePermission } from '~/composables/com/usePermission'
 import { CHUNK_PROFILE_MENU_PATH } from '~/types/chunk-profile'

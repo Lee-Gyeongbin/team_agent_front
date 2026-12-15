@@ -54,8 +54,6 @@ export interface ChunkProfileSummary {
   assignedDocCnt: number
   unassignedDocCnt: number
   manualDocCnt: number
-  /** 아직 프로파일 방식으로 전환되지 않은 데이터셋 수 */
-  legacyDsCnt: number
   lastModifyDt: string
   lastModifyUserNm: string
 }

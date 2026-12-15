@@ -32,19 +32,11 @@
       <div class="doc-dataset-subsection">
         <div class="doc-dataset-subsection-header">
           <span class="doc-dataset-subsection-title">• 청킹</span>
-          <span
-            v-if="chunkProfUseYn === 'Y'"
-            class="doc-dataset-subsection-desc"
-          >
-            문서마다 청킹 프로파일을 따릅니다.
-          </span>
+          <span class="doc-dataset-subsection-desc"> 문서마다 청킹 프로파일을 따릅니다. </span>
         </div>
 
-        <!-- 프로파일 방식: 선택 문서의 프로파일 분포 -->
-        <div
-          v-if="chunkProfUseYn === 'Y'"
-          class="doc-dataset-chunk-info"
-        >
+        <!-- 선택 문서의 프로파일 분포 -->
+        <div class="doc-dataset-chunk-info">
           <div
             v-if="profDist && profDist.length > 0"
             class="doc-dataset-chunk-dist"
@@ -80,21 +72,6 @@
           </NuxtLink>
         </div>
 
-        <!-- 전환 전 데이터셋: 기존 청킹 설정 (읽기 전용) -->
-        <div
-          v-else
-          class="doc-dataset-chunk-legacy"
-        >
-          <UiIcon
-            name="info"
-            size="16"
-          />
-          <div class="doc-dataset-chunk-legacy-body">
-            <strong>기존 청킹 설정 사용 중 — {{ legacyChunkText || '-' }} (읽기 전용)</strong>
-            <span> 파일을 추가하면 이 설정으로 잘립니다. 전체 재구축을 하면 문서별 청킹 프로파일로 전환됩니다. </span>
-          </div>
-        </div>
-
         <!-- 수정 시: 저장 후 전체 재구축 -->
         <div
           v-if="mode === 'edit'"
@@ -105,13 +82,7 @@
             label="저장 후 전체 재구축"
             @update:model-value="onUpdate('forceRebuild', $event)"
           />
-          <span class="doc-dataset-subsection-desc">
-            {{
-              chunkProfUseYn === 'N'
-                ? '모든 문서를 다시 잘라 청킹 프로파일 방식으로 전환합니다.'
-                : '바뀐 청킹 프로파일 크기를 모든 문서에 다시 적용합니다.'
-            }}
-          </span>
+          <span class="doc-dataset-subsection-desc"> 모든 문서를 현재 청킹 프로파일로 다시 잘라 구축합니다. </span>
         </div>
       </div>
 
@@ -155,7 +126,6 @@
 
 <script setup lang="ts">
 import { toRaw } from 'vue'
-import { UiIcon } from '@leechanyong/ispark-ui'
 import ChunkProfileBadge from '~/components/chunk-profile/ChunkProfileBadge.vue'
 import { usePermission } from '~/composables/com/usePermission'
 import { CHUNK_PROFILE_MENU_PATH } from '~/types/chunk-profile'
@@ -166,10 +136,6 @@ interface Props {
   modelValue: DocDatasetForm
   collapsed?: boolean
   mode?: 'create' | 'edit'
-  /** 'Y' = 문서별 청킹 프로파일, 'N' = 전환 전(기존 청킹 설정) */
-  chunkProfUseYn?: 'Y' | 'N'
-  /** 전환 전 데이터셋의 기존 청킹 설정 문구 */
-  legacyChunkText?: string
   /** 선택 문서의 프로파일 분포 — null = 아직 조회 안 함 */
   profDist?: ChunkProfileDist[] | null
 }
@@ -177,8 +143,6 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   collapsed: true,
   mode: 'create',
-  chunkProfUseYn: 'Y',
-  legacyChunkText: '',
   profDist: null,
 })
 

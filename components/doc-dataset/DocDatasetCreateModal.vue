@@ -31,8 +31,6 @@
         :model-value="formData"
         :collapsed="sectionCollapsed[2]"
         :mode="mode"
-        :chunk-prof-use-yn="modalChunkProfUseYn"
-        :legacy-chunk-text="legacyChunkText"
         :prof-dist="docProfDist"
         @update:model-value="Object.assign(formData, $event)"
         @update:collapsed="sectionCollapsed[2] = $event"
@@ -99,8 +97,6 @@ const {
   validate,
   hasBuildConfigChanges,
   docProfDist,
-  modalChunkProfUseYn,
-  legacyChunkText,
   handleSelectDocProfDist,
 } = useDocDatasetStore()
 

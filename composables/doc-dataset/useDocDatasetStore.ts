@@ -82,7 +82,7 @@ const getDefaultForm = (): DocDatasetForm => ({
 })
 
 // 코드 옵션 목록
-// 청킹 알고리즘 옵션 — 전환 전 데이터셋의 기존 청킹 설정 표시용 (선택 UI 없음)
+// 청킹 알고리즘 옵션 (선택 UI 없음)
 const chunkAlgorithmOptions = ref<{ label: string; value: string }[]>([])
 // 임베딩 모델 옵션
 const embeddingModelOptions = ref<{ label: string; value: string }[]>([])
@@ -341,7 +341,7 @@ const createBuildStreamStartParams = (form: DocDatasetForm): BuildStreamStartPar
   const vectorDiffYn: 'Y' | 'N' =
     modalMode.value === 'edit' && initialVectorDbCd.value !== String(form.vectorDb ?? '') ? 'Y' : 'N'
 
-  // 전체 재구축 선택 시에도 init — 서버가 전환 전('N') 데이터셋을 청킹 프로파일 방식으로 바꾼다
+  // 전체 재구축 선택 시에도 init — 모든 문서를 현재 청킹 프로파일로 다시 자른다
   if (form.forceRebuild || isPreprocessChanged || prevSet.size === 0) {
     // init 타입에도 현재 전체 파일 ID를 전달 — Python 빌드 API가 DB 경로(TB_DS_URL→TB_DOC_FILE)를
     // 직접 조회하지 않을 때도 URL 연결 파일을 올바르게 구축할 수 있도록 함
@@ -576,7 +576,7 @@ const onSaveCreate = (data: DocDatasetForm, startBuild: boolean) => {
       ? `${targetName}을(를) 저장하고 구축을 시작하시겠습니까?`
       : `${targetName}을(를) 저장하시겠습니까?`,
     onConfirm: async () => {
-      // 청킹 값은 보내지 않는다 — 서버가 정한다(새 데이터셋 = 기본 청킹 프로파일, 전환 전 = 기존 값 유지)
+      // 청킹 값은 보내지 않는다 — 서버가 정한다(문서별 청킹 프로파일, TB_DS 에는 기본 프로파일 값)
       // 저장 요청 데이터 생성
       const payload: DocDatasetSavePayload = {
         datasetId: editingDatasetId.value || undefined,
@@ -877,26 +877,6 @@ const handleDeleteDocDatasetHistory = async (id: string, datasetId: string) => {
 }
 
 // ===== 청킹 프로파일 안내 =====
-/**
- * 모달의 청킹 방식 — 새 데이터셋은 항상 'Y'(문서별 청킹 프로파일),
- * 수정은 상세의 CHUNK_PROF_USE_YN ('N' = 전환 전, 기존 청킹 설정 유지)
- */
-const modalChunkProfUseYn = computed<'Y' | 'N'>(() => {
-  if (modalMode.value !== 'edit') return 'Y'
-  return selectedDatasetDetail.value?.chunkProfUseYn === 'N' ? 'N' : 'Y'
-})
-
-/** 전환 전 데이터셋의 기존 청킹 설정 문구 (읽기 전용 표시) */
-const legacyChunkText = computed(() => {
-  const detail = selectedDatasetDetail.value
-  if (!detail) return ''
-  const algoNm =
-    chunkAlgorithmOptions.value.find((option) => option.value && option.value === detail.chunkAlgoCd)?.label ||
-    detail.chunkAlgoCd ||
-    '-'
-  const size = detail.chunkSize ? `${detail.chunkSize} / ${detail.chunkOverlap || 0}` : '크기 설정 없음'
-  return `${algoNm} · ${size}`
-})
 
 /** 선택 문서(수동 + URL 연결 파일)의 청킹 프로파일 분포 조회 */
 const handleSelectDocProfDist = async (form: DocDatasetForm) => {
@@ -1086,8 +1066,6 @@ export const useDocDatasetStore = () => {
     hasBuildConfigChanges,
     // 청킹 프로파일 안내
     docProfDist,
-    modalChunkProfUseYn,
-    legacyChunkText,
     handleSelectDocProfDist,
   }
 }
