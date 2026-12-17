@@ -14,7 +14,9 @@ import type {
   Prompt,
   DocDatasetSourceListResponse,
   DocDatasetSummary,
+  ChunkMode,
 } from '~/types/doc-dataset'
+import { CHUNK_MODE } from '~/types/doc-dataset'
 const {
   fetchDocDatasetList,
   fetchDocDatasetSummary,
@@ -70,6 +72,7 @@ const getDefaultForm = (): DocDatasetForm => ({
   selectedDocFileIds: [],
   useUrl: true,
   selectedUrlIds: [],
+  chunkMode: CHUNK_MODE.PROFILE,
   forceRebuild: false,
   useLowercasing: false,
   useWhitespaceNorm: false,
@@ -123,6 +126,8 @@ const initialSelectedDocFileIds = ref<string[]>([])
 const initialPreprocessSignature = ref('')
 const initialEmbeddingModelCd = ref('')
 const initialVectorDbCd = ref('')
+/** 수정 모달을 열 때의 청킹 방식 — 바뀌면 전체 재구축 */
+const initialChunkMode = ref<ChunkMode>(CHUNK_MODE.PROFILE)
 
 type BuildUpdateType = 'init' | 'add' | 'replace_all' | 'delete_some'
 interface BuildStreamStartParams {
@@ -317,6 +322,12 @@ const hasEmbeddingChanged = (form: DocDatasetForm): boolean => {
   )
 }
 
+/** 청킹 방식이 바뀌었는지 — 바뀌면 모든 문서를 새 방식으로 다시 잘라야 한다 */
+const hasChunkModeChanged = (form: DocDatasetForm): boolean => {
+  if (modalMode.value !== 'edit') return true
+  return initialChunkMode.value !== form.chunkMode
+}
+
 const hasBuildConfigChanges = (form: DocDatasetForm): boolean => {
   const urlDocFileIds = getUrlDocFileIds(form.selectedUrlIds ?? [])
   const allCurrentDocFileIds = [...(form.selectedDocFileIds ?? []), ...urlDocFileIds]
@@ -324,6 +335,7 @@ const hasBuildConfigChanges = (form: DocDatasetForm): boolean => {
     form.forceRebuild ||
     hasDocSourceChanged(allCurrentDocFileIds) ||
     hasPreprocessChanged(form) ||
+    hasChunkModeChanged(form) ||
     hasEmbeddingChanged(form)
   )
 }
@@ -341,8 +353,8 @@ const createBuildStreamStartParams = (form: DocDatasetForm): BuildStreamStartPar
   const vectorDiffYn: 'Y' | 'N' =
     modalMode.value === 'edit' && initialVectorDbCd.value !== String(form.vectorDb ?? '') ? 'Y' : 'N'
 
-  // 전체 재구축 선택 시에도 init — 모든 문서를 현재 청킹 프로파일로 다시 자른다
-  if (form.forceRebuild || isPreprocessChanged || prevSet.size === 0) {
+  // 전체 재구축 선택·청킹 방식 변경 시에도 init — 모든 문서를 다시 자른다
+  if (form.forceRebuild || isPreprocessChanged || hasChunkModeChanged(form) || prevSet.size === 0) {
     // init 타입에도 현재 전체 파일 ID를 전달 — Python 빌드 API가 DB 경로(TB_DS_URL→TB_DOC_FILE)를
     // 직접 조회하지 않을 때도 URL 연결 파일을 올바르게 구축할 수 있도록 함
     return {
@@ -467,6 +479,7 @@ const openCreateModal = async () => {
   initialPreprocessSignature.value = ''
   initialEmbeddingModelCd.value = ''
   initialVectorDbCd.value = ''
+  initialChunkMode.value = CHUNK_MODE.PROFILE
   editFormData.value = undefined
   docProfDist.value = null
   // 데이터소스 목록(전체 문서/URL + 카테고리) 조회
@@ -588,6 +601,7 @@ const onSaveCreate = (data: DocDatasetForm, startBuild: boolean) => {
         llmCd: data.llmCd,
         embedModelCd: data.embeddingModel,
         vectorDbCd: data.vectorDb,
+        chunkModeCd: data.chunkMode,
         chunkCnt: 0,
         srchQual: 0,
         useYn: 'Y',
@@ -629,6 +643,8 @@ const mapDetailToForm = (
     selectedDocFileIds,
     useUrl: detail ? selectedUrlIds.length > 0 : true,
     selectedUrlIds,
+    // 백엔드는 null 을 "" 로 보내므로 LLM 이 아니면 모두 PROFILE
+    chunkMode: detail?.chunkModeCd === CHUNK_MODE.LLM ? CHUNK_MODE.LLM : CHUNK_MODE.PROFILE,
     forceRebuild: false,
     useLowercasing: detail?.lowercaseYn === 'Y',
     useWhitespaceNorm: detail?.wspNormYn === 'Y',
@@ -666,6 +682,7 @@ const onEdit = async (dataset: DocDataset) => {
   initialPreprocessSignature.value = buildPreprocessSignature(mappedForm)
   initialEmbeddingModelCd.value = mappedForm.embeddingModel ?? ''
   initialVectorDbCd.value = mappedForm.vectorDb ?? ''
+  initialChunkMode.value = mappedForm.chunkMode
   // 모달 모드 세팅
   modalMode.value = 'edit'
   // 수정 데이터셋 ID 세팅
@@ -1066,6 +1083,7 @@ export const useDocDatasetStore = () => {
     hasBuildConfigChanges,
     // 청킹 프로파일 안내
     docProfDist,
+    initialChunkMode,
     handleSelectDocProfDist,
   }
 }

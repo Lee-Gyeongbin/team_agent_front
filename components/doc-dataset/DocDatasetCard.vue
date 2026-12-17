@@ -90,11 +90,13 @@
           벡터DB <strong>{{ dataset.vectorDbNm }}</strong>
         </span>
       </div>
-      <!-- 청킹 — 문서마다 업로드 시 판정된 청킹 프로파일을 따른다 -->
+      <!-- 청킹 방식 — 문서별 프로파일(업로드 시 판정된 프로파일) / LLM 청킹 -->
       <div class="card-grid-card-meta-row">
-        <span class="card-grid-card-meta-item"> 청킹 <strong>문서 구조별 프로파일</strong> </span>
+        <span class="card-grid-card-meta-item">
+          청킹 <strong>{{ isLlmChunk ? 'LLM 청킹' : '문서별 프로파일' }}</strong>
+        </span>
         <NuxtLink
-          v-if="canReadChunkProfile"
+          v-if="canReadChunkProfile && !isLlmChunk"
           :to="CHUNK_PROFILE_MENU_PATH"
           class="doc-dataset-card-chunk-link"
         >
@@ -166,6 +168,7 @@ import { UiToggle } from '@leechanyong/ispark-ui'
 import { computed } from 'vue'
 import { usePermission } from '~/composables/com/usePermission'
 import { CHUNK_PROFILE_MENU_PATH } from '~/types/chunk-profile'
+import { CHUNK_MODE } from '~/types/doc-dataset'
 import type { DocDataset } from '~/types/doc-dataset'
 
 const props = defineProps<{
@@ -196,6 +199,9 @@ const onMenuSelect = (key: string) => {
   if (key === 'edit') emit('edit', props.dataset)
   if (key === 'delete') emit('delete', props.dataset.datasetId)
 }
+
+// 백엔드는 null 을 "" 로 보내므로 LLM 일 때만 LLM 청킹, 나머지는 문서별 프로파일
+const isLlmChunk = computed(() => props.dataset.chunkModeCd === CHUNK_MODE.LLM)
 
 const isBuilding = computed(() => ['BUILDING', '002'].includes(props.dataset.datasetBuildStatusCd))
 const isRebuildRequired = computed(() => props.dataset.datasetBuildStatusCd === '005')

@@ -32,6 +32,7 @@
         :collapsed="sectionCollapsed[2]"
         :mode="mode"
         :prof-dist="docProfDist"
+        :initial-chunk-mode="initialChunkMode"
         @update:model-value="Object.assign(formData, $event)"
         @update:collapsed="sectionCollapsed[2] = $event"
       />
@@ -60,6 +61,7 @@
           <UiButton
             variant="primary-line"
             size="md"
+            :disabled="isSaveLaterDisabled"
             @click="onSaveLater"
           >
             저장 후 나중에 구축
@@ -98,6 +100,7 @@ const {
   hasBuildConfigChanges,
   docProfDist,
   handleSelectDocProfDist,
+  initialChunkMode,
 } = useDocDatasetStore()
 
 const props = defineProps<{
@@ -157,8 +160,12 @@ const isBuildStartDisabled = computed(() => {
   return !hasBuildConfigChanges(formData)
 })
 
+// 수정 중 청킹 방식을 바꿨으면 바로 구축해야 한다 — 나중에 구축하면 방식 변경을 알 수 없어 전체 재구축이 빠진다
+const isSaveLaterDisabled = computed(() => props.mode === 'edit' && formData.chunkMode !== initialChunkMode.value)
+
 // ===== 액션 =====
 const onSaveLater = () => {
+  if (isSaveLaterDisabled.value) return
   if (!validate()) return
   emit('save', snapshotFormData(), false)
 }

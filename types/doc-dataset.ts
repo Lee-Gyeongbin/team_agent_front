@@ -1,3 +1,15 @@
+// 청킹 방식 (TB_DS.CHUNK_MODE_CD)
+export const CHUNK_MODE = {
+  /** 문서별 프로파일 청킹 (기본) */
+  PROFILE: 'PROFILE',
+  /** LLM 청킹 — LLM 이 묶을 범위를 정하고 코드가 청크를 만든다 */
+  LLM: 'LLM',
+} as const
+export type ChunkMode = (typeof CHUNK_MODE)[keyof typeof CHUNK_MODE]
+
+/** LLM 청킹 선택 가능 여부 — RAG 구현 전까지 false (백엔드 DatasetServiceImpl.LLM_CHUNK_ENABLED 와 같이 바꾼다) */
+export const LLM_CHUNK_ENABLED = false
+
 // 문서 데이터셋
 export interface DocDataset {
   datasetId: string
@@ -20,6 +32,8 @@ export interface DocDataset {
   minChunkSz: number
   chunkAlgoNm: string
   hdrInclNm: string
+  /** 청킹 방식 — PROFILE / LLM */
+  chunkModeCd: string
 }
 
 // 데이터셋 단건 상세
@@ -29,6 +43,8 @@ export interface DocDatasetDetail {
   description: string
   version: string
   chunkAlgoCd: string
+  /** 청킹 방식 — PROFILE / LLM */
+  chunkModeCd: string
   chunkSize: number
   chunkOverlap: number
   minChunkSz: number
@@ -127,6 +143,8 @@ export interface DocDatasetSavePayload {
   promptId: string
   llmCd: string
   // 청킹 값(chunkAlgoCd 등)은 보내지 않는다 — 서버가 기본 청킹 프로파일 또는 기존 값으로 결정 (DatasetServiceImpl.applyChunkSetting)
+  /** 청킹 방식 — 서버가 LLM 은 준비 중이면 거부한다 (DatasetServiceImpl.applyChunkMode) */
+  chunkModeCd: ChunkMode
   docFileIdList: DocFileIdItem[]
   urlIdList: UrlIdItem[]
 }
@@ -142,7 +160,8 @@ export interface DocDatasetForm {
   selectedDocFileIds: string[]
   useUrl: boolean
   selectedUrlIds: string[]
-  // 청킹 — 화면에서 고르지 않는다(문서별 청킹 프로파일). 수정 시 전체 재구축 여부만 고른다
+  // 청킹 — 방식(문서별 프로파일 / LLM)을 고른다. 수정 시 전체 재구축 여부도 고른다
+  chunkMode: ChunkMode
   /** 저장 후 전체 재구축(init) — 모든 문서를 현재 청킹 프로파일로 다시 자른다 */
   forceRebuild: boolean
   // 텍스트 전처리 옵션
