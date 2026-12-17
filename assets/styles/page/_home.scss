@@ -650,23 +650,18 @@
   .chat-input .chat-input-inner.is-compact {
     grid-template-columns: 40px minmax(0, 1fr) auto auto;
     grid-template-areas:
-      'ctx ctx ctx ctx'
       'input input input input'
-      'plus . model send'
+      'plus ctx model send'
       'files files files files';
-    padding: 0 12px 10px;
+    padding: 12px 12px 10px;
     border: 0;
     border-radius: 0 0 24px 24px;
     background: transparent;
     box-shadow: none;
 
-    .chat-search-mode {
-      padding: 14px 8px 2px;
-    }
-
     .chat-input-top .inp-chat-search.ui-textarea.inp {
       min-height: 48px;
-      padding: 8px;
+      padding: 4px 8px;
     }
 
     // 확인 후 분석 (목업 .composer.is-guide .send / .send.ready)
@@ -1070,6 +1065,7 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 21px;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -1080,4 +1076,38 @@
   .chat-input-bottom-right
   .btn-chat-send.ui-button.variant-primary.size-btn-xlg.is-validate-mode:disabled {
   color: $renewal-text-muted;
+}
+
+// 전체 보기 링크 · 카드 설명은 목업 400 (전역 button 굵기 600 을 끊음)
+.chat-home-link-btn,
+.chat-home-agent-card .agent-desc {
+  font-weight: 400;
+}
+
+// 에이전트 선택 모달 글자 (목업 .modal-head / .modal input)
+.chat-agent-picker-modal.ui-modal-content {
+  .ui-modal-header .ui-modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.5px;
+    color: $renewal-text-heading;
+  }
+
+  > .ui-modal-desc {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19.5px;
+    color: $renewal-text-muted;
+  }
+
+  .chat-agent-picker-search .ui-input-wrap .ui-input {
+    font-size: 14px;
+    font-weight: 400;
+    color: $renewal-text;
+  }
+
+  .chat-agent-picker-section-title .desc {
+    font-weight: 400;
+  }
 }

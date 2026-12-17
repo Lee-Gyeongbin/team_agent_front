@@ -109,7 +109,16 @@
             >
               <template #icon-left>
                 <span class="btn-chat-attach-icon-wrap">
-                  <i class="icon-attach-file size-24" />
+                  <!-- 홈 한 줄 입력창은 목업처럼 + 아이콘 -->
+                  <UiIcon
+                    v-if="props.compact"
+                    name="plus"
+                    size="20"
+                  />
+                  <i
+                    v-else
+                    class="icon-attach-file size-24"
+                  />
                   <span
                     v-if="riskAgentActive"
                     class="btn-chat-attach-pdf-badge"

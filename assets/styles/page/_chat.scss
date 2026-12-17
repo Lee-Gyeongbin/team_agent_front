@@ -3373,6 +3373,28 @@
     border-radius: 24px;
   }
 
+  // 에이전트 선택 시 — 입력을 맨 윗줄 왼쪽부터, 칩·데이터셋은 모델 옆 (Claude 입력창 배치)
+  &:has(.chat-search-mode-tag) {
+    grid-template-columns: 40px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'input input input input'
+      'plus ctx model send'
+      'files files files files';
+    row-gap: 4px;
+    padding: 12px 12px 10px;
+
+    .chat-input-top .inp-chat-search.ui-textarea.inp {
+      min-height: 48px;
+      padding: 4px 8px;
+    }
+
+    .chat-search-mode {
+      justify-self: end;
+      flex-wrap: nowrap;
+      padding: 0;
+    }
+  }
+
   .chat-input-top,
   .chat-input-bottom,
   .chat-input-bottom-left,
