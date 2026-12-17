@@ -57,169 +57,233 @@
   }
 }
 
-// 카드 목록
-.com-card-list {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-sm;
+// ===================================
+// 공통 목록: 헤더 설명 + 좌측 필터 패널 + 테이블 (agent, llm)
+// ===================================
+
+// 헤더 제목 아래 한 줄 설명
+.com-list-header .com-list-desc {
+  @include typo($body-small, $color-text-muted);
+
+  .count-active {
+    color: var(--color-primary);
+    @include typo($body-small-bold);
+  }
 }
 
-// 카드
-.com-card {
+// 좌측 패널 + 우측 테이블
+.com-list-layout {
   display: flex;
-  align-items: center;
-  gap: 3px;
-  border: 1px solid #c6d2db;
-  border-radius: $border-radius-lg;
-  // background: var(--color-gray-5, #f4f7f9);
-  transition: box-shadow $transition-base;
-  padding-left: 6px;
+  gap: $spacing-md;
+  align-items: flex-start;
+  padding-bottom: $spacing-xl;
+}
 
-  &.is-inactive {
-    background: #fff;
+// 좌측 필터 패널 (ComListFilterPanel) — 컨텐츠저장소 카테고리 패널(.category-panel)과 같은 톤
+.com-filter-panel {
+  position: sticky;
+  top: 76px; // 고정 헤더(.com-list-header) 아래
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: $spacing-md;
+  border: 1px solid #dce4e9;
+  border-radius: 16px;
+  background: #fff;
+
+  .com-filter-grp {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    & + .com-filter-grp {
+      padding-top: 20px;
+      border-top: 1px solid $color-border-light;
+    }
   }
 
-  &:hover {
-    background: #f4f7f9;
+  .com-filter-title {
+    margin-bottom: 4px;
+    @include typo($body-large-bold, $color-text-heading-sub);
   }
 
-  // 드래그 핸들
-  .com-card-drag {
+  .com-filter-item {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: $spacing-sm;
+    min-height: 40px;
+    padding: 0 $spacing-sm;
+    border: none;
+    border-radius: $border-radius-sm;
+    background: transparent;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color $transition-fast;
+    @include typo($body-medium, $color-text-primary);
+
+    &:hover {
+      background: $color-bg-secondary;
+    }
+
+    &.is-active {
+      background: rgba(var(--color-primary-rgb), 0.06);
+
+      .com-filter-label {
+        color: var(--color-primary);
+        font-weight: $font-weight-semibold;
+      }
+
+      .com-filter-count {
+        color: var(--color-primary);
+      }
+    }
+  }
+
+  .com-filter-label {
+    @include ellipsis(1);
+  }
+
+  .com-filter-count {
     flex-shrink: 0;
-    width: 20px;
-    height: 20px;
+    font-variant-numeric: tabular-nums;
+    @include typo($body-small, $color-text-muted);
+  }
+
+  .com-filter-hint {
+    padding: 10px 12px;
+    border-radius: $border-radius-lg;
+    background: $color-bg-secondary;
+    @include typo($body-small, $color-text-muted);
+  }
+}
+
+// 우측 테이블 영역
+.com-table-wrap {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid $color-border;
+  border-radius: 16px;
+  background: #fff;
+  overflow-x: auto;
+}
+
+.com-table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th {
+    padding: 10px $spacing-sm;
+    border-bottom: 1px solid $color-border;
+    background: $color-bg-secondary;
+    text-align: left;
+    white-space: nowrap;
+    @include typo($body-small-bold, $color-text-muted);
+
+    &.is-center {
+      text-align: center;
+    }
+
+    &.is-num {
+      text-align: right;
+    }
+  }
+
+  td {
+    padding: 12px $spacing-sm;
+    border-bottom: 1px solid $color-border-light;
+    vertical-align: middle;
+    @include typo($body-medium, $color-text-primary);
+
+    &.is-center {
+      text-align: center;
+    }
+
+    &.is-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.is-muted {
+      color: $color-text-muted;
+    }
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .com-table-row {
+    cursor: pointer;
+    transition: background-color $transition-fast;
+
+    &:hover td {
+      background: $color-bg-secondary;
+    }
+
+    // 미사용 행: 이름·수치를 흐리게
+    &.is-off td:not(.com-table-ctrl) {
+      color: $color-text-muted;
+    }
+  }
+
+  // 드래그 핸들 + 순서
+  .com-table-drag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: $color-text-muted;
     cursor: grab;
-    color: #b1b8be;
 
     &:active {
       cursor: grabbing;
     }
+
+    &.is-disabled {
+      cursor: default;
+    }
   }
 
-  // 드래그 중 고스트 스타일
-  &.sortable-ghost {
-    opacity: 0.4;
+  // 이름 + 설명(한 줄 말줄임)
+  .com-table-name {
+    @include typo($body-medium-bold, $color-text-heading);
+    @include ellipsis(1);
   }
 
-  // 카드 본문
-  .com-card-body {
-    flex: 1;
+  .com-table-sub {
+    margin-top: 2px;
+    @include typo($body-small, $color-text-muted);
+    @include ellipsis(1);
+  }
+
+  // 토글·버튼 셀 (행 클릭과 분리)
+  .com-table-ctrl {
+    cursor: default;
+  }
+
+  .com-table-actions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $spacing-md;
-    padding: 12px 16px 12px 6px;
-    min-width: 0;
-    cursor: pointer;
+    justify-content: flex-end;
+    gap: 6px;
   }
+}
 
-  // 왼쪽: 정보 영역
-  .com-card-info {
-    display: flex;
+.com-table-empty {
+  padding: $spacing-xl 0;
+}
+
+@include mobile {
+  .com-list-layout {
     flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-    flex: 1;
+    align-items: stretch;
   }
 
-  // 제목 + 배지 행
-  .com-card-title-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .com-card-title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    line-height: 1.5;
-    color: $color-text-primary;
-  }
-
-  // 순서 배지
-  .com-card-badge {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 22px;
-    padding: 0 $spacing-sm;
-    border: 1px solid #cdd1d5;
-    border-radius: 24px;
-    font-size: $font-size-sm;
-    font-weight: $font-weight-normal;
-    line-height: 1.2;
-    color: $color-text-primary;
-
-    .badge-num {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 16px;
-      height: 16px;
-      border-radius: 40px;
-      background: $color-text-primary;
-      color: #fff;
-      font-size: 11px;
-      font-weight: $font-weight-bold;
-      box-sizing: border-box;
-    }
-  }
-
-  // 설명
-  .com-card-desc {
-    font-size: $font-size-base;
-    font-weight: $font-weight-normal;
-    line-height: 1.5;
-    color: $color-text-muted;
-  }
-
-  // 메타 정보
-  .com-card-meta {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .com-card-meta-item {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    font-size: 11px;
-    line-height: 1.5;
-    color: $color-text-disabled;
-
-    strong {
-      color: $color-text-dark;
-      font-weight: $font-weight-semibold;
-    }
-  }
-
-  // 오른쪽: 액션 영역
-  .com-card-actions {
-    display: flex;
-    align-items: center;
-    gap: $spacing-sm;
-    flex-shrink: 0;
-  }
-
-  // 액션 버튼
-  .com-card-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border: none;
-    background: transparent;
-    color: $color-text-secondary;
-    cursor: pointer;
-    transition: color $transition-fast;
-
-    &:hover {
-      color: $color-text-dark;
-    }
+  .com-filter-panel {
+    position: static;
+    flex-basis: auto;
   }
 }

@@ -27,6 +27,12 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-md;
+
+  // AI운영 와이드 레이아웃: 1열 스택 → 자동 열 그리드 (매핑 칩·프롬프트 박스가 있어 최소 폭을 넉넉히)
+  &.is-fluid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  }
 }
 
 // 목록 카드 전체 클릭으로 수정 진입 (TmplListSections)

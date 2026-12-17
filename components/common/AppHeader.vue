@@ -1,12 +1,28 @@
 <template>
   <header class="app-header">
-    <div class="header-title-wrap">
-      <span
-        v-if="currentPageTitle"
-        class="header-page-title"
-        >{{ currentPageTitle }}</span
+    <nav
+      v-if="breadcrumbs.length"
+      class="header-title-wrap"
+      aria-label="현재 위치"
+    >
+      <template
+        v-for="(name, idx) in breadcrumbs"
+        :key="`${idx}-${name}`"
       >
-    </div>
+        <span
+          v-if="idx > 0"
+          class="header-crumb-sep"
+          aria-hidden="true"
+          >/</span
+        >
+        <span
+          class="header-crumb"
+          :class="{ 'is-current': idx === breadcrumbs.length - 1 }"
+          :aria-current="idx === breadcrumbs.length - 1 ? 'page' : undefined"
+          >{{ name }}</span
+        >
+      </template>
+    </nav>
     <div class="header-actions">
       <!-- 즉시번역 설정 -->
       <AppInstantTranslatePanel />
@@ -111,24 +127,26 @@ const { themeColors, currentThemeKey, applyTheme } = useTheme()
 // 헤더 타이틀 제외 목록 (검색하기 등 별도 헤더를 가진 페이지)
 const EXCLUDE_TITLES = ['검색하기']
 
-// 현재 라우트에 매칭되는 메뉴명 추출
-const currentPageTitle = computed(() => {
+// 현재 라우트에 매칭되는 메뉴의 경로(상위 메뉴명 → 현재 메뉴명) 추출
+// 예: 설정 / AI운영 / 컨텐츠저장소 — 마지막 항목이 현재 화면
+const breadcrumbs = computed<string[]>(() => {
   const path = route.path
-  const result = { name: '', pathLen: 0 }
-  const search = (items: MenuItem[]) => {
+  const result: { names: string[]; pathLen: number } = { names: [], pathLen: 0 }
+  const search = (items: MenuItem[], parents: string[]) => {
     for (const item of items) {
       if (item.srcPath && (path === item.srcPath || path.startsWith(`${item.srcPath}/`))) {
         if (item.srcPath.length > result.pathLen) {
-          result.name = item.menuName
+          result.names = [...parents, item.menuName]
           result.pathLen = item.srcPath.length
         }
       }
-      if (item.children?.length) search(item.children)
+      if (item.children?.length) search(item.children, [...parents, item.menuName])
     }
   }
-  search(menuList.value)
-  if (!result.name || EXCLUDE_TITLES.includes(result.name)) return ''
-  return result.name
+  search(menuList.value, [])
+  const current = result.names[result.names.length - 1]
+  if (!current || EXCLUDE_TITLES.includes(current)) return []
+  return result.names
 })
 
 // ── 계정 메뉴 (리뉴얼: 테마색·내 정보·로그아웃 통합) ─────
