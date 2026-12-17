@@ -143,31 +143,105 @@
               </li>
             </ul>
           </div>
-          <template v-if="message.groundingSources?.length">
-            <p class="message-grounding-sources-head">
-              <UiBadge
-                variant="default"
-                size="sm"
+          <!-- 파일 출처: 칩 한 줄 (3차 오픈 목업 .src) -->
+          <div
+            v-if="fileSources.length"
+            class="message-file-sources"
+          >
+            <span
+              v-for="(src, idx) in fileSources"
+              :key="getSourceKey(src, idx)"
+              class="message-file-source"
+              :title="getSourceLabel(src)"
+            >
+              <UiIcon
+                name="file"
+                size="14"
+              />
+              <span class="message-file-source-name">{{ getSourceLabel(src) }}</span>
+            </span>
+          </div>
+          <!-- 웹 출처: 카드 그리드 + 모두 보기 (3차 오픈 목업 .web-sources) -->
+          <div
+            v-if="webSources.length"
+            class="message-web-sources"
+          >
+            <div class="message-web-sources-head">
+              <UiIcon
+                name="globe"
+                size="15"
+              />
+              출처 <b>{{ webSources.length }}</b>
+              <button
+                v-if="hasMoreWebSources"
+                type="button"
+                class="message-web-sources-more"
+                :class="{ 'is-open': isWebSourcesOpen }"
+                @click="toggleWebSources"
               >
-                출처
-              </UiBadge>
-            </p>
-            <ul class="message-grounding-sources">
+                {{ isWebSourcesOpen ? '접기' : '모두 보기' }}
+                <UiIcon
+                  name="chevron-down"
+                  size="13"
+                />
+              </button>
+            </div>
+            <div
+              v-if="!isWebSourcesOpen"
+              class="message-web-sources-grid"
+            >
+              <a
+                v-for="(src, idx) in webSourceCards"
+                :key="getSourceKey(src, idx)"
+                class="message-web-source-card"
+                :href="src.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                :title="getSourceLabel(src)"
+              >
+                <span class="message-web-source-fav">{{ getSourceFavText(src) }}</span>
+                <span class="message-web-source-title">{{ getSourceLabel(src) }}</span>
+                <span class="message-web-source-domain">{{ getSourceDomain(src) }}</span>
+              </a>
+              <button
+                v-if="hasMoreWebSources"
+                type="button"
+                class="message-web-source-card is-more"
+                @click="toggleWebSources"
+              >
+                <span class="message-web-source-favs">
+                  <span
+                    v-for="(src, idx) in webSources.slice(WEB_SOURCE_CARD_COUNT, WEB_SOURCE_CARD_COUNT + 4)"
+                    :key="getSourceKey(src, idx)"
+                    class="message-web-source-fav"
+                    >{{ getSourceFavText(src) }}</span
+                  >
+                </span>
+                <span class="message-web-source-title"
+                  >+{{ webSources.length - WEB_SOURCE_CARD_COUNT }}개 출처 더 보기</span
+                >
+              </button>
+            </div>
+            <ol
+              v-else
+              class="message-web-sources-list"
+            >
               <li
-                v-for="(src, idx) in message.groundingSources"
+                v-for="(src, idx) in webSources"
                 :key="getSourceKey(src, idx)"
               >
                 <a
-                  v-if="isSourceLink(src)"
                   :href="src.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  >{{ getSourceLabel(src) }}</a
                 >
-                <span v-else>{{ getSourceLabel(src) }}</span>
+                  <span class="message-web-source-fav">{{ getSourceFavText(src) }}</span>
+                  <span class="message-web-source-title">{{ getSourceLabel(src) }}</span>
+                  <span class="message-web-source-domain">{{ getSourceDomain(src) }}</span>
+                </a>
               </li>
-            </ul>
-          </template>
+            </ol>
+          </div>
         </template>
         <!-- 액션 + 패널 버튼 (한 줄) -->
         <div
@@ -196,15 +270,18 @@
               v-model="translateDownloadFormat"
               :options="translateDownloadFormatOptions"
             />
-            <UiButton
-              variant="primary-dark"
+            <!-- 3차 오픈 목업 .tool-btn -->
+            <button
+              type="button"
+              class="message-tool-btn"
               @click="onDownloadTranslationResult"
             >
+              <UiIcon
+                name="download"
+                size="14"
+              />
               다운로드
-              <template #icon-right>
-                <i class="icon-download size-20"></i>
-              </template>
-            </UiButton>
+            </button>
           </div>
           <div
             v-if="message.hasSource || message.hasVisualization || message.hasReport"
@@ -225,7 +302,7 @@
               variant="primary-dark"
               @click="emit('on-view-visualization', message.logId)"
             >
-              시각화 보기
+              차트 보기
               <template #icon-right>
                 <i class="icon-arrow-right size-20"></i>
               </template>
@@ -1288,6 +1365,36 @@ const getSourceLabel = (source: ChatGroundingSourceItem) => {
 const isSourceLink = (source: ChatGroundingSourceItem) => {
   return String(source.url ?? '').trim().length > 0
 }
+
+/** url 없는 출처 = 파일 출처(칩), url 있는 출처 = 웹 출처(카드) */
+const fileSources = computed(() => (props.message.groundingSources ?? []).filter((src) => !isSourceLink(src)))
+const webSources = computed(() => (props.message.groundingSources ?? []).filter(isSourceLink))
+
+/** 웹 출처가 카드 4칸을 넘으면 카드 3개 + '더 보기' 카드로 접는다 */
+const WEB_SOURCE_GRID_MAX = 4
+const WEB_SOURCE_CARD_COUNT = 3
+const hasMoreWebSources = computed(() => webSources.value.length > WEB_SOURCE_GRID_MAX)
+const webSourceCards = computed(() =>
+  hasMoreWebSources.value ? webSources.value.slice(0, WEB_SOURCE_CARD_COUNT) : webSources.value,
+)
+
+const isWebSourcesOpen = ref(false)
+const toggleWebSources = () => {
+  isWebSourcesOpen.value = !isWebSourcesOpen.value
+}
+
+/** 카드 하단 도메인 표기 — www. 제거, URL 파싱 실패 시 원문 */
+const getSourceDomain = (source: ChatGroundingSourceItem) => {
+  const url = String(source.url ?? '').trim()
+  try {
+    return new URL(url).hostname.replace(/^www\./u, '')
+  } catch {
+    return url
+  }
+}
+
+/** 파비콘 자리 — 도메인 첫 글자 */
+const getSourceFavText = (source: ChatGroundingSourceItem) => (getSourceDomain(source).charAt(0) || '?').toUpperCase()
 
 const getSourceKey = (source: ChatGroundingSourceItem, idx: number) => {
   return `${source.url ?? source.docFileId ?? source.fileName ?? source.title ?? 'source'}-${idx}`

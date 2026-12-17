@@ -543,25 +543,206 @@
       }
     }
 
-    .message-grounding-sources-head {
-      margin: 0 0 4px;
+    // 파일 출처 칩 — 3차 오픈 목업 .src
+    .message-file-sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      margin: $spacing-md 0 $spacing-sm;
+    }
+
+    .message-file-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid $color-border;
+      border-radius: 9px;
+      background: #fff;
+      color: $color-text-secondary;
+      @include typo($body-small);
+
+      .ui-icon,
+      svg {
+        flex: none;
+        color: $color-error;
+      }
+
+      .message-file-source-name {
+        @include ellipsis(1);
+      }
+    }
+
+    // 웹 출처 — 3차 오픈 목업 .web-sources (카드 그리드 + 모두 보기)
+    .message-web-sources {
+      width: 100%;
+      margin: $spacing-md 0 10px;
+    }
+
+    .message-web-sources-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: $spacing-sm;
+      color: $color-text-secondary;
+      @include typo($body-medium);
+
+      b {
+        font-weight: $font-weight-bold;
+        color: $color-text-heading;
+      }
+    }
+
+    .message-web-sources-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: auto;
+      padding: 3px 6px;
+      border-radius: 7px;
+      color: $color-text-muted;
+      @include typo($body-small);
+
+      svg {
+        transition: transform $transition-base;
+      }
+
+      &:hover {
+        background: $color-background;
+        color: $color-text-heading;
+      }
+
+      &.is-open svg {
+        transform: rotate(180deg);
+      }
+    }
+
+    .message-web-sources-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: $spacing-sm;
+
+      @include mobile {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .message-web-source-fav {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: 1px solid $color-border;
+      border-radius: 50%;
+      background: #fff;
+      color: $color-text-secondary;
+      font-size: 10.5px;
+      font-weight: $font-weight-bold;
       line-height: 1;
     }
 
-    .message-grounding-sources {
+    .message-web-source-card {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-content: start;
+      column-gap: $spacing-sm;
+      row-gap: 4px;
+      min-height: 72px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: $color-background;
+      text-align: left;
+      text-decoration: none;
+
+      &:hover {
+        border-color: $color-attach-border;
+      }
+
+      .message-web-source-fav {
+        grid-row: span 2;
+      }
+
+      .message-web-source-title {
+        display: -webkit-box;
+        overflow: hidden;
+        color: $color-text-primary;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        @include typo($body-small);
+      }
+
+      .message-web-source-domain {
+        overflow: hidden;
+        color: $color-text-muted;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        @include typo($body-small);
+      }
+
+      // '+N개 출처 더 보기' 카드
+      &.is-more {
+        grid-template-columns: 1fr;
+        align-content: center;
+        row-gap: $spacing-sm;
+        cursor: pointer;
+
+        .message-web-source-favs {
+          display: flex;
+
+          .message-web-source-fav {
+            margin-right: -5px;
+            box-shadow: 0 0 0 2px $color-background;
+          }
+        }
+
+        .message-web-source-title {
+          color: $color-text-secondary;
+          font-weight: $font-weight-semibold;
+        }
+      }
+    }
+
+    .message-web-sources-list {
+      display: grid;
+      gap: 2px;
       margin: 0;
-      padding-left: 1.2em;
-      width: 100%;
-      font-size: $font-size-sm;
-      color: $color-text-secondary;
-      list-style: disc;
+      padding: 4px 0 0;
+      list-style: none;
 
       li {
-        margin: 4px 0;
+        margin: 0;
       }
 
       a {
-        word-break: break-all;
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 7px $spacing-sm;
+        border-radius: 9px;
+        text-decoration: none;
+        @include typo($body-medium);
+
+        &:hover {
+          background: $color-background;
+        }
+      }
+
+      .message-web-source-title {
+        @include ellipsis(1);
+        color: $color-text-primary;
+      }
+
+      .message-web-source-domain {
+        color: $color-text-muted;
+        @include typo($body-small);
       }
     }
 
@@ -997,6 +1178,30 @@
   align-items: center;
   gap: $spacing-sm;
   margin-left: auto;
+}
+
+// 테두리형 도구 버튼 — 3차 오픈 목업 .tool-btn (번역 다운로드)
+.message-tool-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid $color-border;
+  border-radius: 9px;
+  background: #fff;
+  color: $color-text-secondary;
+  cursor: pointer;
+  @include typo($body-small);
+  transition:
+    border-color $transition-fast,
+    color $transition-fast;
+
+  &:hover {
+    border-color: $color-attach-border;
+    color: $color-text-heading;
+  }
 }
 
 // 액션 버튼만 hover 시 표시
