@@ -272,6 +272,63 @@
   }
 }
 
+// 청킹 방식 라디오 카드
+.doc-dataset-chunk-mode-grp {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.doc-dataset-chunk-mode {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+  padding: 12px 14px;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-lg;
+  transition:
+    border-color $transition-fast,
+    background-color $transition-fast;
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-bg);
+  }
+
+  // 라디오는 UiRadio 가 흐리게 하므로 설명만 흐리게
+  &.is-disabled {
+    cursor: not-allowed;
+
+    .doc-dataset-chunk-mode-desc {
+      opacity: 0.55;
+    }
+  }
+
+  // 라디오 라벨 안에 제목 + 배지를 나란히
+  .ui-radio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  // 설명·분포는 라디오 원(16px) + 간격(6px)만큼 들여쓴다
+  .doc-dataset-chunk-mode-desc,
+  .doc-dataset-chunk-info {
+    margin-left: 22px;
+  }
+}
+
+.doc-dataset-chunk-mode-title {
+  @include typo($body-medium-bold);
+  color: $color-text-heading;
+}
+
+.doc-dataset-chunk-mode-desc {
+  @include typo($body-small);
+  color: $color-text-muted;
+  margin: 0;
+}
+
 // 수정 시 저장 후 전체 재구축
 .doc-dataset-chunk-rebuild {
   display: flex;
