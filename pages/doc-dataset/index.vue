@@ -1,8 +1,8 @@
 <template>
-  <div class="card-grid-page m-center">
+  <div class="card-grid-page wide-center">
     <!-- 페이지 헤더 -->
     <div class="card-grid-page-header">
-      <p class="card-grid-page-title">문서데이터셋 목록</p>
+      <p class="card-grid-page-title">문서데이터셋</p>
       <UiButton
         variant="primary"
         size="md"
@@ -27,7 +27,7 @@
       <DocDatasetSummary :summary="summary" />
 
       <!-- 카드 그리드 -->
-      <div class="card-grid">
+      <div class="card-grid is-fluid">
         <DocDatasetCard
           v-for="dataset in datasetList"
           :key="dataset.datasetId"

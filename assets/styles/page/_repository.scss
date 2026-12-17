@@ -83,8 +83,9 @@
   min-height: calc(100vh - #{$header-height});
   box-sizing: border-box;
 
+  // AI운영 와이드 레이아웃: 탭도 본문(.wide-center)과 같은 폭으로 (UiTab 기본 800px 해제)
   .ui-tab .ui-tab-inner {
-    max-width: 1366px;
+    max-width: none;
     margin: 0 auto;
   }
 }
@@ -105,7 +106,6 @@
   gap: $spacing-lg;
   padding: 16px;
   min-height: calc(100vh - #{$header-height} - 45px);
-  max-width: 1366px;
 }
 
 .repository-content-wrapper {

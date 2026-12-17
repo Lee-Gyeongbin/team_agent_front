@@ -1,8 +1,8 @@
 <template>
-  <div class="card-grid-page m-center">
+  <div class="card-grid-page wide-center">
     <!-- 페이지 헤더 -->
     <div class="card-grid-page-header">
-      <p class="card-grid-page-title">데이터마트 목록</p>
+      <p class="card-grid-page-title">데이터마트</p>
       <UiButton
         variant="primary"
         size="md"
@@ -28,7 +28,7 @@
       <DatamartSummary :summary="summary" />
 
       <!-- 카드 그리드 -->
-      <div class="card-grid">
+      <div class="card-grid is-fluid">
         <DatamartCard
           v-for="dm in datamartList"
           :key="dm.datamartId"

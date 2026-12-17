@@ -27,7 +27,7 @@
         {{ sec.items.length }}개
       </UiBadge>
     </div>
-    <div class="tmpl-card-stack">
+    <div class="tmpl-card-stack is-fluid">
       <article
         v-for="item in sec.items"
         :key="item.tmplId"

@@ -1,9 +1,9 @@
 <template>
-  <div class="card-grid-page m-center tmpl-page">
+  <div class="card-grid-page wide-center tmpl-page">
     <div class="card-grid-page-header tmpl-page-header">
       <div class="tmpl-page-header__left">
         <div class="tmpl-page-header__text">
-          <p class="card-grid-page-title">문서 템플릿 관리</p>
+          <p class="card-grid-page-title">문서템플릿</p>
           <p class="tmpl-page-desc">문서 만들기 에이전트에서 사용할 템플릿을 정의하고 관리합니다.</p>
         </div>
       </div>

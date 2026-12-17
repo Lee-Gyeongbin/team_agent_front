@@ -7,7 +7,7 @@
     />
 
     <!-- 메인: 탭별 컨텐츠 연결 (v-show로 DOM 유지 — 탭 전환 시 깜박임 방지) -->
-    <div class="repository-main l-center">
+    <div class="repository-main wide-center">
       <RepositoryFilePage v-show="activeRepositoryTab === 'file'" />
       <RepositoryUrlPage v-show="activeRepositoryTab === 'url'" />
     </div>

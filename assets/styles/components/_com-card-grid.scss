@@ -109,6 +109,12 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: $spacing-md;
+
+  // AI운영 와이드 레이아웃: 화면 폭에 따라 열 수 자동 (1440 → 3열, 1920 → 4열)
+  // 기본 2열은 다른 화면에서도 쓰므로 수정자로만 적용
+  &.is-fluid {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
 }
 
 .card-grid-empty {

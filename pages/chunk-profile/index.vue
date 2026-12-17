@@ -1,5 +1,5 @@
 <template>
-  <div class="card-grid-page chunk-profile-page m-center">
+  <div class="card-grid-page chunk-profile-page wide-center">
     <!-- 페이지 헤더 -->
     <div class="card-grid-page-header">
       <div>
