@@ -21,20 +21,30 @@
     letter-spacing: inherit;
   }
 
+  // 브레드크럼 (상위 메뉴 / 현재 메뉴) — 화면 이름은 본문 제목이 맡고, 헤더는 위치만 알려준다
   .header-title-wrap {
     display: flex;
     align-items: center;
-    gap: $spacing-sm;
+    gap: 6px;
     min-width: 0;
+    padding-left: 4px;
   }
 
-  .header-page-title {
-    padding: 5px 9px;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: $renewal-text-heading;
-    @include ellipsis(1);
+  .header-crumb {
+    @include typo($body-medium);
+    color: $renewal-text-sub;
+    white-space: nowrap;
+
+    &.is-current {
+      @include typo($body-medium-bold);
+      color: $renewal-text-heading;
+      @include ellipsis(1);
+    }
+  }
+
+  .header-crumb-sep {
+    @include typo($body-medium);
+    color: $renewal-border-strong;
   }
 
   .header-actions {
