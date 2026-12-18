@@ -3,128 +3,59 @@
 
 // ===================================
 // 문서 데이터셋 전용 스타일
-// 공통 카드 그리드 스타일은 _com-card-grid.scss 참조
+// 공통 목록·테이블 스타일은 _com-card-list.scss 참조
 // ===================================
 
-// 구축중 뱃지
-.doc-dataset-card-badge-building {
-  font-size: 13px;
-  line-height: 1.2;
-  color: #3c69db;
-  background-color: #f1f6fe;
-  height: 22px;
-  padding: 0 $spacing-sm;
-  border-radius: 24px;
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.card-grid-card-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.doc-dataset-card-rebuild-required {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 20px;
-  background: #fff5f5;
-  color: #ef4444;
-  @include typo($body-xsmall-bold);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
 // ===================================
-// 통계 3칸
+// 목록 테이블 (공통 .com-table 위에 데이터셋 전용만)
 // ===================================
-.doc-dataset-card-stats {
-  display: flex;
-  gap: $spacing-sm;
+// 열 폭 합계(약 1,284px) — 이보다 넓으면 남는 폭을 열마다 비율로 나눈다
+.com-table.doc-dataset-table {
+  min-width: 1284px;
 }
 
-.doc-dataset-card-stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex: 1;
-  height: 48px;
-  padding: $spacing-sm 12px;
-  background: #f4f7f9;
-  border-radius: $border-radius-lg;
+// 임베딩 모델명 (벡터DB 는 .com-table-sub)
+.doc-dataset-table-meta {
+  @include typo($body-small, $color-text-primary);
+  @include ellipsis(1);
 }
 
-.doc-dataset-card-stat-label {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.4;
-  color: #5c6677;
-}
-
-.doc-dataset-card-stat-value {
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: $color-text-muted;
-}
-
-// ===================================
-// 구축중 프로그레스바
-// ===================================
-.doc-dataset-card-build {
+// 구축중 진행률
+.doc-dataset-table-build {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
-.doc-dataset-card-build-header {
+.doc-dataset-table-build-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  @include typo($body-small, $color-text-muted);
+
+  strong {
+    @include typo($body-small-bold);
+    color: var(--color-primary);
+  }
 }
 
-.doc-dataset-card-build-label {
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.4;
-  color: #4d5462;
-}
-
-.doc-dataset-card-build-percent {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--color-primary);
-}
-
-.doc-dataset-card-progress {
-  height: 12px;
+.doc-dataset-table-progress {
+  height: 6px;
   background: #ecf0f3;
-  border-radius: 6px;
+  border-radius: 3px;
   overflow: hidden;
 }
 
-.doc-dataset-card-progress-bar {
+.doc-dataset-table-progress-bar {
   height: 100%;
   background: var(--color-primary);
-  border-radius: 6px;
+  border-radius: 3px;
   transition: width $transition-base;
 }
 
-.doc-dataset-card-build-detail {
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: #5c6677;
-}
-
-// 구축 중지 버튼 고정 너비
-.doc-dataset-card-btn-stop {
-  min-width: 88px;
+.doc-dataset-table-build-msg {
+  @include typo($body-xsmall, $color-text-muted);
+  @include ellipsis(1);
 }
 
 // ===================================
@@ -260,8 +191,7 @@
   color: $color-text-muted;
 }
 
-.doc-dataset-chunk-link,
-.doc-dataset-card-chunk-link {
+.doc-dataset-chunk-link {
   @include typo($body-small-bold);
   color: var(--color-primary);
   text-decoration: none;
