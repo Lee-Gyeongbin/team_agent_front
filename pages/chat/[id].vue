@@ -287,6 +287,21 @@ watch(activePanelType, (type) => {
   }
 })
 
+// 오른쪽 패널(position: fixed)이 헤더 위를 덮으므로, 헤더 아이콘이 가리지 않게 패널 폭을 :root 변수로 알린다
+// (AppSidebar 의 --sidebar-width 와 같은 방식, 헤더 스타일: layout/_header.scss)
+const CHAT_PANEL_WIDTH_VAR = '--chat-panel-width'
+watchEffect(() => {
+  const rootStyle = document.documentElement.style
+  if (activePanelType.value !== 'none' && !isPanelFullscreen.value) {
+    rootStyle.setProperty(CHAT_PANEL_WIDTH_VAR, `${panelWidthPercent.value}vw`)
+  } else {
+    rootStyle.removeProperty(CHAT_PANEL_WIDTH_VAR)
+  }
+})
+onBeforeUnmount(() => {
+  document.documentElement.style.removeProperty(CHAT_PANEL_WIDTH_VAR)
+})
+
 onMounted(() => {
   handleSelectKnowledge()
   handleSelectChatIndexAgents()

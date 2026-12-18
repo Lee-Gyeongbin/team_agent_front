@@ -57,6 +57,27 @@
           title="표시할 데이터가 없습니다."
         />
         <template v-else-if="!isLoading">
+          <!-- SQL 코드블록 — 헤더 SQL 버튼 바로 아래, 표 위 -->
+          <div
+            v-if="sqlQuery"
+            class="chat-vis-sql-area"
+            :class="{ 'is-open': isSqlOpen }"
+          >
+            <UiCodeBlock
+              :code="sqlQuery"
+              format-sql
+            />
+            <button
+              class="chat-vis-sql-toggle"
+              type="button"
+              @click="toggleSql"
+            >
+              <i
+                class="icon-chevron-down size-12"
+                :class="{ 'is-flipped': isSqlOpen }"
+              ></i>
+            </button>
+          </div>
           <div class="chat-vis-table-body">
             <UiTable
               :columns="tableColumns"
@@ -87,27 +108,6 @@
                 </span>
               </template>
             </UiTable>
-          </div>
-          <!-- SQL 코드블록 -->
-          <div
-            v-if="sqlQuery"
-            class="chat-vis-sql-area"
-            :class="{ 'is-open': isSqlOpen }"
-          >
-            <UiCodeBlock
-              :code="sqlQuery"
-              format-sql
-            />
-            <button
-              class="chat-vis-sql-toggle"
-              type="button"
-              @click="toggleSql"
-            >
-              <i
-                class="icon-chevron-down size-12"
-                :class="{ 'is-flipped': isSqlOpen }"
-              ></i>
-            </button>
           </div>
         </template>
       </div>
@@ -1099,6 +1099,8 @@ const toggleSection = (section: 'result' | 'addChart' | 'charts') => {
 
 const toggleSql = () => {
   isSqlOpen.value = !isSqlOpen.value
+  // 조회결과가 접혀 있으면 SQL 이 안 보이므로 함께 펼친다
+  if (isSqlOpen.value) sectionOpen.result = true
 }
 
 const handleRefresh = async () => {

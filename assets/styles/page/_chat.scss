@@ -2365,16 +2365,18 @@
   overflow: hidden;
 }
 
-// SQL 영역 (조회결과 내부)
+// SQL 영역 (조회결과 내부, 표 위) — 접혀 있을 땐 간격도 없게 펼쳤을 때만 아래 간격
 .chat-vis-sql-area {
-  margin-top: $spacing-sm;
   position: relative;
   max-height: 0;
   overflow: hidden;
-  transition: max-height $transition-slow;
+  transition:
+    max-height $transition-slow,
+    margin-bottom $transition-slow;
 
   &.is-open {
     max-height: 400px;
+    margin-bottom: $spacing-sm;
     overflow: visible;
   }
 }
