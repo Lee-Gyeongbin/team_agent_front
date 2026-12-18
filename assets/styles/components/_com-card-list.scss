@@ -6,8 +6,9 @@
 // ===================================
 
 // 페이지 컨테이너
+// height 로 고정하면 목록이 길 때 sticky 헤더·필터가 이 높이 끝에서 밀려 올라간다 → min-height
 .com-card-page {
-  height: calc(100vh - #{$header-height});
+  min-height: calc(100vh - #{$header-height});
   padding-top: 12px;
   padding-bottom: $spacing-md;
 }
@@ -211,6 +212,17 @@
     &.is-muted {
       color: $color-text-muted;
     }
+  }
+
+  // 첫 열·끝 열이 테이블 테두리에 붙지 않게 여백
+  th:first-child,
+  td:first-child {
+    padding-left: $spacing-md;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: $spacing-md;
   }
 
   tbody tr:last-child td {
