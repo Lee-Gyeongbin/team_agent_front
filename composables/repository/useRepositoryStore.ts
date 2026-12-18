@@ -2,7 +2,8 @@ import { useRepositoryApi } from '~/composables/repository/useRepositoryApi'
 import { useChunkProfileApi } from '~/composables/chunk-profile/useChunkProfileApi'
 import type { ChunkProfile, ChunkProfileSummary } from '~/types/chunk-profile'
 import type { CodeItem } from '~/types/codes'
-import type { FileLibraryItem, FileLibrarySavePayload, UrlItem } from '~/types/repository'
+import { CHUNK_MODE } from '~/types/doc-dataset'
+import type { DatasetLinkOption, FileLibraryItem, FileLibrarySavePayload, UrlItem } from '~/types/repository'
 const { handleUploadByPresignedUrl, onDownloadFile } = useFileStore()
 const {
   fetchUrlList,
@@ -29,7 +30,7 @@ const activeRepositoryTab = ref<'file' | 'url'>('file')
 const secLvlOptions = ref<{ label: string; value: string }[]>([])
 
 /** 등록 모달 — 연결할 데이터셋 선택지 (사용 중이고 구축 중이 아닌 것만) */
-const datasetLinkOptions = ref<{ label: string; value: string }[]>([])
+const datasetLinkOptions = ref<DatasetLinkOption[]>([])
 
 // ===== 파일 라이브러리 (파일 관리 탭) =====
 const fileSearchKeyword = ref('')
@@ -292,16 +293,20 @@ const handleSaveFileLibraryBatch = async (
  * 등록 모달의 데이터셋 선택지 조회.
  * 호출 전에 화면에서 '/doc-dataset' 기능 권한을 확인한다 (서버는 이 API의 권한을 검사하지 않는다).
  * 구축 완료(003)가 아닌 데이터셋은 연결만 되고 자동 구축되지 않아 라벨로 구분한다.
+ * 연결 즉시 구축은 데이터셋에 저장된 청킹 방식으로 돌기 때문에 방식도 라벨에 붙인다 (여기서 바꾸지는 않는다).
  */
 const handleSelectDatasetLinkOptions = async () => {
   try {
     const res = await fetchDatasetLinkList()
     datasetLinkOptions.value = (res.dataList ?? [])
       .filter((ds) => ds.useYn === 'Y' && !['002', 'BUILDING'].includes(ds.datasetBuildStatusCd))
-      .map((ds) => ({
-        label: ds.datasetBuildStatusCd === '003' ? ds.dsNm : `${ds.dsNm} (연결만)`,
-        value: ds.datasetId,
-      }))
+      .map((ds) => {
+        // 백엔드는 null 을 "" 로 보내므로 LLM 일 때만 LLM, 나머지는 프로파일 (데이터셋 화면과 같은 규칙)
+        const chunkLabel = ds.chunkModeCd === CHUNK_MODE.LLM ? 'LLM' : '프로파일'
+        const isBuilt = ds.datasetBuildStatusCd === '003'
+        const suffix = isBuilt ? chunkLabel : `${chunkLabel} · 연결만`
+        return { label: `${ds.dsNm} (${suffix})`, value: ds.datasetId, dsNm: ds.dsNm, chunkLabel, isBuilt }
+      })
   } catch {
     datasetLinkOptions.value = []
   }

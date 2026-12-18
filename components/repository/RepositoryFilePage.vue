@@ -211,7 +211,6 @@
                           {{ docTitleText(row) }}
                         </span>
                       </UiTooltip>
-                      <span class="doc-sub-name">{{ row.fileName }}</span>
                     </div>
                     <button
                       type="button"
@@ -230,6 +229,14 @@
                       <i class="icon icon-download size-16"></i>
                     </button>
                   </div>
+                </template>
+                <template #cell-fileName="{ value }">
+                  <span
+                    class="repository-file-type"
+                    :title="String(value ?? '')"
+                  >
+                    {{ String(value ?? '').trim() || '-' }}
+                  </span>
                 </template>
                 <template #cell-docLang="{ value }">
                   <span class="repository-file-type">{{ docLangLabel(value) }}</span>
@@ -496,6 +503,7 @@ const fileAccept = '.txt,.pptx,.pdf,.docx,.hwp,.doc,.ppt,.xls,.hwpx,.xlsx'
 const baseFileTableColumns: TableColumn[] = [
   { key: 'select', label: '', width: '48px', align: 'center', headerAlign: 'center' },
   { key: 'docTitle', label: '문서 제목', width: 'auto', align: 'left', headerAlign: 'center' },
+  { key: 'fileName', label: '문서 파일명', width: '220px', align: 'left', headerAlign: 'center' },
   { key: 'docLang', label: '언어', width: '100px', align: 'center', headerAlign: 'center' },
   { key: 'fileSize', label: '크기', width: '80px', align: 'center', headerAlign: 'center' },
   { key: 'fileType', label: '형식', width: '70px', align: 'center', headerAlign: 'center' },

@@ -455,12 +455,6 @@
       flex-direction: column;
     }
 
-    .doc-sub-name {
-      min-width: 0;
-      @include typo($body-small, $color-text-muted);
-      @include ellipsis(1);
-    }
-
     .btn-doc-title {
       flex-shrink: 0;
       width: 20px;
@@ -646,6 +640,47 @@
 // ===================================
 // 문서 등록 패널
 // ===================================
+
+// 파일 등록·수정 모달 섹션 (공통 .com-setting-section 위에 덧붙임)
+.repo-file-form-section {
+  // 접기 기능이 없으므로 헤더 클릭 커서 해제, 부제목과 나란히
+  .com-setting-section-header {
+    align-items: baseline;
+    cursor: default;
+  }
+}
+
+.repo-file-form-section-sub {
+  @include typo($body-small, $color-text-muted);
+}
+
+// 선택한 데이터셋 칩 — 청킹 방식 · 즉시 구축 여부
+.repo-file-form-linked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.repo-file-form-linked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid $color-border;
+  border-radius: 13px;
+  @include typo($body-small, $color-text-primary);
+  white-space: nowrap;
+
+  em {
+    font-style: normal;
+    @include typo($body-small, $color-text-muted);
+  }
+
+  &.is-built em {
+    color: $color-success;
+  }
+}
 
 .doc-reg-category-row {
   gap: 8px;

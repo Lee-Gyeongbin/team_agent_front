@@ -91,6 +91,19 @@ export interface DatasetLinkItem {
   useYn: string
   /** 001 대기 / 002 구축 중 / 003 구축 완료 / 005 재구축 필요 */
   datasetBuildStatusCd: string
+  /** 청킹 방식 (TB_DS.CHUNK_MODE_CD) — PROFILE / LLM. 백엔드는 null 을 "" 로 보낸다 */
+  chunkModeCd: string
+}
+
+/** 파일 등록·수정 모달의 데이터셋 선택지 (선택칸 label·value + 선택한 데이터셋 칩 표시용) */
+export interface DatasetLinkOption {
+  label: string
+  value: string
+  dsNm: string
+  /** 청킹 방식 표시 — '프로파일' / 'LLM' */
+  chunkLabel: string
+  /** 구축 완료(003)라 저장 즉시 추가 구축되는지 — 아니면 연결만 */
+  isBuilt: boolean
 }
 
 export const DOC_DATASET_MENU_PATH = '/doc-dataset'
