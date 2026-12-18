@@ -49,6 +49,16 @@
     color: $renewal-border-strong;
   }
 
+  // 채팅방 이름 (TeamAgent_AI_Renewal.html .topbar .chat-title — 14px 굵게, 길면 말줄임)
+  .header-chat-title {
+    @include typo($body-medium-bold);
+    @include ellipsis(1);
+    max-width: 480px;
+    min-width: 0;
+    padding: 5px 9px;
+    color: $renewal-text-heading;
+  }
+
   // 브레드크럼이 없는 화면(채팅 등)에서도 오른쪽에 붙도록 margin-left: auto
   .header-actions {
     display: flex;

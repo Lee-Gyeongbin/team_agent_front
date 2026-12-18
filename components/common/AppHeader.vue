@@ -23,6 +23,14 @@
         >
       </template>
     </nav>
+    <!-- 채팅방 화면: 브레드크럼 대신 채팅방 이름 (TeamAgent_AI_Renewal.html .chat-title) -->
+    <div
+      v-else-if="chatRoomTitle"
+      class="header-chat-title"
+      :title="chatRoomTitle"
+    >
+      {{ chatRoomTitle }}
+    </div>
     <div class="header-actions">
       <!-- 즉시번역 설정 -->
       <AppInstantTranslatePanel />
@@ -118,11 +126,27 @@ import { UiIcon } from '@leechanyong/ispark-ui'
 import AppInstantTranslatePanel from '~/components/common/AppInstantTranslatePanel.vue'
 import type { ThemeColor } from '~/composables/useTheme'
 import type { MenuItem } from '~/types/menu'
+import { useChatRooms } from '~/composables/chat/useChatRooms'
+import { parseChatRoomIdFromChatPath, normalizeChatRoomId } from '~/utils/chat/chatRoomIdUtil'
 
 const route = useRoute()
 const { user, isLoggedIn, logout } = useAuth()
 const { menuList } = useMenu()
 const { themeColors, currentThemeKey, applyTheme } = useTheme()
+
+const { chatRoom, chatRoomList } = useChatRooms()
+
+// 채팅방 이름 — 사이드바 검색기록 목록(title)에서 찾고, 방금 만든 방처럼 목록 갱신 전이면 현재 채팅방 값 사용
+// 백엔드 null 은 "" 로 오므로 || 로 다음 값으로 넘긴다
+const chatRoomTitle = computed(() => {
+  const roomId = parseChatRoomIdFromChatPath(route.path)
+  if (!roomId) return ''
+  const listed = chatRoomList.value.find((room) => normalizeChatRoomId(room.roomId) === roomId)
+  if (listed) return listed.title || listed.roomTitle || ''
+  if (normalizeChatRoomId(chatRoom.value.roomId) === roomId)
+    return chatRoom.value.roomTitle || chatRoom.value.title || ''
+  return ''
+})
 
 // 헤더 타이틀 제외 목록 (검색하기 등 별도 헤더를 가진 페이지)
 const EXCLUDE_TITLES = ['검색하기']

@@ -66,6 +66,27 @@
   }
 }
 
+// 응답 글자 폭 넓히기 (TeamAgent_AI_Renewal.html .thread / .msg.ai 기준)
+// 목업은 글자 열 760px 를 답변 본문이 다 쓰고, AI 아이콘(+간격)은 열 바깥 왼쪽으로 뺀다.
+// 우리 응답은 패딩 6 + 아이콘 24 + 간격 16 = 46px 가 열 안쪽에 있어 본문이 그만큼 좁았다.
+// → 대화 칸(.s-center 792px) 왼쪽에 남는 여백만큼(최대 46px) 아이콘을 바깥으로 뺀다.
+//   목록을 같은 양만큼 왼쪽으로 넓혀(margin 음수 + padding) 스크롤 영역에 잘리지 않게 한다.
+//   여백이 없으면 0 → 지금과 같음. 오른쪽 패널이 열리면 대화 칸이 왼쪽에 붙으므로 적용하지 않는다.
+.chat-detail:not(.is-panel-open) {
+  --chat-ai-gutter: min(46px, max(0px, (100vw - var(--sidebar-width, #{$sidebar-width-collapsed}) - 792px) / 2));
+
+  .chat-message-list {
+    margin-left: calc(-1 * var(--chat-ai-gutter));
+    padding-left: var(--chat-ai-gutter);
+  }
+
+  .chat-message-item.role-assistant,
+  .chat-message-item.role-auto-recommend,
+  .chat-message-item.role-news {
+    margin-left: calc(-1 * var(--chat-ai-gutter));
+  }
+}
+
 // inner wrapper: 메시지를 항상 상단부터 쌓이도록 정렬
 .chat-message-list-inner {
   display: flex;
@@ -187,10 +208,11 @@
       }
 
       // 마크다운 본문 (marked GFM) — 표·코드·제목 등
+      // 글자 굵기·줄 간격은 TeamAgent_AI_Renewal.html .ai-body 값(16px / 400 / 24px)에 맞춤
       &.markdown-body {
         font-size: $font-size-lg;
-        font-weight: 500;
-        line-height: $line-height-relaxed;
+        font-weight: 400; // 목업 본문은 기본 굵기 400 ($font-weight-normal 은 450 이라 숫자로)
+        line-height: 24px;
         min-height: 60px;
         max-width: 100%;
         overflow-x: auto;
@@ -352,7 +374,7 @@
         }
 
         li {
-          line-height: $line-height-relaxed;
+          line-height: 24px;
         }
 
         li::marker {
