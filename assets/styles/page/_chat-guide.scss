@@ -34,6 +34,11 @@
   color: $color-text-secondary;
 }
 
+.chat-guide-page .com-list-header {
+  position: static;
+  z-index: auto; // flex 자식이라 z-index가 살아 있어 sticky 탭 바를 덮는 것 방지
+}
+
 .chat-guide-page-header {
   position: sticky;
   top: 0;

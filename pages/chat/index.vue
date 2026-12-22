@@ -27,9 +27,11 @@
             v-model="chatMessage"
             compact
           >
+            <!-- 안내멘트: 컨펌 전까지 비활성
             <template #above-input>
               <ChatInputGuide />
             </template>
+            -->
           </ChatInput>
         </div>
 
@@ -181,7 +183,7 @@
         @close="closeLoginModal"
         @success="onMailLoginSuccess"
       />
-      <!-- 사용 가능 기능 안내 (NOTICE_FEATURE, enblYn=Y) -->
+      <!-- 사용 가능 기능 안내 (NOTICE_FEATURE): 안내멘트 컨펌 전까지 비활성
       <ChatFeatureNoticeModal
         :is-open="isFeatureNoticeOpen"
         :content="featureNoticeContent"
@@ -189,6 +191,7 @@
         @confirm="closeFeatureNotice"
         @hide="hideFeatureNoticeForever"
       />
+      -->
     </div>
     <p
       v-if="!isSurveyMode"
@@ -209,7 +212,8 @@ import { UiIcon } from '@leechanyong/ispark-ui'
 import { AGENT_HOME_SUGGESTIONS, GENERAL_HOME_SUGGESTIONS } from '~/utils/chat/chatHomeSuggestions'
 import { useMailStore } from '~/composables/mail/useMailStore'
 import { useDataQuestionGate } from '~/composables/chat/useDataQuestionGate'
-import { useChatFeatureNotice } from '~/composables/chat/useChatFeatureNotice'
+// 안내멘트: 컨펌 전까지 비활성
+// import { useChatFeatureNotice } from '~/composables/chat/useChatFeatureNotice'
 import type { Agent } from '~/types/agent'
 
 const { chatMessage, chatRoomList, selectChatRoomList, selectModelOptions, resetChatRoom } = useChatRooms()
@@ -243,13 +247,14 @@ const { startChatSocket, stopChatSocket } = useChatSocket()
 const { user } = useAuth()
 const { isLoginModalOpen, openLoginModal, closeLoginModal, checkMailAuth } = useMailStore()
 const { getChatGuideByType, fetchChatGuideList } = useChatGuide()
-const {
-  isOpen: isFeatureNoticeOpen,
-  content: featureNoticeContent,
-  closeModal: closeFeatureNotice,
-  hideForever: hideFeatureNoticeForever,
-  initFeatureNotice,
-} = useChatFeatureNotice()
+// 안내멘트: 컨펌 전까지 비활성
+// const {
+//   isOpen: isFeatureNoticeOpen,
+//   content: featureNoticeContent,
+//   closeModal: closeFeatureNotice,
+//   hideForever: hideFeatureNoticeForever,
+//   initFeatureNotice,
+// } = useChatFeatureNotice()
 // ===== 홈 화면 상태 =====
 
 /** 설문·추천·번역 등 에이전트 카드가 홈을 차지한 상태 */
@@ -422,8 +427,8 @@ onMounted(async () => {
   // /chat에서 /chat/[id]로 이미 이동한 뒤 비동기 완료 시 reset이 늦게 실행되어
   // 방금 생성한 방의 로컬 메시지가 지워지는 레이스 컨디션을 방지한다.
   if (!isMountedChatIndex.value) return
-  // NOTICE_FEATURE — enblYn=Y 이고 표시 조건 충족 시 모달
-  initFeatureNotice()
+  // NOTICE_FEATURE 모달: 안내멘트 컨펌 전까지 비활성
+  // initFeatureNotice()
   // 채팅소켓 시작
   startChatSocket()
   // 사이드바에서 에이전트를 고르고 들어온 경우 / 새 채팅으로 들어온 경우

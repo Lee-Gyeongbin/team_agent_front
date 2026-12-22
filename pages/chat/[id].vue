@@ -42,9 +42,11 @@
           v-model="chatMessage"
           :disabled="isSurveyInputLocked"
         >
+          <!-- 안내멘트: 컨펌 전까지 비활성
           <template #above-input>
             <ChatInputGuide />
           </template>
+          -->
         </ChatInput>
       </div>
     </div>
