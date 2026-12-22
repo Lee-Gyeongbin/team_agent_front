@@ -1,14 +1,14 @@
 <template>
-  <div class="prompt-filter-keyword">
+  <div class="chat-policy-filter-keyword">
     <!-- 타이틀 -->
-    <div class="prompt-filter-keyword-title">
+    <div class="chat-policy-filter-keyword-title">
       {{ title }} <strong>({{ keywords.length }}개)</strong>
     </div>
 
     <!-- 카드 박스 -->
-    <div class="prompt-filter-keyword-box">
+    <div class="chat-policy-filter-keyword-box">
       <!-- 입력 -->
-      <div class="prompt-filter-keyword-input">
+      <div class="chat-policy-filter-keyword-input">
         <UiInput
           v-model="inputValue"
           :placeholder="placeholder"
@@ -27,16 +27,16 @@
       <!-- 태그 목록 -->
       <div
         v-if="keywords.length"
-        class="prompt-filter-keyword-tags"
+        class="chat-policy-filter-keyword-tags"
       >
         <span
           v-for="(item, index) in keywords"
           :key="item.wordId"
-          class="prompt-filter-tag"
+          class="chat-policy-filter-tag"
         >
           {{ item.word }}
           <button
-            class="prompt-filter-tag-close"
+            class="chat-policy-filter-tag-close"
             @click="onRemove(index)"
           >
             <i class="icon-close size-12" />
@@ -49,11 +49,11 @@
 
 <script setup lang="ts">
 import { UiButton, UiInput } from '@leechanyong/ispark-ui'
-import type { banWordItem } from '~/types/prompt'
+import type { ChatPolicyBanWord } from '~/types/chat-policy'
 
 interface Props {
   title: string
-  keywords: banWordItem[]
+  keywords: ChatPolicyBanWord[]
   placeholder?: string
   wordType: string
 }
@@ -63,7 +63,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-  'update:keywords': [keywords: banWordItem[]]
+  'update:keywords': [keywords: ChatPolicyBanWord[]]
 }>()
 
 const inputValue = ref('')
@@ -73,7 +73,7 @@ const onAdd = () => {
   if (!value) return
   if (props.keywords.some((item) => item.word === value)) return
 
-  const newItem: banWordItem = {
+  const newItem: ChatPolicyBanWord = {
     wordId: '',
     word: value,
     wordType: props.wordType,

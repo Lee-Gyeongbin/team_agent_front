@@ -1,5 +1,5 @@
 <template>
-  <div class="prompt-filter">
+  <div class="chat-policy-filter">
     <div class="prompt-box">
       <!-- 헤더 -->
       <div class="prompt-box-header">
@@ -7,7 +7,7 @@
           <span class="prompt-box-name">금지어 및 필터링 설정</span>
           <span class="prompt-box-sub">챗봇이 사용하지 말아야 할 단어나 민감한 키워드를 관리합니다.</span>
         </div>
-        <div class="prompt-limit-header-actions">
+        <div class="chat-policy-limit-header-actions">
           <UiButton
             variant="outline"
             size="md"
@@ -25,9 +25,9 @@
         </div>
       </div>
 
-      <div class="prompt-filter-body">
+      <div class="chat-policy-filter-body">
         <!-- 입력 금지어 -->
-        <PromptFilterKeyword
+        <ChatPolicyFilterKeyword
           title="입력 금지어"
           :keywords="localData.inputBanWords"
           word-type="I"
@@ -36,10 +36,10 @@
         />
 
         <!-- 구분선 -->
-        <div class="prompt-filter-divider" />
+        <div class="chat-policy-filter-divider" />
 
         <!-- 출력 금지어 -->
-        <PromptFilterKeyword
+        <ChatPolicyFilterKeyword
           title="출력 금지어"
           :keywords="localData.outputBanWords"
           word-type="O"
@@ -48,10 +48,10 @@
         />
 
         <!-- 구분선 -->
-        <div class="prompt-filter-divider" />
+        <div class="chat-policy-filter-divider" />
 
         <!-- 컨텐츠 필터링 정책 -->
-        <PromptFilterPolicy
+        <ChatPolicyFilterPolicy
           :policies="localData.policies"
           @update:policies="localData.policies = $event"
         />
@@ -62,19 +62,19 @@
 
 <script setup lang="ts">
 import { UiButton } from '@leechanyong/ispark-ui'
-import type { PromptFilterData, banWordItem, PromptFilterPolicy } from '~/types/prompt'
-import { usePromptStore } from '~/composables/prompt/usePromptStore'
+import type { ChatPolicyFilterData, ChatPolicyBanWord, ChatPolicyContentPolicy } from '~/types/chat-policy'
+import { useChatPolicyStore } from '~/composables/chat-policy/useChatPolicyStore'
 
-const { filterData, handleSelectFilterData, handleSaveFilter } = usePromptStore()
+const { filterData, handleSelectFilterData, handleSaveFilter } = useChatPolicyStore()
 
-const cloneFilterFromStore = (): PromptFilterData => ({
-  inputBanWords: (filterData.value.inputBanWords ?? []).map((w: banWordItem) => ({ ...w })),
-  outputBanWords: (filterData.value.outputBanWords ?? []).map((w: banWordItem) => ({ ...w })),
-  policies: (filterData.value.policies ?? []).map((p: PromptFilterPolicy) => ({ ...p })),
+const cloneFilterFromStore = (): ChatPolicyFilterData => ({
+  inputBanWords: (filterData.value.inputBanWords ?? []).map((w: ChatPolicyBanWord) => ({ ...w })),
+  outputBanWords: (filterData.value.outputBanWords ?? []).map((w: ChatPolicyBanWord) => ({ ...w })),
+  policies: (filterData.value.policies ?? []).map((p: ChatPolicyContentPolicy) => ({ ...p })),
 })
 
 // 스토어에 이미 프리패치된 데이터가 있으면 첫 페인트부터 동일 레이아웃 (빈 상태 → 채움 덜컹 완화)
-const localData = ref<PromptFilterData>(cloneFilterFromStore())
+const localData = ref<ChatPolicyFilterData>(cloneFilterFromStore())
 
 // 최신값 반영
 onMounted(async () => {

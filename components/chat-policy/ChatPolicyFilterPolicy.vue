@@ -1,17 +1,17 @@
 <template>
-  <div class="prompt-filter-policy">
-    <div class="prompt-filter-policy-title">컨텐츠 필터링 정책</div>
-    <div class="prompt-filter-policy-list">
+  <div class="chat-policy-filter-policy">
+    <div class="chat-policy-filter-policy-title">컨텐츠 필터링 정책</div>
+    <div class="chat-policy-filter-policy-list">
       <div
         v-for="policy in policies"
         :key="policy.filterCd"
-        class="prompt-filter-policy-item"
+        class="chat-policy-filter-policy-item"
       >
         <UiCheckbox
           :model-value="policy.applyYn === 'Y'"
           @update:model-value="onToggle(policy.filterCd, $event)"
         >
-          <span class="prompt-filter-policy-text"> {{ policy.filterName }} ({{ policy.filterDesc }}) </span>
+          <span class="chat-policy-filter-policy-text"> {{ policy.filterName }} ({{ policy.filterDesc }}) </span>
         </UiCheckbox>
       </div>
     </div>
@@ -20,16 +20,16 @@
 
 <script setup lang="ts">
 import { UiCheckbox } from '@leechanyong/ispark-ui'
-import type { PromptFilterPolicy } from '~/types/prompt'
+import type { ChatPolicyContentPolicy } from '~/types/chat-policy'
 
 interface Props {
-  policies: PromptFilterPolicy[]
+  policies: ChatPolicyContentPolicy[]
 }
 
 const props = defineProps<Props>()
 
 const emit = defineEmits<{
-  'update:policies': [policies: PromptFilterPolicy[]]
+  'update:policies': [policies: ChatPolicyContentPolicy[]]
 }>()
 
 const onToggle = (filterCd: string, checked: boolean) => {

@@ -2,8 +2,6 @@ import { usePromptApi } from '~/composables/prompt/usePromptApi'
 import type {
   SystemPrompt,
   PromptTemplate,
-  PromptFilterData,
-  PromptLimitData,
   PromptVersion,
   PromptVersionStats,
   ErrorMessageData,
@@ -18,10 +16,6 @@ const {
   fetchTemplateList,
   fetchSaveTemplate,
   fetchDeleteTemplate,
-  fetchFilterData,
-  fetchSaveFilter,
-  fetchLimitData,
-  fetchSaveLimit,
   fetchVersionList,
   fetchRestoreVersion,
   fetchErrorMessageData,
@@ -39,11 +33,6 @@ const applyAgentOptions = computed(() =>
   })),
 )
 const templateList = ref<PromptTemplate[]>([])
-const filterData = ref<PromptFilterData>({
-  inputBanWords: [],
-  outputBanWords: [],
-  policies: [],
-})
 
 const settingForm = ref<Partial<SystemPrompt>>({})
 
@@ -177,81 +166,6 @@ const handleDeleteTemplate = async (id: string) => {
 }
 /** END 템플릿 조회 TODO  : 기획 확정 뒤 구현 필요 */
 
-/** 금지어/필터링 조회 */
-const handleSelectFilterData = async () => {
-  try {
-    const response = await fetchFilterData()
-    const data = response.data ?? {}
-    filterData.value = {
-      inputBanWords: data.inputBanWords ?? [],
-      outputBanWords: data.outputBanWords ?? [],
-      policies: data.policies ?? [],
-    }
-  } catch {
-    openToast({ message: '금지어/필터링 조회 실패' })
-  }
-}
-
-/** 금지어/필터링 저장 */
-const handleSaveFilter = async (data: Partial<PromptFilterData>) => {
-  openConfirm({
-    title: '금지어/필터링 저장',
-    message: '금지어/필터링 정책을 저장하시겠습니까?',
-    onConfirm: async () => {
-      try {
-        await fetchSaveFilter(data)
-        handleSelectFilterData()
-        openToast({ message: '금지어/필터링이 저장되었습니다.', type: 'success' })
-      } catch {
-        openToast({ message: '금지어/필터링 저장 실패', type: 'error' })
-      }
-    },
-  })
-}
-
-/** 토큰/응답 제한 */
-const limitData = ref<PromptLimitData>({
-  limitId: '',
-  maxInTokens: 0,
-  maxOutTokens: 0,
-  ctxtWin: 0,
-  dayUserLmt: 0,
-  monOrgLmt: 0,
-  rateLmtRpm: 0,
-  minRespLen: 0,
-  respTmo: 0,
-  retryCnt: 0,
-  streamYn: 'N',
-  modifyDt: '',
-})
-
-/** 토큰/응답 제한 조회 */
-const handleSelectLimitData = async () => {
-  try {
-    const response = await fetchLimitData()
-    limitData.value = response.data ?? {}
-  } catch {
-    openToast({ message: '토큰/응답 제한 조회 실패' })
-  }
-}
-
-/** 토큰/응답 제한 저장 */
-const handleSaveLimit = async (data: Partial<PromptLimitData>) => {
-  openConfirm({
-    title: '토큰/응답 제한 저장',
-    message: '토큰/응답 제한 설정을 저장하시겠습니까?',
-    onConfirm: async () => {
-      try {
-        await fetchSaveLimit(data)
-        await handleSelectLimitData()
-        openToast({ message: '토큰/응답 제한 설정이 저장되었습니다.', type: 'success' })
-      } catch {
-        openToast({ message: '토큰/응답 제한 설정 저장 실패', type: 'error' })
-      }
-    },
-  })
-}
-
 // ===== 버전 관리 =====
 const versionList = ref<PromptVersion[]>([])
 const versionStats = ref<PromptVersionStats>({ totalVersions: 0, monthlyUpdates: 0, lastChangeDays: 0 })
@@ -300,12 +214,6 @@ export const usePromptStore = () => {
     handleSelectTemplateList,
     handleSaveTemplate,
     handleDeleteTemplate,
-    filterData,
-    handleSelectFilterData,
-    handleSaveFilter,
-    limitData,
-    handleSelectLimitData,
-    handleSaveLimit,
     versionList,
     versionStats,
     handleSelectVersionList,

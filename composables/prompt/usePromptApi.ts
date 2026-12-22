@@ -1,8 +1,6 @@
 import type {
   SystemPrompt,
   PromptTemplate,
-  PromptFilterData,
-  PromptLimitData,
   PromptVersion,
   PromptVersionStats,
   ErrorMessageData,
@@ -58,26 +56,6 @@ export const usePromptApi = () => {
     return mockPost<{ data: { id: string } }>(`${MOCK_BASE}/template/delete`, { id })
   }
 
-  /** 금지어/필터링 조회 */
-  const fetchFilterData = async (): Promise<{ data: PromptFilterData }> => {
-    return get<{ data: PromptFilterData }>(`/prompt/filter/data.do`)
-  }
-
-  /** 금지어/필터링 저장 */
-  const fetchSaveFilter = async (data: Partial<PromptFilterData>) => {
-    return post<{ data: PromptFilterData }>(`/prompt/filter/save.do`, data)
-  }
-
-  /** 토큰/응답 제한 조회 */
-  const fetchLimitData = async (): Promise<{ data: PromptLimitData }> => {
-    return get<{ data: PromptLimitData }>(`/prompt/limit/data.do`)
-  }
-
-  /** 토큰/응답 제한 저장 */
-  const fetchSaveLimit = async (data: Partial<PromptLimitData>) => {
-    return post<{ data: PromptLimitData }>(`/prompt/limit/save.do`, data)
-  }
-
   // ===== 버전 관리 =====
   const fetchVersionList = async () => {
     return mockPost<{ list: PromptVersion[]; stats: PromptVersionStats }>(`${MOCK_BASE}/version/list`, {})
@@ -103,10 +81,6 @@ export const usePromptApi = () => {
     fetchTemplateList,
     fetchSaveTemplate,
     fetchDeleteTemplate,
-    fetchFilterData,
-    fetchSaveFilter,
-    fetchLimitData,
-    fetchSaveLimit,
     fetchVersionList,
     fetchRestoreVersion,
     fetchErrorMessageData,

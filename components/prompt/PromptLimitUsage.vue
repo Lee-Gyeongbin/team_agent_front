@@ -1,9 +1,12 @@
+<!--
+  [비활성] 프롬프트 > 토큰/응답 제한 탭 (PromptLimitUsage): 챗봇 사용 정책 > 사용 기준 / 모델 설정으로 이동·통합되어 화면에서 제외.
+  컨펌 후 삭제 또는 복원. 원본 라벨 주석은 제거함 (git HEAD 참고).
+
 <template>
   <div class="prompt-limit-section">
     <div class="prompt-limit-section-title">사용량 제한</div>
 
     <div class="prompt-limit-fields-wide">
-      <!-- 사용자당 일일 요청 한도 -->
       <div class="prompt-limit-field">
         <label class="prompt-limit-label">사용자당 일일 요청 한도</label>
         <UiInput
@@ -15,7 +18,6 @@
         />
       </div>
 
-      <!-- 조직 전체 월간 한도 -->
       <div class="prompt-limit-field">
         <label class="prompt-limit-label">조직 전체 월간 한도</label>
         <UiInput
@@ -27,7 +29,6 @@
         />
       </div>
 
-      <!-- Rate Limit -->
       <div class="prompt-limit-field">
         <label class="prompt-limit-label">Rate Limit (분당 요청)</label>
         <UiInput
@@ -44,18 +45,19 @@
 
 <script setup lang="ts">
 import { UiInput } from '@leechanyong/ispark-ui'
-import type { PromptLimitData } from '~/types/prompt'
+import type { ChatPolicyLimitData } from '~/types/chat-policy'
 
 interface Props {
-  modelValue: PromptLimitData
+  modelValue: ChatPolicyLimitData
 }
 
 const props = defineProps<Props>()
 const emit = defineEmits<{
-  'update:modelValue': [value: PromptLimitData]
+  'update:modelValue': [value: ChatPolicyLimitData]
 }>()
 
-const onUpdate = (key: keyof PromptLimitData, value: number) => {
+const onUpdate = (key: keyof ChatPolicyLimitData, value: number) => {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
 }
 </script>
+-->

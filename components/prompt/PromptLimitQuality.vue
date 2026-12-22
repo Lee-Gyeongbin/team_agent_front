@@ -1,9 +1,12 @@
+<!--
+  [비활성] 프롬프트 > 토큰/응답 제한 탭 (PromptLimitQuality): 챗봇 사용 정책 > 사용 기준 / 모델 설정으로 이동·통합되어 화면에서 제외.
+  컨펌 후 삭제 또는 복원. 원본 라벨 주석은 제거함 (git HEAD 참고).
+
 <template>
   <div class="prompt-limit-section">
     <div class="prompt-limit-section-title">응답 품질 제어</div>
 
     <div class="prompt-limit-fields">
-    <!-- 최소 응답 길이 -->
     <div class="prompt-limit-field">
       <label class="prompt-limit-label">최소 응답 길이</label>
       <UiInput
@@ -15,7 +18,6 @@
       />
     </div>
 
-    <!-- 응답 타임아웃 -->
     <div class="prompt-limit-field">
       <label class="prompt-limit-label">응답 타임아웃</label>
       <UiInput
@@ -27,7 +29,6 @@
       />
     </div>
 
-    <!-- 재시도 횟수 -->
     <div class="prompt-limit-field">
       <label class="prompt-limit-label">재시도 횟수</label>
       <div class="prompt-limit-field-input">
@@ -41,7 +42,6 @@
       </div>
     </div>
 
-    <!-- 스트리밍 응답 -->
     <div class="prompt-limit-field">
       <label class="prompt-limit-label">스트리밍 응답</label>
       <div class="prompt-limit-field-input">
@@ -60,15 +60,15 @@
 
 <script setup lang="ts">
 import { UiInput, UiSelect } from '@leechanyong/ispark-ui'
-import type { PromptLimitData } from '~/types/prompt'
+import type { ChatPolicyLimitData } from '~/types/chat-policy'
 
 interface Props {
-  modelValue: PromptLimitData
+  modelValue: ChatPolicyLimitData
 }
 
 const props = defineProps<Props>()
 const emit = defineEmits<{
-  'update:modelValue': [value: PromptLimitData]
+  'update:modelValue': [value: ChatPolicyLimitData]
 }>()
 
 const retryOptions = [
@@ -84,7 +84,7 @@ const streamingOptions = [
   { label: '비활성화', value: 'false' },
 ]
 
-const onUpdate = (key: keyof PromptLimitData, value: number) => {
+const onUpdate = (key: keyof ChatPolicyLimitData, value: number) => {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
 }
 
@@ -92,3 +92,4 @@ const onUpdateStreamYn = (value: string) => {
   emit('update:modelValue', { ...props.modelValue, streamYn: value === 'true' ? 'Y' : 'N' })
 }
 </script>
+-->

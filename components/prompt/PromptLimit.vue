@@ -1,7 +1,10 @@
+<!--
+  [비활성] 프롬프트 > 토큰/응답 제한 탭 (PromptLimit): 챗봇 사용 정책 > 사용 기준 / 모델 설정으로 이동·통합되어 화면에서 제외.
+  컨펌 후 삭제 또는 복원. 원본 라벨 주석은 제거함 (git HEAD 참고).
+
 <template>
   <div class="prompt-limit">
     <div class="prompt-box">
-      <!-- 헤더 -->
       <div class="prompt-box-header">
         <div class="prompt-box-title">
           <span class="prompt-box-name">토큰 및 응답 제한 설정</span>
@@ -25,19 +28,14 @@
         </div>
       </div>
 
-      <!-- 토큰 제한 -->
       <PromptLimitToken v-model="localData" />
 
-      <!-- 구분선 -->
       <div class="prompt-box-divider" />
 
-      <!-- 사용량 제한 -->
       <PromptLimitUsage v-model="localData" />
 
-      <!-- 구분선 -->
       <div class="prompt-box-divider" />
 
-      <!-- 응답 품질 제어 -->
       <PromptLimitQuality v-model="localData" />
     </div>
   </div>
@@ -45,13 +43,13 @@
 
 <script setup lang="ts">
 import { UiButton } from '@leechanyong/ispark-ui'
-import type { PromptLimitData } from '~/types/prompt'
-import { usePromptStore } from '~/composables/prompt/usePromptStore'
+import type { ChatPolicyLimitData } from '~/types/chat-policy'
+import { useChatPolicyStore } from '~/composables/chat-policy/useChatPolicyStore'
 
-const { limitData, handleSelectLimitData, handleSaveLimit } = usePromptStore()
+const { limitData, handleSelectLimitData, handleSaveLimit } = useChatPolicyStore()
 
 // 로컬 편집용 데이터
-const localData = ref<PromptLimitData>({
+const localData = ref<ChatPolicyLimitData>({
   limitId: '',
   maxInTokens: 0,
   maxOutTokens: 0,
@@ -94,3 +92,4 @@ const onReset = () => {
   }
 }
 </script>
+-->
