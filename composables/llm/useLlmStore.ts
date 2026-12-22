@@ -1,10 +1,14 @@
 import { useLlmApi } from '~/composables/llm/useLlmApi'
+import { useRoleManageApi } from '~/composables/role-manage/useRoleManageApi'
 import type { LlmModel } from '~/types/llm'
+import type { RoleItem } from '~/types/role-manage'
 
+const { fetchRoleList } = useRoleManageApi()
 const { fetchLlmList, fetchProviderOptions, fetchSaveLlm, fetchDeleteLlm, fetchUpdateLlmOrder } = useLlmApi()
 
 const llmList = ref<LlmModel[]>([])
 const providerOptions = ref<{ label: string; value: string }[]>([])
+const roleOptions = ref<RoleItem[]>([])
 const isSettingOpen = ref(false)
 const llmListBeforeDrag = ref<LlmModel[]>([]) // 드래그 시작 시점 순서 (취소 시 복원용)
 
@@ -28,6 +32,15 @@ const handleFetchProviderOptions = async () => {
     }))
   } catch {
     openAlert({ message: 'Provider 목록 조회 실패' })
+  }
+}
+
+/** 권한그룹 옵션 조회 (모달 오픈 시 호출, 사용 중인 그룹만) */
+const handleFetchRoleOptions = async () => {
+  try {
+    roleOptions.value = (await fetchRoleList()).filter((role) => role.useYn === 'Y')
+  } catch {
+    openAlert({ message: '권한그룹 목록 조회 실패' })
   }
 }
 
@@ -79,7 +92,11 @@ const handleSaveLlm = async (model: Partial<LlmModel>, editingModelId?: string) 
     message: '모델을 저장하시겠습니까?',
     onConfirm: async () => {
       try {
-        await fetchSaveLlm(model)
+        const res = await fetchSaveLlm(model)
+        if (res.result === 'FAIL') {
+          openAlert({ message: res.msg || '모델 저장 실패' })
+          return
+        }
         await handleSelectLlmList()
         isSettingOpen.value = false
         openAlert({ message: '모델이 저장되었습니다.' })
@@ -134,7 +151,11 @@ const handleToggleActive = async (model: Partial<LlmModel>) => {
     return
   }
   try {
-    await fetchSaveLlm(model)
+    const res = await fetchSaveLlm(model)
+    if (res.result === 'FAIL') {
+      openToast({ message: res.msg || '모델 활성화 상태 변경 실패' })
+      return
+    }
     await handleSelectLlmList()
     openToast({ message: '모델 활성화 상태가 변경되었습니다.' })
   } catch {
@@ -146,9 +167,11 @@ export const useLlmStore = () => {
   return {
     llmList,
     providerOptions,
+    roleOptions,
     isSettingOpen,
     handleSelectLlmList,
     handleFetchProviderOptions,
+    handleFetchRoleOptions,
     handleSaveLlm,
     handleDeleteLlm,
     handleUpdateLlmOrder,

@@ -87,6 +87,19 @@
           />
         </div>
       </div>
+
+      <!-- 컨텍스트 윈도우 -->
+      <div class="com-setting-field-row">
+        <label class="com-setting-label">컨텍스트 윈도우</label>
+        <UiInput
+          :model-value="modelValue.ctxtWin"
+          number-only
+          size="sm"
+          desc="모델이 한 번에 처리할 수 있는 최대 토큰 수"
+          @update:model-value="onUpdate('ctxtWin', Number($event))"
+        />
+      </div>
+
       <!-- 설명 -->
       <div class="com-setting-field-row is-top">
         <label class="com-setting-label">설명</label>
@@ -112,6 +125,7 @@ interface BasicForm {
   providerId: string
   version: string
   useYn: 'Y' | 'N'
+  ctxtWin: number
   description: string
 }
 

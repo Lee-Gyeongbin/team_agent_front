@@ -28,6 +28,11 @@
         :key="sectionKey"
         v-model="usageForm"
       />
+      <LlmSettingAccess
+        :key="sectionKey"
+        v-model="roleIdArr"
+        :role-options="roleOptions"
+      />
     </div>
 
     <template #footer>
@@ -54,9 +59,10 @@
 <script setup lang="ts">
 import { UiDrawer } from '@leechanyong/ispark-ui'
 import type { LlmModel } from '~/types/llm'
-import { LLM_ROLE_ID } from '~/types/llm'
+import { LLM_ADMIN_ROLE_ID } from '~/types/llm'
 
-const { handleFetchProviderOptions } = useLlmStore()
+const { roleOptions, handleFetchProviderOptions, handleFetchRoleOptions } = useLlmStore()
+const { canRead } = usePermission()
 
 interface Props {
   isOpen: boolean
@@ -77,6 +83,7 @@ const defaultBasic = (): {
   providerId: string
   version: string
   useYn: 'Y' | 'N'
+  ctxtWin: number
   description: string
 } => ({
   modelName: '',
@@ -84,6 +91,7 @@ const defaultBasic = (): {
   providerId: '',
   version: '',
   useYn: 'Y',
+  ctxtWin: 128000,
   description: '',
 })
 const defaultApiParam = () => ({
@@ -92,7 +100,7 @@ const defaultApiParam = () => ({
   tmoSec: 0,
   retryCnt: 0,
   temperature: 0.1,
-  maxTokens: 0,
+  maxTokens: 4096,
   topP: 0.9,
   custHeaders: '',
 })
@@ -103,7 +111,6 @@ const defaultUsage = () => ({
   rpmLimit: 0,
   tpmLimit: 0,
   dayCostLmt: 0,
-  roleIdArr: LLM_ROLE_ID.general as string,
 })
 
 const formRef = ref<HTMLElement | null>(null)
@@ -111,6 +118,7 @@ const sectionKey = ref(0)
 const basicForm = ref(defaultBasic())
 const apiParamForm = ref(defaultApiParam())
 const usageForm = ref(defaultUsage())
+const roleIdArr = ref<string>(LLM_ADMIN_ROLE_ID)
 
 // 모달 열릴 때 폼 초기화 및 Provider 옵션 fetch
 watch(
@@ -118,6 +126,8 @@ watch(
   (open) => {
     if (!open) return
     handleFetchProviderOptions()
+    // 권한그룹 조회 권한이 없으면 역할 목록을 불러오지 않는다 (서버도 같은 권한으로 막는다)
+    if (canRead('/role-manage')) handleFetchRoleOptions()
     if (props.model) {
       const m = props.model
       basicForm.value = {
@@ -126,6 +136,7 @@ watch(
         providerId: m.providerId,
         version: m.version,
         useYn: m.useYn === 'Y' ? 'Y' : 'N',
+        ctxtWin: m.ctxtWin,
         description: m.description,
       }
       apiParamForm.value = {
@@ -145,21 +156,15 @@ watch(
         rpmLimit: m.rpmLimit,
         tpmLimit: m.tpmLimit,
         dayCostLmt: m.dayCostLmt,
-        roleIdArr:
-          m.roleIdArr ??
-          (m.accessControlList
-            ?.filter((a) => a.allowedYn)
-            .map((a) => LLM_ROLE_ID[a.roleId as keyof typeof LLM_ROLE_ID])
-            .filter(Boolean)
-            .join(',') ||
-            Object.values(LLM_ROLE_ID).join(',')),
       }
+      roleIdArr.value = m.roleIdArr || LLM_ADMIN_ROLE_ID
       nextTick(() => formRef.value?.closest('.ui-drawer-body')?.scrollTo(0, 0))
     } else {
       sectionKey.value += 1
       basicForm.value = defaultBasic()
       apiParamForm.value = defaultApiParam()
       usageForm.value = defaultUsage()
+      roleIdArr.value = LLM_ADMIN_ROLE_ID
       nextTick(() => formRef.value?.closest('.ui-drawer-body')?.scrollTo(0, 0))
     }
   },
@@ -170,6 +175,7 @@ const onSave = () => {
     ...basicForm.value,
     ...apiParamForm.value,
     ...usageForm.value,
+    roleIdArr: roleIdArr.value,
   })
 }
 </script>

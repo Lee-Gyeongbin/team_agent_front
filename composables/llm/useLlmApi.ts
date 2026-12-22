@@ -28,7 +28,7 @@ export const useLlmApi = () => {
 
   /** 모델 저장 */
   const fetchSaveLlm = async (model: Partial<LlmModel>) => {
-    return post<{ data: LlmModel }>(`/llm/save.do`, model)
+    return post<{ data: LlmModel; result?: string; msg?: string }>(`/llm/save.do`, model)
   }
 
   /** 모델 삭제 */

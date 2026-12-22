@@ -119,10 +119,6 @@
 </template>
 
 <script setup lang="ts">
-import { LLM_ROLE_ID } from '~/types/llm'
-
-const ROLE_MAP: Record<string, string> = LLM_ROLE_ID
-
 interface UsageForm {
   inputCost: number
   outputCost: number
@@ -130,7 +126,6 @@ interface UsageForm {
   rpmLimit: number
   tpmLimit: number
   dayCostLmt: number
-  roleIdArr: string
 }
 
 interface Props {
@@ -145,24 +140,7 @@ const emit = defineEmits<{
 
 const isCollapsed = ref(true)
 
-const parseRoleIdArr = (s: string) =>
-  (s || '')
-    .split(',')
-    .map((r) => r.trim())
-    .filter(Boolean)
-
-const getAccessByRole = (roleId: string) => parseRoleIdArr(props.modelValue.roleIdArr).includes(ROLE_MAP[roleId])
-
-const onUpdateAccess = (roleId: string, allowedYn: boolean) => {
-  const apiRole = ROLE_MAP[roleId]
-  const arr = parseRoleIdArr(props.modelValue.roleIdArr)
-  const idx = arr.indexOf(apiRole)
-  if (allowedYn && idx === -1) arr.push(apiRole)
-  else if (!allowedYn && idx > -1) arr.splice(idx, 1)
-  emit('update:modelValue', { ...props.modelValue, roleIdArr: arr.join(',') })
-}
-
-const onUpdate = (key: keyof Omit<UsageForm, 'accessControlList'>, value: number) => {
+const onUpdate = (key: keyof UsageForm, value: number) => {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
 }
 </script>
