@@ -4,7 +4,7 @@
       <!-- 헤더 -->
       <div class="prompt-box-header">
         <div class="prompt-box-title">
-          <span class="prompt-box-name">사용 기준 설정</span>
+          <span class="prompt-box-name">사용 한도 설정</span>
           <span class="prompt-box-sub"
             >사용자·조직 단위 한도를 설정합니다. 모델별 한도는 모델 설정에서 지정합니다.</span
           >
@@ -31,17 +31,6 @@
         <div class="chat-policy-limit-section-title">사용량 제한</div>
 
         <div class="chat-policy-limit-fields-wide">
-          <!-- 사용자당 일일 요청 한도 -->
-          <div class="chat-policy-limit-field">
-            <label class="chat-policy-limit-label">사용자당 일일 요청 한도</label>
-            <UiInput
-              v-model="localData.dayUserLmt"
-              number-only
-              size="sm"
-              desc="0 = 무제한"
-            />
-          </div>
-
           <!-- 조직 전체 월간 한도 -->
           <div class="chat-policy-limit-field">
             <label class="chat-policy-limit-label">조직 전체 월간 한도</label>
@@ -50,6 +39,17 @@
               number-only
               size="sm"
               desc="전체 조직의 월간 API 호출 제한"
+            />
+          </div>
+
+          <!-- 사용자당 일일 요청 한도 -->
+          <div class="chat-policy-limit-field">
+            <label class="chat-policy-limit-label">사용자당 일일 요청 한도</label>
+            <UiInput
+              v-model="localData.dayUserLmt"
+              number-only
+              size="sm"
+              desc="0 = 무제한"
             />
           </div>
         </div>

@@ -55,22 +55,22 @@ const handleSelectLimitData = async () => {
     const response = await fetchLimitData()
     limitData.value = response.data ?? {}
   } catch {
-    openToast({ message: '사용 기준 조회 실패' })
+    openToast({ message: '사용 한도 조회 실패' })
   }
 }
 
 /** 토큰/응답 제한 저장 */
 const handleSaveLimit = async (data: Partial<ChatPolicyLimitData>) => {
   openConfirm({
-    title: '사용 기준 저장',
-    message: '사용 기준 설정을 저장하시겠습니까?',
+    title: '사용 한도 저장',
+    message: '사용 한도 설정을 저장하시겠습니까?',
     onConfirm: async () => {
       try {
         await fetchSaveLimit(data)
         await handleSelectLimitData()
-        openToast({ message: '사용 기준 설정이 저장되었습니다.', type: 'success' })
+        openToast({ message: '사용 한도 설정이 저장되었습니다.', type: 'success' })
       } catch {
-        openToast({ message: '사용 기준 설정 저장 실패', type: 'error' })
+        openToast({ message: '사용 한도 설정 저장 실패', type: 'error' })
       }
     },
   })

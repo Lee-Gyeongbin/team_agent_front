@@ -11,7 +11,7 @@
       <div class="com-list-header">
         <div class="com-list-header-left">
           <h2 class="com-list-title">챗봇 사용 정책</h2>
-          <p class="com-list-desc">챗봇 사용에 대한 사용 기준과 금지어·필터링 정책을 관리합니다.</p>
+          <p class="com-list-desc">챗봇 사용에 대한 사용 한도와 금지어·필터링 정책을 관리합니다.</p>
         </div>
       </div>
 
@@ -21,7 +21,7 @@
         class="chat-policy-tab-panel"
         data-aos="fade-up"
       >
-        <!-- 사용 기준 -->
+        <!-- 사용 한도 -->
         <ChatPolicyLimit v-if="activeTab === 'limit'" />
 
         <!-- 금지어/필터링 -->
@@ -57,7 +57,7 @@ watch(activeTab, () => {
 })
 
 const tabs = [
-  { label: '사용 기준', value: 'limit' },
+  { label: '사용 한도', value: 'limit' },
   { label: '금지어/필터링', value: 'filter' },
 ]
 </script>
