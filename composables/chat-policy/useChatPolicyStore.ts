@@ -44,16 +44,8 @@ const handleSaveFilter = async (data: Partial<ChatPolicyFilterData>) => {
 /** 토큰/응답 제한 */
 const limitData = ref<ChatPolicyLimitData>({
   limitId: '',
-  maxInTokens: 0,
-  maxOutTokens: 0,
-  ctxtWin: 0,
   dayUserLmt: 0,
   monOrgLmt: 0,
-  rateLmtRpm: 0,
-  minRespLen: 0,
-  respTmo: 0,
-  retryCnt: 0,
-  streamYn: 'N',
   modifyDt: '',
 })
 

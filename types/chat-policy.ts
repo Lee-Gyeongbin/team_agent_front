@@ -28,18 +28,8 @@ export interface ChatPolicyContentPolicy {
 // 토큰/응답 제한
 export interface ChatPolicyLimitData {
   limitId: string // LIMIT_ID
-  // 토큰 제한
-  maxInTokens: number // MAX_IN_TOKENS
-  maxOutTokens: number // MAX_OUT_TOKENS
-  ctxtWin: number // CTXT_WIN
   // 사용량 제한
   dayUserLmt: number // DAY_USER_LMT
   monOrgLmt: number // MON_ORG_LMT
-  rateLmtRpm: number // RATE_LMT_RPM
-  // 응답 품질 제어
-  minRespLen: number // MIN_RESP_LEN
-  respTmo: number // RESP_TMO
-  retryCnt: number // RETRY_CNT
-  streamYn: 'Y' | 'N' // STREAM_YN
   modifyDt: string // MODIFY_DT
 }

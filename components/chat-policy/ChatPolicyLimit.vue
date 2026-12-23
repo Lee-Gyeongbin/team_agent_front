@@ -54,37 +54,6 @@
           </div>
         </div>
       </div>
-
-      <!-- 구분선 -->
-      <div class="prompt-box-divider" />
-
-      <div class="chat-policy-limit-section">
-        <div class="chat-policy-limit-section-title">입력·응답 길이</div>
-
-        <div class="chat-policy-limit-fields">
-          <!-- 최대 입력 토큰 -->
-          <div class="chat-policy-limit-field">
-            <label class="chat-policy-limit-label">최대 입력 토큰</label>
-            <UiInput
-              v-model="localData.maxInTokens"
-              number-only
-              size="sm"
-              desc="사용자 입력 + 시스템 프롬프트 합산"
-            />
-          </div>
-
-          <!-- 최소 응답 길이 -->
-          <div class="chat-policy-limit-field">
-            <label class="chat-policy-limit-label">최소 응답 길이</label>
-            <UiInput
-              v-model="localData.minRespLen"
-              number-only
-              size="sm"
-              desc="너무 짧은 응답 방지 (토큰 수)"
-            />
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -96,7 +65,7 @@ import { useChatPolicyStore } from '~/composables/chat-policy/useChatPolicyStore
 
 const { limitData, handleSelectLimitData, handleSaveLimit } = useChatPolicyStore()
 
-// 저장 시 화면에 없는 값(숨긴 컬럼)이 NULL로 덮이지 않도록 조회한 전체 데이터를 그대로 보낸다
+// 조회한 limitId를 저장에 함께 보내야 같은 행이 갱신된다
 const localData = ref<ChatPolicyLimitData>({ ...limitData.value })
 
 // 최신값 반영
