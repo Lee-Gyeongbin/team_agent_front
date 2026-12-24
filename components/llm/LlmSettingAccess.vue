@@ -144,6 +144,7 @@ const onToggleAll = (checked: boolean) => {
 
   :deep(.ui-checkbox) {
     align-items: center;
+    vertical-align: middle;
   }
 
   :deep(.ui-checkbox-label) {
