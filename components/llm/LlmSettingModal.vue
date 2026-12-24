@@ -97,6 +97,7 @@ const defaultBasic = (): {
 const defaultApiParam = () => ({
   apiUrl: '',
   apiKey: '',
+  apiKeyYn: 'N',
   tmoSec: 0,
   retryCnt: 0,
   temperature: 0.1,
@@ -141,7 +142,8 @@ watch(
       }
       apiParamForm.value = {
         apiUrl: m.apiUrl,
-        apiKey: m.apiKey,
+        apiKey: '',
+        apiKeyYn: m.apiKeyYn || 'N',
         tmoSec: m.tmoSec,
         retryCnt: m.retryCnt,
         temperature: m.temperature,

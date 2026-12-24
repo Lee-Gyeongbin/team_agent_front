@@ -73,7 +73,7 @@ const validateSaveLlm = (model: Partial<LlmModel>, editingModelId?: string) => {
     valid.message = 'API URL을 입력해주세요.'
     return valid
   }
-  if (!model.apiKey) {
+  if (!model.apiKey && model.apiKeyYn !== 'Y') {
     valid.valid = false
     valid.message = 'API Key를 입력해주세요.'
     return valid

@@ -43,19 +43,32 @@
       </div>
 
       <!-- API 키 -->
-      <div class="com-setting-field-row">
+      <div class="com-setting-field-row is-top">
         <label class="com-setting-label">
-          <span class="is-required">*</span>
+          <span
+            v-if="modelValue.apiKeyYn !== 'Y'"
+            class="is-required"
+            >*</span
+          >
           API 키
         </label>
         <UiInput
-          :model-value="modelValue.apiKey"
-          placeholder="sk-..."
+          :model-value="isKeyLocked ? '' : modelValue.apiKey"
+          :placeholder="isKeyLocked ? '저장된 키가 있습니다' : 'sk-...'"
+          :disabled="isKeyLocked"
           size="sm"
           type="password"
-          desc="API 키는 암호화되어 저장됩니다"
+          desc="API 키는 암호화되어 저장되며, 저장 후에는 다시 표시되지 않습니다"
           @update:model-value="onUpdate('apiKey', $event)"
         />
+        <UiButton
+          v-if="modelValue.apiKeyYn === 'Y'"
+          variant="line-secondary"
+          size="sm"
+          @click="onToggleKeyEdit"
+        >
+          {{ isKeyEditing ? '취소' : '키 수정' }}
+        </UiButton>
       </div>
 
       <!-- 타임아웃 (초) / 재시도 횟수 -->
@@ -161,6 +174,7 @@
 interface ApiParamForm {
   apiUrl: string
   apiKey: string
+  apiKeyYn: string
   tmoSec: number
   retryCnt: number
   temperature: number
@@ -180,6 +194,14 @@ const emit = defineEmits<{
 }>()
 
 const isCollapsed = ref(true)
+// 저장된 키는 [키 수정] 전까지 입력 잠금
+const isKeyEditing = ref(false)
+const isKeyLocked = computed(() => props.modelValue.apiKeyYn === 'Y' && !isKeyEditing.value)
+
+const onToggleKeyEdit = () => {
+  isKeyEditing.value = !isKeyEditing.value
+  if (!isKeyEditing.value) onUpdate('apiKey', '')
+}
 
 const onUpdate = (key: keyof ApiParamForm, value: string | number) => {
   emit('update:modelValue', { ...props.modelValue, [key]: value })

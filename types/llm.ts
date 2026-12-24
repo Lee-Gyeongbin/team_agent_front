@@ -2,7 +2,8 @@
 export interface LlmApiConfig {
   modelId: string // 모델 ID
   apiUrl: string // API URL
-  apiKey: string // API 키
+  apiKey: string // API 키 (입력 시에만 전송)
+  apiKeyYn?: string // 키 저장 여부 (Y/N)
   tmoSec: number // 타임아웃 (초)
   retryCnt: number // 재시도 횟수
   custHeaders: string // 추가 헤더 (JSON)
