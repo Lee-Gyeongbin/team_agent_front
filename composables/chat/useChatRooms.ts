@@ -204,11 +204,15 @@ export const useChatRooms = () => {
     const svcTy = svcTyOverride ?? resolveSvcTy()
     const showLoading = !options?.skipLoading
     if (showLoading) openLoading({ text: '채팅방을 생성하는 중...' })
-    let res: { data: ChatRoom }
+    let res: Awaited<ReturnType<typeof fetchCreateChatRoom>>
     try {
-      res = await fetchCreateChatRoom(qContent, svcTy)
+      res = await fetchCreateChatRoom(qContent, svcTy, options?.modelId ?? selectedModelOption.value)
     } finally {
       if (showLoading) closeLoading()
+    }
+    if (!res.data) {
+      openToast({ message: res.returnMsg || '채팅방을 생성하지 못했습니다.', type: 'warning' })
+      return false
     }
     const newRoomId = normalizeChatRoomId(res.data.roomId)
     const createdRoom: ChatRoom = {
@@ -452,7 +456,7 @@ export const useChatRooms = () => {
     openLoading({ text: '내 대화로 가져오는 중...' })
     try {
       const createRes = await fetchCreateChatRoom(seedContent, svcTy)
-      const newRoomId = normalizeChatRoomId(createRes.data.roomId)
+      const newRoomId = normalizeChatRoomId(createRes.data?.roomId)
       if (!newRoomId) {
         throw new Error('채팅방 ID를 받지 못했습니다.')
       }

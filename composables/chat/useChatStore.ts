@@ -375,6 +375,13 @@ export const useChatStore = () => {
     const content = (contentOverride ?? chatMessage.value).trim()
     if (!content || isSearchModeMissingSubOptions.value || !chatRoom.value.roomId) return false
 
+    const { fetchCheckInput } = useChatApi()
+    const inputCheck = await fetchCheckInput(content, selectedModelOption.value)
+    if (!inputCheck.successYn) {
+      openToast({ message: inputCheck.returnMsg || '전송할 수 없는 내용이 포함되어 있습니다.', type: 'warning' })
+      return false
+    }
+
     const sent = await executeSendPipeline({
       content,
       roomId: chatRoom.value.roomId,

@@ -57,8 +57,23 @@ export const useChatApi = () => {
     return get<RegionTreeResponse>(path)
   }
   // CHAT 대화방 등록
-  const fetchCreateChatRoom = async (content: string, svcTy: string): Promise<{ data: ChatRoom }> => {
-    return post<{ data: ChatRoom }>('/ai/chatbot/createChatRoom.do', { content, svcTy })
+  const fetchCreateChatRoom = async (
+    content: string,
+    svcTy: string,
+    modelId?: string,
+  ): Promise<{ data: ChatRoom | null; successYn?: boolean; returnMsg?: string }> => {
+    return post<{ data: ChatRoom | null; successYn?: boolean; returnMsg?: string }>('/ai/chatbot/createChatRoom.do', {
+      content,
+      svcTy,
+      modelId,
+    })
+  }
+  // CHAT 전송 전 사용 한도(사용자·조직·모델)·입력 필터(개인정보·금지어) 검사 (successYn=false면 returnMsg 안내)
+  const fetchCheckInput = async (
+    content: string,
+    modelId?: string,
+  ): Promise<{ successYn: boolean; returnMsg?: string }> => {
+    return post<{ successYn: boolean; returnMsg?: string }>('/ai/chatbot/checkInput.do', { content, modelId })
   }
   // CHAT 첨부파일 메타 저장 (응답 본문은 JSON 최상위 — useApi는 axios처럼 data로 감싸지 않음)
   const fetchCreateChatFile = async (payload: ChatFileSavePayload): Promise<ChatFileSaveResponse> => {
@@ -191,6 +206,7 @@ export const useChatApi = () => {
     fetchSelectDmList,
     fetchSelectRegionTree,
     fetchCreateChatRoom,
+    fetchCheckInput,
     fetchCreateChatFileUploadUrl,
     fetchCreateChatFile,
     fetchViewChatFile,
