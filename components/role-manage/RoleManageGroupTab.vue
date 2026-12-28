@@ -166,6 +166,10 @@
                 업로드)</span
               >
               <span class="role-legend-note">※ 데이터 범위(본인 데이터만 / 전체)는 메뉴별 업무 규칙에 따릅니다.</span>
+              <span class="role-legend-note"
+                >※ 그룹 사용자는 [사용자 지정] 탭에서, AI 모델 사용 대상은 설정 &gt; AI운영 &gt; 모델 설정에서
+                지정합니다.</span
+              >
             </div>
           </div>
 
