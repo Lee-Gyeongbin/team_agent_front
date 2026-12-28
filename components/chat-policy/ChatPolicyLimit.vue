@@ -6,7 +6,7 @@
         <div class="prompt-box-title">
           <span class="prompt-box-name">사용 한도 설정</span>
           <span class="prompt-box-sub"
-            >사용자·조직 단위 한도를 설정합니다. 모델별 한도는 모델 설정에서 지정합니다.</span
+            >사용자·조직 단위 한도를 설정합니다. 0으로 설정 시 무제한으로 적용되며, 모델별 한도는 모델 설정에서 지정합니다.</span
           >
         </div>
         <div class="chat-policy-limit-header-actions">
@@ -38,7 +38,7 @@
               v-model="localData.monOrgLmt"
               number-only
               size="sm"
-              desc="전체 조직의 월간 API 호출 제한"
+              desc="이번 달 전체 토큰 합계 기준"
             />
           </div>
 
@@ -49,7 +49,7 @@
               v-model="localData.dayUserLmt"
               number-only
               size="sm"
-              desc="0 = 무제한"
+              desc="1인당 하루 질문 횟수 기준"
             />
           </div>
         </div>
