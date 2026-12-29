@@ -39,7 +39,10 @@
             class="chat-policy-filter-tag-close"
             @click="onRemove(index)"
           >
-            <i class="icon-close size-12" />
+            <UiIcon
+              name="x"
+              size="12"
+            />
           </button>
         </span>
       </div>
@@ -48,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { UiButton, UiInput } from '@leechanyong/ispark-ui'
+import { UiButton, UiIcon, UiInput } from '@leechanyong/ispark-ui'
 import type { ChatPolicyBanWord } from '~/types/chat-policy'
 
 interface Props {

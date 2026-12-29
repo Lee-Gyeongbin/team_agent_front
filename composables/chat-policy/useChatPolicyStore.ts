@@ -24,23 +24,6 @@ const handleSelectFilterData = async () => {
   }
 }
 
-/** 금지어/필터링 저장 */
-const handleSaveFilter = async (data: Partial<ChatPolicyFilterData>) => {
-  openConfirm({
-    title: '금지어/필터링 저장',
-    message: '금지어/필터링 정책을 저장하시겠습니까?',
-    onConfirm: async () => {
-      try {
-        await fetchSaveFilter(data)
-        handleSelectFilterData()
-        openToast({ message: '금지어/필터링이 저장되었습니다.', type: 'success' })
-      } catch {
-        openToast({ message: '금지어/필터링 저장 실패', type: 'error' })
-      }
-    },
-  })
-}
-
 /** 토큰/응답 제한 */
 const limitData = ref<ChatPolicyLimitData>({
   limitId: '',
@@ -76,11 +59,61 @@ const handleSaveLimit = async (data: Partial<ChatPolicyLimitData>) => {
   })
 }
 
+/** 챗봇 사용 정책 저장 (전달된 설정만) */
+const handleSavePolicy = ({
+  limit,
+  filter,
+  onLimitSaved,
+  onFilterSaved,
+}: {
+  limit?: ChatPolicyLimitData
+  filter?: ChatPolicyFilterData
+  onLimitSaved: () => void
+  onFilterSaved: () => void
+}) => {
+  const names = [limit && '사용 한도', filter && '금지어/필터링'].filter(Boolean).join(', ')
+  if (!names) {
+    openToast({ message: '변경된 내용이 없습니다.', type: 'warning' })
+    return
+  }
+
+  openConfirm({
+    title: '챗봇 사용 정책 저장',
+    message: `변경한 ${names} 설정을 저장하시겠습니까?`,
+    onConfirm: async () => {
+      const failed: string[] = []
+      if (limit) {
+        try {
+          await fetchSaveLimit(limit)
+          await handleSelectLimitData()
+          onLimitSaved()
+        } catch {
+          failed.push('사용 한도')
+        }
+      }
+      if (filter) {
+        try {
+          await fetchSaveFilter(filter)
+          await handleSelectFilterData()
+          onFilterSaved()
+        } catch {
+          failed.push('금지어/필터링')
+        }
+      }
+      if (failed.length) {
+        openToast({ message: `${failed.join(', ')} 저장 실패`, type: 'error' })
+      } else {
+        openToast({ message: '챗봇 사용 정책이 저장되었습니다.', type: 'success' })
+      }
+    },
+  })
+}
+
 export const useChatPolicyStore = () => {
   return {
     filterData,
     handleSelectFilterData,
-    handleSaveFilter,
+    handleSavePolicy,
     limitData,
     handleSelectLimitData,
     handleSaveLimit,
